@@ -13,6 +13,8 @@ const PAGE_TITLES: [string, string][] = [
   ["/teachers/queries", "Queries"],
   ["/teachers/resources", "Resources"],
   ["/teachers/messages", "Messages"],
+  ["/teachers/leave", "Leave"],
+  ["/teachers/gate-passes", "Gate Passes"],
   ["/teachers/settings", "Settings"],
   ["/teachers", "Dashboard"],
 ];

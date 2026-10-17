@@ -15,6 +15,7 @@ import {
   Bus,
   BedDouble,
   Wallet,
+  DoorOpen,
   User,
   Settings,
 } from "lucide-react";
@@ -42,6 +43,7 @@ const MENU_ITEMS = [
   { icon: <Bus size={18} />, label: "Transport", href: "/student/transport" },
   { icon: <BedDouble size={18} />, label: "Hostel", href: "/student/hostel" },
   { icon: <Wallet size={18} />, label: "Payment Due", href: "/student/fees" },
+  { icon: <DoorOpen size={18} />, label: "Gate Pass", href: "/student/gate-pass" },
   { icon: <User size={18} />, label: "Profile", href: "/student/profile" },
   { icon: <Settings size={18} />, label: "Settings", href: "/student/settings" },
 ];

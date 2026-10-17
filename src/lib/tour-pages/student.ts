@@ -185,6 +185,22 @@ export const STUDENT_PAGES: PageTour[] = [
     ],
   },
   {
+    path: "/student/gate-pass",
+    intro: { title: "Gate Pass", description: "Ask to leave campus during the day. Your mentor calls your parent, then the admin approves." },
+    steps: [
+      {
+        element: tourTarget("gate-pass-form"),
+        title: "Request",
+        description: "Pick the day (up to a week ahead), the time you'll leave and why. It goes to your mentor first.",
+      },
+      {
+        element: tourTarget("gate-pass-list"),
+        title: "Your requests",
+        description: "Follow each request from Sent to Mentor to Admin. Once it's approved, tap Show pass at the gate. The QR changes every 30 seconds, so a screenshot won't work.",
+      },
+    ],
+  },
+  {
     path: "/student/profile",
     intro: { title: "Profile", description: "Everything the college has on record for you. It's read-only — if something is wrong, contact the admin office." },
     steps: [

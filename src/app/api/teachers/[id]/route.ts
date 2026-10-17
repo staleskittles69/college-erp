@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import User from "@/models/User";
 import Teacher, { ITeacher } from "@/models/Teacher";
 import Subject from "@/models/Subject";
+import SectionMentor from "@/models/SectionMentor";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { hashPassword, validatePasswordStrength } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
@@ -103,6 +104,8 @@ export async function DELETE(
     if (!teacher) return NextResponse.json({ error: "Teacher not found" }, { status: 404 });
 
     await Subject.updateMany({ teacherIds: id }, { $pull: { teacherIds: id } });
+    // Their sections are left without a mentor; the admin picks a new one on each section's page.
+    await SectionMentor.deleteMany({ teacherUserId: teacher.userId });
     await User.findByIdAndDelete(teacher.userId);
     await endAllSessions(teacher.userId.toString());
     await Teacher.findByIdAndDelete(id);

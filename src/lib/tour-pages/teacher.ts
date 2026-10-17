@@ -249,6 +249,24 @@ export const TEACHER_PAGES: PageTour[] = [
     ],
   },
   {
+    path: "/teachers/gate-passes",
+    intro: { title: "Gate Passes", description: "Requests to leave campus from students in the sections you mentor." },
+    steps: [
+      {
+        element: tourTarget("gate-pass-tabs"),
+        title: "Waiting for you / History",
+        description: "New requests wait here until you decide. History shows what happened to earlier ones.",
+        optional: true,
+      },
+      {
+        element: tourTarget("gate-pass-requests"),
+        title: "Call, then decide",
+        description: "Tap a number to call the parent. Tick the box once they agree, then Approve; it goes to the admin next. Rejecting needs a short reason for the student.",
+        optional: true,
+      },
+    ],
+  },
+  {
     path: "/teachers/settings",
     intro: { title: "Settings", description: "Manage your account." },
     steps: [

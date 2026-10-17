@@ -8,7 +8,7 @@ import { startVisiblePolling } from "@/lib/visiblePolling";
 
 interface NotificationItem {
   _id: string;
-  type: "forum_mention" | "new_message" | "query_received" | "notice_posted" | "leave_decision" | "substitute_assigned";
+  type: "forum_mention" | "new_message" | "query_received" | "notice_posted" | "leave_decision" | "substitute_assigned" | "gate_pass_request" | "gate_pass_decision";
   actorName: string;
   title?: string;
   link?: string;

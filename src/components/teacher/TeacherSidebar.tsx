@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Library,
   CalendarOff,
+  DoorOpen,
   Settings,
 } from "lucide-react";
 
@@ -37,6 +38,7 @@ const MENU_ITEMS = [
   { icon: <MessageSquare size={18} />, label: "Messages", href: "/teachers/messages" },
   { icon: <Library size={18} />, label: "Resources", href: "/teachers/resources" },
   { icon: <CalendarOff size={18} />, label: "Leave", href: "/teachers/leave" },
+  { icon: <DoorOpen size={18} />, label: "Gate Passes", href: "/teachers/gate-passes" },
   { icon: <Settings size={18} />, label: "Settings", href: "/teachers/settings" },
 ];
 

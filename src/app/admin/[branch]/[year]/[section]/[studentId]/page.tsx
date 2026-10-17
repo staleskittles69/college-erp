@@ -14,7 +14,7 @@ const TABS = [
   { id: "marks", label: "Marks" },
   { id: "attendance", label: "Attendance" },
   { id: "details", label: "Details" },
-  { id: "permissions", label: "Permissions" },
+  { id: "permissions", label: "Gate Passes" },
 ];
 
 interface StudentData {

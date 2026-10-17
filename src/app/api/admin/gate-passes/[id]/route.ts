@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import connectDB from "@/lib/db";
-import StudentPermission, { IStudentPermission } from "@/models/StudentPermission";
+import GatePass, { IGatePass } from "@/models/GatePass";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
-import { COLLEGE_TIME_ZONE } from "@/lib/utils";
+import { formatLeaveTime, formatPassDate } from "@/lib/gatePass";
 
-// DELETE /api/admin/permissions/[id] — remove a campus exit that was logged by mistake
+// DELETE /api/admin/gate-passes/[id] — remove a pass or request that was entered by mistake
 export async function DELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const payload = await getAuth(request);
@@ -21,30 +21,22 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
     await connectDB();
 
-    const permission = await StudentPermission.findByIdAndDelete(id).lean<IStudentPermission>();
-    if (!permission) {
+    const pass = await GatePass.findByIdAndDelete(id).lean<IGatePass>();
+    if (!pass) {
       return NextResponse.json({ error: "Entry not found" }, { status: 404 });
     }
 
-    const grantedAt = permission.createdAt.toLocaleString("en-IN", {
-      timeZone: COLLEGE_TIME_ZONE,
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
     await logAudit(
       payload,
       "delete",
-      "StudentPermission",
-      `Removed campus exit for ${permission.studentName} (${permission.rollNo}) logged at ${grantedAt}`,
+      "GatePass",
+      `Removed gate pass for ${pass.studentName} (${pass.rollNo}) on ${formatPassDate(pass.date)}, ${formatLeaveTime(pass.leaveTime)}`,
       id
     );
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("admin/permissions DELETE error:", error);
+    console.error("admin/gate-passes DELETE error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

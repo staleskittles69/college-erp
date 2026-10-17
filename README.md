@@ -83,7 +83,7 @@ middleware.ts  ── verifies the JWT cookie (jose, runs at the Edge)
 - Schedule tests and oversee marks entry
 - Post announcements that surface on the student feed
 - Resolve escalated student/teacher queries
-- Log student permissions to leave campus mid-day (time recorded automatically), with each student's exit history and count on their record
+- Gate passes: give final approval to students' requests to leave campus (after their mentor has phoned the parent), issue emergency passes, and set each section's mentor; each student's record shows their pass history
 - Audit log of admin actions
 
 ### Teacher — runs the classroom
@@ -93,6 +93,7 @@ middleware.ts  ── verifies the JWT cookie (jose, runs at the Edge)
 - Personal timetable (one class per day/period cell)
 - Post notices scoped to their own classes
 - Respond to student queries
+- Approve or reject gate pass requests from the sections they mentor, after phoning the parent (numbers shown with tap-to-call)
 - Upload notes/materials as downloadable resources
 - Manage their own account settings
 
@@ -106,6 +107,7 @@ middleware.ts  ── verifies the JWT cookie (jose, runs at the Edge)
 - Live announcements feed (admin + teacher notices)
 - Download resources uploaded by teachers
 - Raise queries and track responses
+- Request a gate pass (date, time, reason), follow it through mentor and admin approval, and show the approved pass at the gate. Its QR code changes every 30 seconds, so a screenshot or an edited image doesn't work
 - Profile and account settings
 
 ## Data model
@@ -121,7 +123,8 @@ middleware.ts  ── verifies the JWT cookie (jose, runs at the Edge)
 | `Marks` / `Test` | Scored assessments and the tests they belong to |
 | `Notice` | Announcements, scoped by author role |
 | `Query` | Student-raised questions and their responses |
-| `StudentPermission` | A mid-day campus exit an admin granted a student, with the time and optional reason |
+| `GatePass` | A student's request to leave campus on a day, with the mentor's and admin's decisions; once approved, it's their gate pass |
+| `SectionMentor` | The teacher who mentors a class section and approves its gate pass requests first |
 | `Resource` | Uploaded files (notes, materials) stored via Vercel Blob |
 | `AuditLog` | Recorded trail of admin actions |
 

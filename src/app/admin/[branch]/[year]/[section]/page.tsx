@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
+import SectionMentorCard from "@/components/admin/SectionMentorCard";
 import { ArrowRight, Search } from "lucide-react";
 
 interface Student {
@@ -73,6 +74,8 @@ export default function StudentListPage() {
           </p>
         </div>
       </div>
+
+      <SectionMentorCard branch={branchLabel} year={yearNum} section={sectionLabel} />
 
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden" data-tour="student-table">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4">

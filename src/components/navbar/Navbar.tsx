@@ -18,6 +18,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/student/transport": "Transport",
   "/student/hostel": "Hostel",
   "/student/fees": "Payment Due",
+  "/student/gate-pass": "Gate Pass",
   "/student/profile": "Profile",
   "/student/settings": "Settings",
 };

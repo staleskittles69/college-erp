@@ -113,6 +113,11 @@ export const ADMIN_PAGES: PageTour[] = [
     steps: [
       BREADCRUMB_STEP,
       {
+        element: tourTarget("section-mentor"),
+        title: "Mentor",
+        description: "The teacher who mentors this section. Students' gate pass requests go to them first, so they can call the parent. Until one is set, students here can't request a gate pass.",
+      },
+      {
         element: tourTarget("roll-search"),
         title: "Search by roll number",
         description: "Type part of a roll number to filter the list below.",
@@ -381,17 +386,21 @@ export const ADMIN_PAGES: PageTour[] = [
   },
   {
     path: "/admin/permissions",
-    intro: { title: "Student Permissions", description: "Log a student leaving campus during the day. The time is saved automatically." },
+    intro: {
+      title: "Gate Passes",
+      description: "Students ask to leave campus, their mentor phones the parent and approves, then you give the final approval. The student then gets a pass with a QR code that changes every 30 seconds.",
+    },
     steps: [
       {
-        element: tourTarget("permission-search"),
-        title: "Find the student",
-        description: "Type their roll number. Add a reason if you like, then click Grant Permission — the current time is logged and added to their record. Their total number of exits appears once it's saved.",
+        element: tourTarget("gate-pass-tabs"),
+        title: "Tabs",
+        description: "Waiting for you = approved by the mentor, needs your decision. Waiting for mentor = not called yet; you can approve anyway if the mentor is away. Today's passes = everyone allowed out today. Emergency pass = issue one straight away.",
       },
       {
-        element: tourTarget("permissions-today"),
-        title: "Granted today",
-        description: "Everyone let out today, newest first. Delete removes an entry logged by mistake (it's noted in the Audit Logs).",
+        element: tourTarget("gate-pass-requests"),
+        title: "Requests",
+        description: "Each request shows the reason, the time, who the mentor is and whether they confirmed with the parent. Rejecting needs a short reason for the student.",
+        optional: true,
       },
     ],
   },
