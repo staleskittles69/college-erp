@@ -39,11 +39,7 @@ function formatDate(iso: string) {
 }
 
 export default function HostelPage() {
-  const [pickedGender, setPickedGender] = useState<Gender | null>(null);
-  const { data, loading, refetch } = useFetch<HostelData | null>(
-    `/api/student/hostel${pickedGender ? `?gender=${pickedGender}` : ""}`,
-    null
-  );
+  const { data, loading, refetch } = useFetch<HostelData | null>("/api/student/hostel", null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -129,24 +125,10 @@ export default function HostelPage() {
             </div>
           )}
 
-          {!data.genderLocked && (
-            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-semibold text-gray-800">Which hostel?</p>
-              <p className="text-xs text-gray-500 mt-0.5">Your profile doesn&apos;t say, so pick one to see the rooms.</p>
-              <div className="flex gap-2 mt-3">
-                {(["boys", "girls"] as const).map((option) => (
-                  <button
-                    key={option}
-                    onClick={() => setPickedGender(option)}
-                    className={`px-4 py-2 text-sm font-medium rounded-lg border transition-colors ${
-                      gender === option ? "bg-orange-600 border-orange-600 text-white" : "border-gray-200 text-gray-700 hover:border-orange-300"
-                    }`}
-                  >
-                    {option === "boys" ? "Boys' hostel" : "Girls' hostel"}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {!gender && (
+            <p className="rounded-lg bg-amber-50 border border-amber-100 px-4 py-3 text-sm text-amber-700">
+              Your gender isn&apos;t in your student details yet, so we can&apos;t show hostel rooms. Please ask the admin office to add it.
+            </p>
           )}
 
           {gender && (
