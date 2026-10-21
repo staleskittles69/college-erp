@@ -5,6 +5,7 @@ import GatePass, { IGatePass } from "@/models/GatePass";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { formatLeaveTime, formatPassDate } from "@/lib/gatePass";
+import { reportError } from "@/lib/reportError";
 
 // DELETE /api/admin/gate-passes/[id] — remove a pass or request that was entered by mistake
 export async function DELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {
@@ -36,7 +37,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("admin/gate-passes DELETE error:", error);
+    reportError("admin/gate-passes DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -7,6 +7,7 @@ import { getAuth } from "@/lib/api-auth";
 import { passState } from "@/lib/gatePass";
 import { currentSlice, gatePassQrText, sliceEndsAt } from "@/lib/gatePassCode";
 import { serializeGatePass } from "@/lib/gatePassRecords";
+import { reportError } from "@/lib/reportError";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       { headers: NO_STORE }
     );
   } catch (error) {
-    console.error("gate-passes qr error:", error);
+    reportError("gate-passes qr error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500, headers: NO_STORE });
   }
 }

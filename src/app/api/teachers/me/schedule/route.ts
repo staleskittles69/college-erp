@@ -7,6 +7,7 @@ import { getAuth } from "@/lib/api-auth";
 import { classKey, getAttendanceTakenClassKeys, getTeacherClasses } from "@/lib/teacherSchedule";
 import { weekdayIndex } from "@/lib/leave";
 import { collegeDateISO } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ classes, onLeave: Boolean(onLeave) });
   } catch (error) {
-    console.error("Teacher schedule GET error:", error);
+    reportError("Teacher schedule GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

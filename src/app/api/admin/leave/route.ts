@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import LeaveRequest, { ILeaveRequest } from "@/models/LeaveRequest";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { serializeLeave } from "@/lib/leaveSchedule";
+import { reportError } from "@/lib/reportError";
 
 // GET /api/admin/leave?status=pending|approved|rejected — leave requests, pending first then newest
 export async function GET(request: NextRequest) {
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
         .map((leave) => ({ ...serializeLeave(leave), department: leave.department }))
     );
   } catch (error) {
-    console.error("admin/leave GET error:", error);
+    reportError("admin/leave GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -11,6 +11,7 @@ import { collegeDateISO } from "@/lib/utils";
 import { collegeTime, GATE_PASS_REASON_MAX_LENGTH } from "@/lib/gatePass";
 import { newGatePassSecret } from "@/lib/gatePassCode";
 import { approvedThisMonth, parentContacts, serializeGatePass } from "@/lib/gatePassRecords";
+import { reportError } from "@/lib/reportError";
 
 // A second emergency pass for the same student this soon is almost certainly a double click.
 const DUPLICATE_WINDOW_MS = 60 * 1000;
@@ -80,7 +81,7 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error) {
-    console.error("admin/gate-passes GET error:", error);
+    reportError("admin/gate-passes GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -169,7 +170,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ pass: serializeGatePass(pass.toObject(), now), total }, { status: 201 });
   } catch (error) {
-    console.error("admin/gate-passes POST error:", error);
+    reportError("admin/gate-passes POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

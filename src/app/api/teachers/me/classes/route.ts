@@ -5,6 +5,7 @@ import Subject from "@/models/Subject";
 import Substitution, { ISubstitution } from "@/models/Substitution";
 import { getAuth } from "@/lib/api-auth";
 import { collegeDateISO } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ teaching, subjects: subjectNames });
   } catch (error) {
-    console.error("teachers/me/classes GET error:", error);
+    reportError("teachers/me/classes GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

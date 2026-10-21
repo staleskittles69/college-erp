@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import AuditLog from "@/models/AuditLog";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 const MAX_DAYS = 90; // matches the AuditLog TTL index — logs older than this don't exist
 
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Audit logs GET error:", error);
+    reportError("Audit logs GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

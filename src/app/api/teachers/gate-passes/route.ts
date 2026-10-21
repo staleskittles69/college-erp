@@ -5,6 +5,7 @@ import SectionMentor, { ISectionMentor } from "@/models/SectionMentor";
 import { getAuth } from "@/lib/api-auth";
 import { collegeDateISO } from "@/lib/utils";
 import { approvedThisMonth, parentContacts, serializeGatePass } from "@/lib/gatePassRecords";
+import { reportError } from "@/lib/reportError";
 
 // GET /api/teachers/gate-passes?view=pending|history — requests from the sections this teacher mentors.
 // Pending requests come with the parents' phone numbers, so the mentor can call before deciding.
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error) {
-    console.error("teachers/gate-passes GET error:", error);
+    reportError("teachers/gate-passes GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

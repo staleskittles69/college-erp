@@ -4,6 +4,7 @@ import Student from "@/models/Student";
 import Notice from "@/models/Notice";
 import { getAuth } from "@/lib/api-auth";
 import { BRANCHES } from "@/lib/academics";
+import { reportError } from "@/lib/reportError";
 
 const BRANCH_LABELS: Record<string, string> = {
   CSE: "Computer Science & Engineering",
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
       branches,
     });
   } catch (error) {
-    console.error("Admin stats error:", error);
+    reportError("Admin stats error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -7,6 +7,7 @@ import { generateRandomPassword, hashPassword, validatePasswordStrength } from "
 import { logAudit } from "@/lib/audit";
 import { toIdString } from "@/lib/utils";
 import { addUserToGroupConversation } from "@/lib/messaging";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Teachers GET error:", error);
+    reportError("Teachers GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -104,7 +105,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       // The All Staff group self-heals on next read (getOrCreateStaffGroupConversation) —
       // never let this block teacher creation.
-      console.error("Failed to add new teacher to staff group conversation:", error);
+      reportError("Failed to add new teacher to staff group conversation", error);
     }
 
     return NextResponse.json({
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
       plainPassword,
     });
   } catch (error) {
-    console.error("Teachers POST error:", error);
+    reportError("Teachers POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

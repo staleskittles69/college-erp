@@ -5,7 +5,9 @@ import Conversation, { IConversationParticipant } from "@/models/Conversation";
 import Message, { IMessage } from "@/models/Message";
 import Notification from "@/models/Notification";
 import { getAuth, requireAdminOrTeacher } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { containsBannedWords } from "@/lib/forumContentFilter";
+import { reportError } from "@/lib/reportError";
 
 const MESSAGE_LIMIT = 200;
 const NOTIFICATION_PREVIEW_LENGTH = 140;
@@ -51,7 +53,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
     return NextResponse.json(messages.map(serializeMessage));
   } catch (error) {
-    console.error("Conversation messages GET error:", error);
+    reportError("Conversation messages GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -61,6 +63,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     const payload = await getAuth(request);
     if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (!requireAdminOrTeacher(payload)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const limited = await limitWrites("chat", payload.userId);
+    if (limited) return limited;
 
     const { id } = await context.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -126,13 +130,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         );
       } catch (notifyError) {
         // A notification failure should never break the message send itself.
-        console.error("Message notification insert failed:", notifyError);
+        reportError("Message notification insert failed", notifyError);
       }
     }
 
     return NextResponse.json(serializeMessage(message));
   } catch (error) {
-    console.error("Conversation messages POST error:", error);
+    reportError("Conversation messages POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

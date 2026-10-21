@@ -4,10 +4,12 @@ import Teacher, { ITeacher } from "@/models/Teacher";
 import LeaveRequest, { ILeaveRequest } from "@/models/LeaveRequest";
 import Substitution, { ISubstitution } from "@/models/Substitution";
 import { getAuth } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { logAudit } from "@/lib/audit";
 import { validateLeaveInput } from "@/lib/leave";
 import { serializeLeave } from "@/lib/leaveSchedule";
 import { collegeDateISO } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 function todayISO() {
   return collegeDateISO();
@@ -74,7 +76,7 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error) {
-    console.error("teachers/leave GET error:", error);
+    reportError("teachers/leave GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -85,6 +87,8 @@ export async function POST(request: NextRequest) {
     const payload = await getAuth(request);
     if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (payload.role !== "teacher") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const limited = await limitWrites("request", payload.userId);
+    if (limited) return limited;
 
     const body = await request.json();
     const validationError = validateLeaveInput(body, todayISO());
@@ -128,7 +132,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(serializeLeave(leave));
   } catch (error) {
-    console.error("teachers/leave POST error:", error);
+    reportError("teachers/leave POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

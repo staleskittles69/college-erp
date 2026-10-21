@@ -4,6 +4,7 @@ import Subject from "@/models/Subject";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import mongoose from "mongoose";
+import { reportError } from "@/lib/reportError";
 
 type PopulatedTeacher = { _id: mongoose.Types.ObjectId; name: string; userId?: { email?: string } };
 
@@ -44,7 +45,7 @@ export async function GET(
 
     return NextResponse.json(serialize(subject as never));
   } catch (error) {
-    console.error("Subject GET error:", error);
+    reportError("Subject GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -118,7 +119,7 @@ export async function PATCH(
 
     return NextResponse.json(serialize(populated as never));
   } catch (error) {
-    console.error("Subject PATCH error:", error);
+    reportError("Subject PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -146,7 +147,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Subject DELETE error:", error);
+    reportError("Subject DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

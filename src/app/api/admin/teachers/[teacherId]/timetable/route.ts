@@ -6,6 +6,7 @@ import Timetable, { ITimetable } from "@/models/Timetable";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { getTeacherClasses } from "@/lib/teacherSchedule";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ teacherId: string }> }) {
   try {
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       classes,
     });
   } catch (error) {
-    console.error("Admin teacher timetable GET error:", error);
+    reportError("Admin teacher timetable GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       slots: timetableRow.slots,
     });
   } catch (error) {
-    console.error("Admin teacher timetable POST error:", error);
+    reportError("Admin teacher timetable POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

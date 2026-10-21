@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import Department from "@/models/Department";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Departments GET error:", error);
+    reportError("Departments GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
       color: department.color,
     });
   } catch (error) {
-    console.error("Departments POST error:", error);
+    reportError("Departments POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

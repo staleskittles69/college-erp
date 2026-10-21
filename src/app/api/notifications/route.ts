@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Notification, { INotification } from "@/models/Notification";
 import { getAuth } from "@/lib/api-auth";
+import { reportError } from "@/lib/reportError";
 
 function serializeNotification(notification: INotification) {
   return {
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
       unreadCount,
     });
   } catch (error) {
-    console.error("Notifications GET error:", error);
+    reportError("Notifications GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

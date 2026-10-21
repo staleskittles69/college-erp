@@ -9,6 +9,7 @@ import { toIdString } from "@/lib/utils";
 import { PERIODS } from "@/lib/academics";
 import { canMarkAttendance, findTeacher } from "@/lib/teacherAccess";
 import { isISODate } from "@/lib/leave";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -80,7 +81,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Attendance GET error:", error);
+    reportError("Attendance GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -209,7 +210,7 @@ export async function POST(request: NextRequest) {
       status: record.status,
     });
   } catch (error) {
-    console.error("Attendance POST error:", error);
+    reportError("Attendance POST error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -263,7 +264,7 @@ export async function PATCH(request: NextRequest) {
       status: record.status,
     });
   } catch (error) {
-    console.error("Attendance PATCH error:", error);
+    reportError("Attendance PATCH error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

@@ -4,7 +4,9 @@ import connectDB from "@/lib/db";
 import Conversation, { IConversation } from "@/models/Conversation";
 import User from "@/models/User";
 import { getAuth, requireAdminOrTeacher } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { getOrCreateStaffGroupConversation, buildDmParticipantKey } from "@/lib/messaging";
+import { reportError } from "@/lib/reportError";
 
 function serializeConversation(conversation: IConversation, meId: string) {
   const mine = conversation.participants.find((participant) => participant.userId.toString() === meId);
@@ -52,7 +54,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(serialized);
   } catch (error) {
-    console.error("Conversations GET error:", error);
+    reportError("Conversations GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -62,6 +64,8 @@ export async function POST(request: NextRequest) {
     const payload = await getAuth(request);
     if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (!requireAdminOrTeacher(payload)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const limited = await limitWrites("chat", payload.userId);
+    if (limited) return limited;
 
     const body = await request.json();
     const recipientUserId = typeof body.recipientUserId === "string" ? body.recipientUserId : "";
@@ -108,7 +112,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(serializeConversation(conversation, payload.userId));
   } catch (error) {
-    console.error("Conversations POST error:", error);
+    reportError("Conversations POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

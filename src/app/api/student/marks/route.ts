@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import Marks from "@/models/Marks";
 import { getAuth } from "@/lib/api-auth";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("student/marks error:", error);
+    reportError("student/marks error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

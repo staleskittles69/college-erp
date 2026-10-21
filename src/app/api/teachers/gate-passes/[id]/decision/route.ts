@@ -8,6 +8,7 @@ import { logAudit } from "@/lib/audit";
 import { notifyUsers } from "@/lib/notifications";
 import { displayStatus, formatLeaveTime, formatPassDate, GATE_PASS_NOTE_MAX_LENGTH, nextStatus } from "@/lib/gatePass";
 import { adminUserIds, isSectionMentor, serializeGatePass } from "@/lib/gatePassRecords";
+import { reportError } from "@/lib/reportError";
 
 // POST /api/teachers/gate-passes/[id]/decision { action: "approve" | "reject", parentConfirmed, note }
 // The section's mentor approves (after phoning the parent) or rejects a request. Approved requests go on to the admin.
@@ -108,7 +109,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
 
     return NextResponse.json({ pass: serializeGatePass(updated, now) });
   } catch (error) {
-    console.error("teachers/gate-passes decision error:", error);
+    reportError("teachers/gate-passes decision error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

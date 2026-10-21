@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import Conversation from "@/models/Conversation";
 import { getAuth, requireAdminOrTeacher } from "@/lib/api-auth";
+import { reportError } from "@/lib/reportError";
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -25,7 +26,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Conversation read PATCH error:", error);
+    reportError("Conversation read PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

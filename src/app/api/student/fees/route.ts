@@ -7,6 +7,7 @@ import { getAuth } from "@/lib/api-auth";
 import { getFeeSettings } from "@/lib/feeDues";
 import { dueStatus } from "@/lib/hostelTransport";
 import { collegeDateISO, toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
       refundDue,
     });
   } catch (error) {
-    console.error("student/fees GET error:", error);
+    reportError("student/fees GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -4,7 +4,9 @@ import Forum, { IForum } from "@/models/Forum";
 import ForumMessage from "@/models/ForumMessage";
 import User from "@/models/User";
 import { getAuth } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { isForumCategory } from "@/lib/forumCategories";
+import { reportError } from "@/lib/reportError";
 
 function serializeForum(forum: IForum) {
   return {
@@ -56,7 +58,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(enriched);
   } catch (error) {
-    console.error("Forums GET error:", error);
+    reportError("Forums GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -68,6 +70,8 @@ export async function POST(request: NextRequest) {
     if (payload.role !== "student") {
       return NextResponse.json({ error: "Only students can create forums" }, { status: 403 });
     }
+    const limited = await limitWrites("request", payload.userId);
+    if (limited) return limited;
 
     const body = await request.json();
     const { name, category } = body;
@@ -98,7 +102,7 @@ export async function POST(request: NextRequest) {
       lastMessageSenderName: null,
     });
   } catch (error) {
-    console.error("Forums POST error:", error);
+    reportError("Forums POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

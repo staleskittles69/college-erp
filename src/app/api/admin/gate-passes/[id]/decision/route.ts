@@ -8,6 +8,7 @@ import { logAudit } from "@/lib/audit";
 import { notifyUsers } from "@/lib/notifications";
 import { displayStatus, formatLeaveTime, formatPassDate, GATE_PASS_NOTE_MAX_LENGTH, nextStatus } from "@/lib/gatePass";
 import { serializeGatePass } from "@/lib/gatePassRecords";
+import { reportError } from "@/lib/reportError";
 
 // POST /api/admin/gate-passes/[id]/decision { action: "approve" | "reject", note }
 // Final approval. Also works while a request is still waiting for the mentor (recorded as skipping them).
@@ -92,7 +93,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
 
     return NextResponse.json({ pass: serializeGatePass(updated, now) });
   } catch (error) {
-    console.error("admin/gate-passes decision error:", error);
+    reportError("admin/gate-passes decision error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

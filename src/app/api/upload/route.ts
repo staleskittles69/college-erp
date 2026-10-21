@@ -3,6 +3,7 @@ import { put } from "@vercel/blob";
 import path from "path";
 import { mkdir, writeFile } from "fs/promises";
 import { getAuth } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { uploadPathname } from "@/lib/uploads";
 import connectDB from "@/lib/db";
 import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
@@ -17,6 +18,8 @@ export async function POST(request: NextRequest) {
   const payload = await getAuth(request);
   if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (payload.role !== "teacher") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const limited = await limitWrites("upload", payload.userId);
+  if (limited) return limited;
 
   const formData = await request.formData();
   const file = formData.get("file") as File | null;

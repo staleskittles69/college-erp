@@ -8,6 +8,7 @@ import { isValidTestTime } from "@/lib/utils";
 import { NOT_YOUR_CLASS, mayTargetClass } from "@/lib/teacherAccess";
 import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
 import mongoose from "mongoose";
+import { reportError } from "@/lib/reportError";
 
 /* ---------- GET TEST BY ID ---------- */
 export async function GET(
@@ -50,7 +51,7 @@ export async function GET(
       createdAt: test.createdAt,
     });
   } catch (error) {
-    console.error("Test GET error:", error);
+    reportError("Test GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -158,7 +159,7 @@ export async function PUT(
       notes: updated.notes,
     });
   } catch (error) {
-    console.error("Test PUT error:", error);
+    reportError("Test PUT error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -210,7 +211,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Test DELETE error:", error);
+    reportError("Test DELETE error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

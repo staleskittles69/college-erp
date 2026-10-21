@@ -4,6 +4,7 @@ import connectDB from "@/lib/db";
 import ForumMessage from "@/models/ForumMessage";
 import { getAuth } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
+import { reportError } from "@/lib/reportError";
 
 export async function DELETE(
   request: NextRequest,
@@ -42,7 +43,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Forum message DELETE error:", error);
+    reportError("Forum message DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

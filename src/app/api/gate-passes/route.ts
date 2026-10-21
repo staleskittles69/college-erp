@@ -4,6 +4,7 @@ import GatePass, { IGatePass } from "@/models/GatePass";
 import Student, { IStudent } from "@/models/Student";
 import User, { IUser } from "@/models/User";
 import { getAuth } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { notifyUsers } from "@/lib/notifications";
 import { collegeDayStart } from "@/lib/utils";
 import {
@@ -15,6 +16,7 @@ import {
 } from "@/lib/gatePass";
 import { newGatePassSecret } from "@/lib/gatePassCode";
 import { getSectionMentor, serializeGatePass } from "@/lib/gatePassRecords";
+import { reportError } from "@/lib/reportError";
 
 type StudentUser = Pick<IUser, "name" | "branch" | "year" | "section">;
 
@@ -40,7 +42,7 @@ export async function GET(request: NextRequest) {
       passes: passes.map((pass) => serializeGatePass(pass, now)),
     });
   } catch (error) {
-    console.error("gate-passes GET error:", error);
+    reportError("gate-passes GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -52,6 +54,8 @@ export async function POST(request: NextRequest) {
     if (!payload || payload.role !== "student") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const limited = await limitWrites("request", payload.userId);
+    if (limited) return limited;
 
     const body = await request.json().catch(() => ({}));
     const now = new Date();
@@ -125,7 +129,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ pass: serializeGatePass(pass.toObject(), now) }, { status: 201 });
   } catch (error) {
-    console.error("gate-passes POST error:", error);
+    reportError("gate-passes POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

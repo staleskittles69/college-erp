@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import { getAuth } from "@/lib/api-auth";
 import { endAllSessions } from "@/lib/sessions";
 import { logAuthEvent } from "@/lib/authEvents";
+import { reportError } from "@/lib/reportError";
 
 // "Sign out of all other devices" — ends every login for this user except the current one.
 export async function POST(request: NextRequest) {
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ended });
   } catch (error) {
-    console.error("Revoke sessions error:", error);
+    reportError("Revoke sessions error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

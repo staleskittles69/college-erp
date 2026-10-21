@@ -6,6 +6,7 @@ import Student from "@/models/Student";
 import { getAuth } from "@/lib/api-auth";
 import { getFeeSettings, hostelDueDescription, syncDue } from "@/lib/feeDues";
 import { HOSTEL_TYPES, HostelGender, hostelFeeFor, hostelTypeLabel, normalizeGender } from "@/lib/hostelTransport";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -83,7 +84,7 @@ export async function GET(request: NextRequest) {
       dueDate: settings.hostelDueDate ?? null,
     });
   } catch (error) {
-    console.error("student/hostel GET error:", error);
+    reportError("student/hostel GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -164,7 +165,7 @@ export async function PUT(request: NextRequest) {
     await syncDue(payload.userId, "hostel", fee, hostelDueDescription(hostelTypeLabel(sharing, ac), room.block, room.roomNumber));
     return NextResponse.json({ success: true, block: room.block, roomNumber: room.roomNumber });
   } catch (error) {
-    console.error("student/hostel PUT error:", error);
+    reportError("student/hostel PUT error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -183,7 +184,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("student/hostel DELETE error:", error);
+    reportError("student/hostel DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

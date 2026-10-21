@@ -5,6 +5,7 @@ import GatePass, { IGatePass } from "@/models/GatePass";
 import { getAuth } from "@/lib/api-auth";
 import { displayStatus, nextStatus } from "@/lib/gatePass";
 import { serializeGatePass } from "@/lib/gatePassRecords";
+import { reportError } from "@/lib/reportError";
 
 // POST /api/gate-passes/[id]/cancel — the student withdraws their own request or pass (until its day is over).
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
 
     return NextResponse.json({ pass: serializeGatePass(updated, now) });
   } catch (error) {
-    console.error("gate-passes cancel error:", error);
+    reportError("gate-passes cancel error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

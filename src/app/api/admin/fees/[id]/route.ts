@@ -7,6 +7,7 @@ import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { resyncFromBooking } from "@/lib/feeDues";
 import { formatRupees } from "@/lib/hostelTransport";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     );
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Admin fee PATCH error:", error);
+    reportError("Admin fee PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

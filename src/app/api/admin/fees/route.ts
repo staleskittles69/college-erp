@@ -5,6 +5,7 @@ import FeeDue, { IFeeDue } from "@/models/FeeDue";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { toIdString } from "@/lib/utils";
 import { rollNumbersFor, studentUserIdsMatching } from "@/lib/studentRollNumbers";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export async function GET(request: NextRequest) {
       pendingCount: totalPending[0]?.count ?? 0,
     });
   } catch (error) {
-    console.error("Admin fees GET error:", error);
+    reportError("Admin fees GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

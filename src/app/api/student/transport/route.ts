@@ -6,6 +6,7 @@ import TransportBooking, { ITransportBooking } from "@/models/TransportBooking";
 import { getAuth } from "@/lib/api-auth";
 import { getFeeSettings, syncDue, transportDueDescription } from "@/lib/feeDues";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
       dueDate: settings.transportDueDate ?? null,
     });
   } catch (error) {
-    console.error("student/transport GET error:", error);
+    reportError("student/transport GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -136,7 +137,7 @@ export async function PUT(request: NextRequest) {
     await syncDue(payload.userId, "transport", route.annualFee, transportDueDescription(route.routeNumber, route.name, stopName));
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("student/transport PUT error:", error);
+    reportError("student/transport PUT error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -155,7 +156,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("student/transport DELETE error:", error);
+    reportError("student/transport DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

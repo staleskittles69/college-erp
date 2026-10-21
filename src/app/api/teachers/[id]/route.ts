@@ -11,6 +11,7 @@ import { removeUserFromGroupConversation } from "@/lib/messaging";
 import { endAllSessions } from "@/lib/sessions";
 import { logAuthEvent } from "@/lib/authEvents";
 import mongoose from "mongoose";
+import { reportError } from "@/lib/reportError";
 
 export async function PATCH(
   request: NextRequest,
@@ -79,7 +80,7 @@ export async function PATCH(
       teaching: populated!.teaching ?? [],
     });
   } catch (error) {
-    console.error("Teacher PATCH error:", error);
+    reportError("Teacher PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -113,7 +114,7 @@ export async function DELETE(
     try {
       await removeUserFromGroupConversation(teacher.userId.toString());
     } catch (error) {
-      console.error("Failed to remove deleted teacher from staff group conversation:", error);
+      reportError("Failed to remove deleted teacher from staff group conversation", error);
     }
 
     await logAudit(
@@ -126,7 +127,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Teacher DELETE error:", error);
+    reportError("Teacher DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

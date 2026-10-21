@@ -7,6 +7,7 @@ import Teacher, { ITeacher } from "@/models/Teacher";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { BRANCHES, YEARS } from "@/lib/academics";
+import { reportError } from "@/lib/reportError";
 
 const SECTION_FORMAT = /^Section \d{1,2}$/;
 
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
       mentor: mentor ? { teacherId: teacher?._id.toString() ?? null, name: mentor.teacherName } : null,
     });
   } catch (error) {
-    console.error("admin/section-mentor GET error:", error);
+    reportError("admin/section-mentor GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -88,7 +89,7 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json({ mentor: { teacherId: teacher._id.toString(), name: teacher.name } });
   } catch (error) {
-    console.error("admin/section-mentor PUT error:", error);
+    reportError("admin/section-mentor PUT error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

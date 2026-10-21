@@ -9,6 +9,7 @@ import { formatRollNo, rollNoToEmail } from "@/lib/utils/rollNumber";
 import { toIdString } from "@/lib/utils";
 import { escapeRegex } from "@/lib/utils";
 import { logAudit } from "@/lib/audit";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -87,7 +88,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("Students GET error:", error);
+    reportError("Students GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -193,7 +194,7 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
-    console.error("Students POST error:", error);
+    reportError("Students POST error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

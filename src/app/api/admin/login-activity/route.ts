@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import AuthEvent, { AUTH_EVENT_TYPES } from "@/models/AuthEvent";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 const MAX_DAYS = 90; // matches the AuthEvent TTL index
 
@@ -50,7 +51,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Login activity GET error:", error);
+    reportError("Login activity GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

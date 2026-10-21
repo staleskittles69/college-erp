@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import Attendance from "@/models/Attendance";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { LOW_ATTENDANCE_THRESHOLD_PCT } from "@/lib/academics";
+import { reportError } from "@/lib/reportError";
 
 interface LowAttendanceRow {
   studentId: string;
@@ -78,7 +79,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(rows);
   } catch (error) {
-    console.error("admin/at-risk/attendance GET error:", error);
+    reportError("admin/at-risk/attendance GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

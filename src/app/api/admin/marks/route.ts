@@ -4,6 +4,7 @@ import Marks from "@/models/Marks";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 // GET /api/admin/marks?studentId=xxx
 export async function GET(request: NextRequest) {
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("admin/marks GET error:", error);
+    reportError("admin/marks GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("admin/marks POST error:", error);
+    reportError("admin/marks POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -121,7 +122,7 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("admin/marks DELETE error:", error);
+    reportError("admin/marks DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

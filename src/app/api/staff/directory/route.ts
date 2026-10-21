@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import User from "@/models/User";
 import { getAuth, requireAdminOrTeacher } from "@/lib/api-auth";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 // Staff-wide lookup (admin + teacher, excluding the caller) for the "new conversation"
 // picker. Kept separate from /api/teachers/directory, which is Teacher-collection-only
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
       staff.map((user) => ({ userId: toIdString(user._id), name: user.name, role: user.role }))
     );
   } catch (error) {
-    console.error("Staff directory GET error:", error);
+    reportError("Staff directory GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

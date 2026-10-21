@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { LOGIN_LIMITS, loginBuckets, retryAfterMs } from "./rateLimit";
+import { LOGIN_LIMITS, loginBuckets, retryAfterMs, writeRetryAfterMs } from "./rateLimit";
 
 const NOW = 1_000_000_000_000;
 const ACCOUNT = "25cse00001@college.edu";
@@ -51,5 +51,22 @@ describe("retryAfterMs", () => {
   it("ignores counters whose window has already ended", () => {
     const docs = [doc("ip:1.2.3.4", LOGIN_LIMITS.ip + 5, -1)];
     expect(retryAfterMs(buckets, docs, NOW)).toBe(0);
+  });
+});
+
+describe("writeRetryAfterMs", () => {
+  const expiresAt = new Date(NOW + 30_000);
+
+  it("allows writes up to and including the limit", () => {
+    expect(writeRetryAfterMs(1, 30, expiresAt, NOW)).toBe(0);
+    expect(writeRetryAfterMs(30, 30, expiresAt, NOW)).toBe(0);
+  });
+
+  it("blocks past the limit until the window expires", () => {
+    expect(writeRetryAfterMs(31, 30, expiresAt, NOW)).toBe(30_000);
+  });
+
+  it("never returns a negative wait", () => {
+    expect(writeRetryAfterMs(99, 30, new Date(NOW - 1), NOW)).toBe(0);
   });
 });

@@ -4,6 +4,7 @@ import Session from "@/models/Session";
 import User from "@/models/User";
 import { verifyToken, JwtPayload } from "@/lib/auth";
 import { AUTH_COOKIE, Role } from "@/lib/authConfig";
+import { reportError } from "@/lib/reportError";
 
 // lastSeenAt is only refreshed this often, so normal browsing doesn't write on every request.
 const LAST_SEEN_REFRESH_MS = 5 * 60 * 1000;
@@ -68,7 +69,7 @@ export async function getAuth(
     if (user.mustChangePassword) result.pwc = true;
     return result;
   } catch (error) {
-    console.error("getAuth session check failed:", error);
+    reportError("getAuth session check failed", error);
     return null;
   }
 }

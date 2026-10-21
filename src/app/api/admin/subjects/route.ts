@@ -4,6 +4,7 @@ import Subject from "@/models/Subject";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import mongoose from "mongoose";
+import { reportError } from "@/lib/reportError";
 
 type PopulatedTeacher = { _id: mongoose.Types.ObjectId; name: string };
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Subjects GET error:", error);
+    reportError("Subjects GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
       teacherCount: 0,
     });
   } catch (error) {
-    console.error("Subjects POST error:", error);
+    reportError("Subjects POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

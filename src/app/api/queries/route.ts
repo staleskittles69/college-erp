@@ -5,7 +5,9 @@ import User from "@/models/User";
 import Student from "@/models/Student";
 import Teacher from "@/models/Teacher";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { notifyUsers } from "@/lib/notifications";
+import { reportError } from "@/lib/reportError";
 
 function serializeQuery(query: {
   _id: { toString: () => string };
@@ -64,7 +66,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(queries.map(serializeQuery));
   } catch (error) {
-    console.error("Queries GET error:", error);
+    reportError("Queries GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -76,6 +78,8 @@ export async function POST(request: NextRequest) {
     if (payload.role !== "student" && payload.role !== "teacher") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const limited = await limitWrites("request", payload.userId);
+    if (limited) return limited;
 
     const body = await request.json();
     const { subject, message, toTeacherUserId } = body;
@@ -141,7 +145,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(serializeQuery(query));
   } catch (error) {
-    console.error("Queries POST error:", error);
+    reportError("Queries POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

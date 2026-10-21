@@ -5,6 +5,7 @@ import Test from "@/models/Test";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
+import { reportError } from "@/lib/reportError";
 
 export async function DELETE(request: NextRequest, context: { params: Promise<{ seriesId: string }> }) {
   try {
@@ -34,7 +35,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
     return NextResponse.json({ success: true, deletedCount: result.deletedCount });
   } catch (error) {
-    console.error("Test series DELETE error:", error);
+    reportError("Test series DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

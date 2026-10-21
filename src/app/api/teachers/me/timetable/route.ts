@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import Teacher, { ITeacher } from "@/models/Teacher";
 import { getAuth } from "@/lib/api-auth";
 import { getTeacherClasses } from "@/lib/teacherSchedule";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     const classes = await getTeacherClasses(teacher);
     return NextResponse.json({ classes });
   } catch (error) {
-    console.error("Teacher timetable GET error:", error);
+    reportError("Teacher timetable GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

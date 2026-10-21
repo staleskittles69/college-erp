@@ -4,6 +4,7 @@ import Timetable from "@/models/Timetable";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Timetable GET error:", error);
+    reportError("Timetable GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -124,7 +125,7 @@ export async function POST(request: NextRequest) {
       slots: timetableRow.slots,
     });
   } catch (error) {
-    console.error("Timetable POST error:", error);
+    reportError("Timetable POST error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

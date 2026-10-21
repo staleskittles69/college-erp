@@ -5,6 +5,7 @@ import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { hostelTypeLabel, roomRange } from "@/lib/hostelTransport";
 import { serializeRoom } from "@/lib/hostelRooms";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     const rooms = await HostelRoom.find(filter).sort({ block: 1, roomNumber: 1 }).lean<IHostelRoom[]>();
     return NextResponse.json(rooms.map(serializeRoom));
   } catch (error) {
-    console.error("Hostel rooms GET error:", error);
+    reportError("Hostel rooms GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
     );
     return NextResponse.json({ created: toCreate.length, skipped: taken.size });
   } catch (error) {
-    console.error("Hostel rooms POST error:", error);
+    reportError("Hostel rooms POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

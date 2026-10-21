@@ -9,6 +9,7 @@ import { hostelTypeLabel } from "@/lib/hostelTransport";
 import { serializeRoom } from "@/lib/hostelRooms";
 import { toIdString } from "@/lib/utils";
 import { rollNumbersFor } from "@/lib/studentRollNumbers";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       }),
     });
   } catch (error) {
-    console.error("Hostel room GET error:", error);
+    reportError("Hostel room GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -97,7 +98,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     );
     return NextResponse.json(serializeRoom(room.toObject() as IHostelRoom));
   } catch (error) {
-    console.error("Hostel room PATCH error:", error);
+    reportError("Hostel room PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -122,7 +123,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     await logAudit(payload, "delete", "HostelRoom", `Deleted Block ${deleted.block} Room ${deleted.roomNumber}`, id);
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Hostel room DELETE error:", error);
+    reportError("Hostel room DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import AuditLog from "@/models/AuditLog";
 import { getAuth } from "@/lib/api-auth";
 import { toIdString } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Teacher activity GET error:", error);
+    reportError("Teacher activity GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

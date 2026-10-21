@@ -6,7 +6,9 @@ import ForumMessage, { IForumMessage } from "@/models/ForumMessage";
 import Notification from "@/models/Notification";
 import User from "@/models/User";
 import { getAuth } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { containsBannedWords } from "@/lib/forumContentFilter";
+import { reportError } from "@/lib/reportError";
 
 const MESSAGE_LIMIT = 200;
 const MENTION_PREVIEW_LENGTH = 140;
@@ -48,7 +50,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
     return NextResponse.json(messages.map(serializeMessage));
   } catch (error) {
-    console.error("Forum messages GET error:", error);
+    reportError("Forum messages GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -60,6 +62,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (payload.role !== "student" && payload.role !== "teacher") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const limited = await limitWrites("chat", payload.userId);
+    if (limited) return limited;
 
     const { id } = await context.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -135,13 +139,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
         );
       } catch (notifyError) {
         // A notification failure should never break the message send itself.
-        console.error("Forum mention notification insert failed:", notifyError);
+        reportError("Forum mention notification insert failed", notifyError);
       }
     }
 
     return NextResponse.json(serializeMessage(message));
   } catch (error) {
-    console.error("Forum messages POST error:", error);
+    reportError("Forum messages POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

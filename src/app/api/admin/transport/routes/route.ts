@@ -5,6 +5,7 @@ import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { validateStops } from "@/lib/hostelTransport";
 import { cleanStops, serializeRoute } from "@/lib/busRoutes";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     const routes = await BusRoute.find().sort({ routeNumber: 1 }).lean<IBusRoute[]>();
     return NextResponse.json(routes.map(serializeRoute));
   } catch (error) {
-    console.error("Bus routes GET error:", error);
+    reportError("Bus routes GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
     await logAudit(payload, "create", "BusRoute", `Created bus route ${route.routeNumber} (${route.name})`, route._id.toString());
     return NextResponse.json(serializeRoute(route.toObject() as IBusRoute));
   } catch (error) {
-    console.error("Bus routes POST error:", error);
+    reportError("Bus routes POST error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -8,6 +8,7 @@ import Attendance, { IAttendance } from "@/models/Attendance";
 import Marks, { IMarks } from "@/models/Marks";
 import { getAuth } from "@/lib/api-auth";
 import { summarizeAttendance, summarizeMarks, teachesClass } from "@/lib/studentStats";
+import { reportError } from "@/lib/reportError";
 
 // GET /api/teachers/students/[id] — one student's progress and contact details, for a teacher
 // who teaches that student's class. [id] is the student's User id (what the roster links use).
@@ -97,7 +98,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       },
     });
   } catch (error) {
-    console.error("teachers/students/[id] GET error:", error);
+    reportError("teachers/students/[id] GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

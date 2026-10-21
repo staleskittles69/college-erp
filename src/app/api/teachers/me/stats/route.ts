@@ -6,6 +6,7 @@ import Test from "@/models/Test";
 import Query from "@/models/Query";
 import { getAuth } from "@/lib/api-auth";
 import { collegeDateISO } from "@/lib/utils";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,7 +48,7 @@ export async function GET(request: NextRequest) {
       teaching,
     });
   } catch (error) {
-    console.error("teachers/me/stats GET error:", error);
+    reportError("teachers/me/stats GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import Notification from "@/models/Notification";
 import { getAuth } from "@/lib/api-auth";
+import { reportError } from "@/lib/reportError";
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -24,7 +25,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Notification PATCH error:", error);
+    reportError("Notification PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

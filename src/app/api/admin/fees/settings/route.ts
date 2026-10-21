@@ -4,6 +4,7 @@ import FeeSettings, { IFeeSettings } from "@/models/FeeSettings";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import { getFeeSettings } from "@/lib/feeDues";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
     await connectDB();
     return NextResponse.json(serialize(await getFeeSettings()));
   } catch (error) {
-    console.error("Fee settings GET error:", error);
+    reportError("Fee settings GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -82,7 +83,7 @@ export async function PUT(request: NextRequest) {
     await logAudit(payload, "update", "FeeSettings", `Updated ${changed}`);
     return NextResponse.json(serialize(saved ?? current));
   } catch (error) {
-    console.error("Fee settings PUT error:", error);
+    reportError("Fee settings PUT error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -4,6 +4,7 @@ import Query from "@/models/Query";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
 import mongoose from "mongoose";
+import { reportError } from "@/lib/reportError";
 
 export async function PATCH(
   request: NextRequest,
@@ -71,7 +72,7 @@ export async function PATCH(
       createdAt: query.createdAt,
     });
   } catch (error) {
-    console.error("Query PATCH error:", error);
+    reportError("Query PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

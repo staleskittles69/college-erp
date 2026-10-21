@@ -5,6 +5,7 @@ import Forum, { IForum } from "@/models/Forum";
 import ForumMessage from "@/models/ForumMessage";
 import { getAuth } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
+import { reportError } from "@/lib/reportError";
 
 function canRenameForum(forum: IForum, userId: string, role: string) {
   return role === "admin" || forum.createdByUserId.toString() === userId;
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       createdAt: forum.createdAt,
     });
   } catch (error) {
-    console.error("Forum GET error:", error);
+    reportError("Forum GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -81,7 +82,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       createdAt: forum.createdAt,
     });
   } catch (error) {
-    console.error("Forum PATCH error:", error);
+    reportError("Forum PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -111,7 +112,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Forum DELETE error:", error);
+    reportError("Forum DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

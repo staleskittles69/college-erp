@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import User, { IUser } from "@/models/User";
 import { getAuth } from "@/lib/api-auth";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ userId: payload.userId, name: user.name, email: user.email });
   } catch (error) {
-    console.error("teachers/me GET error:", error);
+    reportError("teachers/me GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

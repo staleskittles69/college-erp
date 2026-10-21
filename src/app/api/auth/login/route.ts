@@ -11,6 +11,7 @@ import {
   loginBuckets,
   recordLoginFailure,
 } from "@/lib/rateLimit";
+import { reportError } from "@/lib/reportError";
 
 const INVALID_CREDENTIALS = "Invalid roll number/email or password";
 
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
     await logAuthEvent(request, { type: "login", userId: user._id.toString(), userName: user.name, role: user.role });
     return response;
   } catch (error) {
-    console.error("LOGIN ERROR:", error);
+    reportError("LOGIN ERROR", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

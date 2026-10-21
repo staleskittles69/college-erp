@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import Marks from "@/models/Marks";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { BACKLOG_FAIL_THRESHOLD_PCT } from "@/lib/academics";
+import { reportError } from "@/lib/reportError";
 
 interface BacklogRow {
   studentId: string;
@@ -94,7 +95,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(rows);
   } catch (error) {
-    console.error("admin/at-risk/backlogs GET error:", error);
+    reportError("admin/at-risk/backlogs GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

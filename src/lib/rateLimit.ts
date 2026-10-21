@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import LoginAttempt from "@/models/LoginAttempt";
 
 // Three counters of failed logins, each over a 15-minute window:
@@ -97,4 +97,62 @@ export async function recordLoginFailure(buckets: Bucket[]): Promise<void> {
 export async function clearLoginFailures(buckets: Bucket[]): Promise<void> {
   const keys = buckets.filter((b) => b.name !== "ip").map((b) => b.key);
   await LoginAttempt.deleteMany({ key: { $in: keys } });
+}
+
+// Per-user caps on the write endpoints someone could spam (chat, posts, uploads, requests).
+// Fixed window: the first hit starts the clock, and the counter resets when it expires.
+export const WRITE_LIMITS = {
+  chat: { limit: 30, windowMs: 60 * 1000 },
+  upload: { limit: 20, windowMs: 60 * 1000 },
+  request: { limit: 10, windowMs: 10 * 60 * 1000 },
+} as const;
+
+export type WriteLimitName = keyof typeof WRITE_LIMITS;
+
+/** Pure: how many ms until a counter at `count` hits may try again, or 0 if it is still allowed. */
+export function writeRetryAfterMs(count: number, limit: number, expiresAt: Date, now: number): number {
+  if (count <= limit) return 0;
+  return Math.max(0, expiresAt.getTime() - now);
+}
+
+// Callers must have already run connectDB(). Counts this call, then returns ms to wait (0 = allowed).
+export async function hitWriteLimit(name: WriteLimitName, userId: string): Promise<number> {
+  const { limit, windowMs } = WRITE_LIMITS[name];
+  const key = `w:${name}:${userId}`;
+  const now = Date.now();
+  // Same lazy cleanup as increment(): the TTL sweep is only about once a minute.
+  await LoginAttempt.deleteOne({ key, expiresAt: { $lte: new Date(now) } });
+
+  const hit = () =>
+    LoginAttempt.findOneAndUpdate(
+      { key },
+      { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(now + windowMs) } },
+      { upsert: true, new: true }
+    ).lean<CounterDoc>();
+
+  let doc: CounterDoc | null;
+  try {
+    doc = await hit();
+  } catch (error) {
+    // Two requests racing to create the same counter: the loser retries as a plain increment.
+    if ((error as { code?: number }).code !== 11000) throw error;
+    doc = await hit();
+  }
+  return doc ? writeRetryAfterMs(doc.count, limit, doc.expiresAt, now) : 0;
+}
+
+/** Returns a 429 response if the user is over the limit, otherwise null. Fails open if the counter errors. */
+export async function limitWrites(name: WriteLimitName, userId: string): Promise<NextResponse | null> {
+  try {
+    const waitMs = await hitWriteLimit(name, userId);
+    if (waitMs <= 0) return null;
+    const seconds = Math.ceil(waitMs / 1000);
+    return NextResponse.json(
+      { error: `You're doing that too quickly. Try again in ${seconds} second${seconds === 1 ? "" : "s"}.` },
+      { status: 429, headers: { "Retry-After": String(seconds) } }
+    );
+  } catch (error) {
+    console.error("limitWrites failed:", error);
+    return null;
+  }
 }

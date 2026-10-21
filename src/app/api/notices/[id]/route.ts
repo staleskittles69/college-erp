@@ -5,6 +5,7 @@ import { getAuth } from "@/lib/api-auth";
 import { canModifyOwned } from "@/lib/ownership";
 import { logAudit } from "@/lib/audit";
 import mongoose from "mongoose";
+import { reportError } from "@/lib/reportError";
 
 /* ========================= PATCH ========================= */
 
@@ -72,7 +73,7 @@ export async function PATCH(
     });
 
   } catch (error) {
-    console.error("Notice PATCH error:", error);
+    reportError("Notice PATCH error", error);
 
     return NextResponse.json(
       { error: "Internal server error" },
@@ -133,7 +134,7 @@ export async function DELETE(
     return NextResponse.json({ success: true });
 
   } catch (error) {
-    console.error("Notice DELETE error:", error);
+    reportError("Notice DELETE error", error);
 
     return NextResponse.json(
       { error: "Internal server error" },

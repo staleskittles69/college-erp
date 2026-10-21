@@ -9,6 +9,7 @@ import { hashPassword, validatePasswordStrength } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { deleteStudentRecords } from "@/lib/studentRecords";
 import mongoose from "mongoose";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(
   request: NextRequest,
@@ -54,7 +55,7 @@ export async function GET(
       guardianDetails: student.guardianDetails ?? {},
     });
   } catch (error) {
-    console.error("Student GET error:", error);
+    reportError("Student GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -145,7 +146,7 @@ export async function PATCH(
       guardianDetails: student.guardianDetails ?? {},
     });
   } catch (error) {
-    console.error("Student PATCH error:", error);
+    reportError("Student PATCH error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -195,7 +196,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Student DELETE error:", error);
+    reportError("Student DELETE error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

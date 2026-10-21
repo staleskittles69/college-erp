@@ -12,6 +12,7 @@ import {
   loginBuckets,
   recordLoginFailure,
 } from "@/lib/rateLimit";
+import { reportError } from "@/lib/reportError";
 
 export async function POST(request: NextRequest) {
   try {
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
 
     return response;
   } catch (error) {
-    console.error("Change password error:", error);
+    reportError("Change password error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

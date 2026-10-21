@@ -9,6 +9,7 @@ import { validateStops } from "@/lib/hostelTransport";
 import { cleanStops, serializeRoute } from "@/lib/busRoutes";
 import { toIdString } from "@/lib/utils";
 import { rollNumbersFor } from "@/lib/studentRollNumbers";
+import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
         .sort((a, b) => a.stopName.localeCompare(b.stopName) || a.rollNumber.localeCompare(b.rollNumber)),
     });
   } catch (error) {
-    console.error("Bus route GET error:", error);
+    reportError("Bus route GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -114,7 +115,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     await logAudit(payload, "update", "BusRoute", `Updated bus route ${route.routeNumber} (${route.name})`, id);
     return NextResponse.json(serializeRoute(route.toObject() as IBusRoute));
   } catch (error) {
-    console.error("Bus route PATCH error:", error);
+    reportError("Bus route PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -143,7 +144,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     await logAudit(payload, "delete", "BusRoute", `Deleted bus route ${deleted.routeNumber} (${deleted.name})`, id);
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Bus route DELETE error:", error);
+    reportError("Bus route DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

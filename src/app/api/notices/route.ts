@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit";
 import { notifyUsers } from "@/lib/notifications";
 import { NOT_YOUR_CLASS, mayTargetClass } from "@/lib/teacherAccess";
 import User from "@/models/User";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Notices GET error:", error);
+    reportError("Notices GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -141,7 +142,7 @@ export async function POST(request: NextRequest) {
       createdAt: notice.createdAt,
     });
   } catch (error) {
-    console.error("Notices POST error:", error);
+    reportError("Notices POST error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

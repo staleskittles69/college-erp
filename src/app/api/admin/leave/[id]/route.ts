@@ -10,6 +10,7 @@ import { logAudit } from "@/lib/audit";
 import { notifyUsers } from "@/lib/notifications";
 import { dateRange, periodKey, slotStatus } from "@/lib/leave";
 import { getAffectedClasses, getAvailability, serializeLeave } from "@/lib/leaveSchedule";
+import { reportError } from "@/lib/reportError";
 
 function shortDate(iso: string) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       }),
     });
   } catch (error) {
-    console.error("admin/leave/[id] GET error:", error);
+    reportError("admin/leave/[id] GET error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -292,7 +293,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
     return NextResponse.json({ ...serializeLeave(leave), covered: picks.length, uncovered });
   } catch (error) {
-    console.error("admin/leave/[id] PATCH error:", error);
+    reportError("admin/leave/[id] PATCH error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

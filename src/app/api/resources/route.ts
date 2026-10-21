@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Resource from "@/models/Resource";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
+import { limitWrites } from "@/lib/rateLimit";
 import { toIdString } from "@/lib/utils";
 import { isOwnUploadUrl } from "@/lib/uploads";
+import { reportError } from "@/lib/reportError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -38,7 +40,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Resources GET error:", error);
+    reportError("Resources GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -55,6 +57,8 @@ export async function POST(request: NextRequest) {
     if (payload.role !== "teacher" && !requireAdmin(payload)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const limited = await limitWrites("request", payload.userId);
+    if (limited) return limited;
 
     const body = await request.json();
     const { title, subject, branch, year, fileUrl, fileName } = body;
@@ -95,7 +99,7 @@ export async function POST(request: NextRequest) {
       createdAt: resource.createdAt,
     });
   } catch (error) {
-    console.error("Resources POST error:", error);
+    reportError("Resources POST error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

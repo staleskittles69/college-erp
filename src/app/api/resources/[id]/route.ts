@@ -3,6 +3,7 @@ import connectDB from "@/lib/db";
 import Resource from "@/models/Resource";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
+import { reportError } from "@/lib/reportError";
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -28,7 +29,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Resource DELETE error:", error);
+    reportError("Resource DELETE error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

@@ -4,6 +4,7 @@ import connectDB from "@/lib/db";
 import LeaveRequest from "@/models/LeaveRequest";
 import { getAuth } from "@/lib/api-auth";
 import { logAudit } from "@/lib/audit";
+import { reportError } from "@/lib/reportError";
 
 // DELETE /api/teachers/leave/[id] — withdraw one of my own requests that hasn't been decided yet
 export async function DELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {
@@ -33,7 +34,7 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("teachers/leave DELETE error:", error);
+    reportError("teachers/leave DELETE error", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

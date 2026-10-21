@@ -8,6 +8,7 @@ import { logAudit } from "@/lib/audit";
 import { collegeDateISO, isValidTestTime, toIdString } from "@/lib/utils";
 import { isUploadUrl } from "@/lib/uploads";
 import { NOT_YOUR_CLASS, mayTargetClass } from "@/lib/teacherAccess";
+import { reportError } from "@/lib/reportError";
 
 interface BulkTestRow {
   subject?: string;
@@ -157,7 +158,7 @@ export async function GET(request: NextRequest) {
       }))
     );
   } catch (error) {
-    console.error("Tests GET error:", error);
+    reportError("Tests GET error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
@@ -248,7 +249,7 @@ export async function POST(request: NextRequest) {
       attachmentName: test.attachmentName,
     });
   } catch (error) {
-    console.error("Tests POST error:", error);
+    reportError("Tests POST error", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
