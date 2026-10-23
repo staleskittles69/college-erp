@@ -5,8 +5,9 @@ Work through this before pointing real students and staff at a deployment.
 ## Accounts and secrets
 - [ ] **Remove the demo quick-login buttons.** Delete `QUICK_LOGINS` and the two button rows that render it in
       `src/app/(auth)/login/page.tsx`. They ship the demo admin/teacher/student passwords in the page's JavaScript.
-- [ ] **Rotate every seeded password** (`admin@college.edu`, the seeded teachers and students). Either change them
-      from the portal, or run `npm run scripts:force-password-change` so each one must pick a new password at next login.
+- [ ] **Rotate every seeded password** (`admin@college.edu`, the seeded teachers and students). Run
+      `npm run scripts:force-password-change -- --apply --include-demo` so every account, the quick-login ones
+      included, must pick a new password at its next login (drop `--apply` first for a dry run).
 - [ ] Generate a fresh `JWT_SECRET` (see `.env.example`). Changing it signs everyone out, which is what you want here.
 - [ ] Confirm `MONGODB_URI` points at the production cluster, with a database user that can't drop the database.
 

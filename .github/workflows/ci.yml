@@ -10,16 +10,26 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # Fake values so lib/db.ts and lib/auth.ts (which throw if these are
-      # missing) can be imported during lint/test/build. No real database
-      # or secret is ever contacted in CI.
+      # Fake values so lib/db.ts and lib/jwt.ts (which throw if these are missing) can be
+      # imported during lint/typecheck/build. No real database or secret is ever contacted.
       #
-      # NODE_ENV is deliberately NOT set here: npm treats NODE_ENV=production
-      # as "skip devDependencies", which would wipe out typescript, eslint,
-      # and vitest before "npm ci" even runs. `next build` sets production
-      # mode internally on its own, so nothing needs it set externally.
+      # NODE_ENV is deliberately NOT set here: npm treats NODE_ENV=production as "skip
+      # devDependencies", which would remove typescript, eslint and vitest before "npm ci"
+      # even runs. `next build` sets production mode internally on its own.
       MONGODB_URI: mongodb://localhost:27017/college-erp-ci
       JWT_SECRET: ci-only-placeholder-secret-never-used-in-production
+      # The integration tests run against this throwaway MongoDB (each test file uses its own database).
+      MONGODB_TEST_URI: mongodb://localhost:27017
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -36,7 +46,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Run tests
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
         run: npm test
 
       - name: Build
