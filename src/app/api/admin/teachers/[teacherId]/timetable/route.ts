@@ -1,102 +1,35 @@
-import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Teacher, { ITeacher } from "@/models/Teacher";
-import Subject from "@/models/Subject";
-import Timetable, { ITimetable } from "@/models/Timetable";
-import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { getTeacherClasses } from "@/lib/teacherSchedule";
-import { reportError } from "@/lib/reportError";
+import { z } from "zod";
+import { route } from "@/server/http/route";
+import { objectId } from "@/server/http/schemas";
+import { notFound } from "@/server/http/errors";
+import { findTeacherById } from "@/server/teachers/repository";
+import { teacherTimetable } from "@/server/teachers/service";
+import { setPeriod } from "@/server/timetable/service";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ teacherId: string }> }) {
-  try {
-    const payload = await getAuth(request);
-    if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!requireAdmin(payload)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+export const dynamic = "force-dynamic";
 
-    const { teacherId } = await params;
-    await connectDB();
+const Params = z.object({ teacherId: objectId() });
 
-    const teacher = await Teacher.findById(teacherId).lean() as ITeacher | null;
-    if (!teacher) return NextResponse.json({ error: "Teacher not found" }, { status: 404 });
+export const GET = route({ roles: ["admin"], params: Params }, ({ params }) => teacherTimetable(params.teacherId));
 
-    const [classes, subjects] = await Promise.all([
-      getTeacherClasses(teacher),
-      Subject.find({ department: teacher.department, teacherIds: teacher._id }).select("name").sort({ name: 1 }).lean(),
-    ]);
+const Body = z.object({
+  branch: z.string().min(1),
+  semester: z.coerce.number().int(),
+  section: z.string().min(1),
+  dayOfWeek: z.coerce.number().int().min(0).max(6),
+  period: z.coerce.number().int().min(1).max(6),
+  subject: z.string().optional().transform((value) => value?.trim() ?? ""),
+  time: z.string().nullish().transform((value) => value ?? ""),
+  room: z.string().nullish().transform((value) => value ?? ""),
+});
 
-    return NextResponse.json({
-      teaching: teacher.teaching,
-      subjects: subjects.map((subject) => subject.name),
-      classes,
-    });
-  } catch (error) {
-    reportError("Admin teacher timetable GET error", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+// Sets (or, with no subject, clears) one period of a class's weekday from the teacher's timetable editor.
+export const POST = route(
+  { roles: ["admin"], params: Params, body: Body, bodyError: "Missing required fields: branch, semester, section, dayOfWeek, period" },
+  async ({ auth, params, body }) => {
+    const teacher = await findTeacherById(params.teacherId);
+    if (!teacher) throw notFound("Teacher not found");
+    const { period, subject, time, room, ...day } = body;
+    return setPeriod(auth, teacher.name, day, { period, subject, time, room });
   }
-}
-
-export async function POST(request: NextRequest, { params }: { params: Promise<{ teacherId: string }> }) {
-  try {
-    const payload = await getAuth(request);
-    if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    if (!requireAdmin(payload)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-    const { teacherId } = await params;
-    const body = await request.json();
-    const { branch, semester, section, dayOfWeek, period, subject, time, room } = body;
-
-    if (branch == null || semester == null || section == null || dayOfWeek == null || period == null) {
-      return NextResponse.json(
-        { error: "Missing required fields: branch, semester, section, dayOfWeek, period" },
-        { status: 400 }
-      );
-    }
-
-    await connectDB();
-
-    const teacher = await Teacher.findById(teacherId).lean() as ITeacher | null;
-    if (!teacher) return NextResponse.json({ error: "Teacher not found" }, { status: 404 });
-
-    const filter = {
-      branch,
-      semester: Number(semester),
-      section,
-      dayOfWeek: Number(dayOfWeek),
-    };
-
-    const existing = await Timetable.findOne(filter).lean() as ITimetable | null;
-    const remainingSlots = (existing?.slots ?? []).filter((slot) => slot.period !== Number(period));
-
-    const trimmedSubject = typeof subject === "string" ? subject.trim() : "";
-    const slots = trimmedSubject
-      ? [...remainingSlots, { subject: trimmedSubject, period: Number(period), time: time ?? "", room: room ?? "" }]
-      : remainingSlots;
-
-    const timetableRow = await Timetable.findOneAndUpdate(
-      filter,
-      { ...filter, slots },
-      { upsert: true, new: true }
-    );
-
-    await logAudit(
-      payload,
-      trimmedSubject ? (existing ? "update" : "create") : "update",
-      "Timetable",
-      `${trimmedSubject ? "Set" : "Cleared"} ${branch} sem ${semester} ${section} period ${period} (${teacher.name})`,
-      timetableRow._id.toString()
-    );
-
-    return NextResponse.json({
-      _id: timetableRow._id.toString(),
-      branch: timetableRow.branch,
-      semester: timetableRow.semester,
-      section: timetableRow.section,
-      dayOfWeek: timetableRow.dayOfWeek,
-      slots: timetableRow.slots,
-    });
-  } catch (error) {
-    reportError("Admin teacher timetable POST error", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
-}
+);

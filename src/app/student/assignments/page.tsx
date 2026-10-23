@@ -6,6 +6,7 @@ import { isAssignmentType } from "@/lib/academics";
 import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { formatDate } from "@/lib/format/date";
 
 interface Test {
   _id: string;
@@ -18,11 +19,6 @@ interface Test {
   notes?: string | null;
   attachmentUrl?: string | null;
   attachmentName?: string | null;
-}
-
-function formatDate(dateStr: string) {
-  const dateObj = new Date(dateStr);
-  return dateObj.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
 function TypeBadge({ testType }: { testType?: string | null }) {

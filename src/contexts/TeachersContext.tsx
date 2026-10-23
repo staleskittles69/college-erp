@@ -1,15 +1,13 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-export interface Department {
-  slug: string;
-  name: string;
-  label: string;
-  color: string;
-}
+import type { DepartmentDTO } from "@/shared/types";
+
+export type Department = DepartmentDTO;
 
 export interface Assignment {
-  branch: "CSE" | "ECE" | "ME" | "CE" | "EEE";
+  /** Branch code, one of the departments' names. */
+  branch: string;
   year: 1 | 2 | 3 | 4;
   sections: string[];
 }

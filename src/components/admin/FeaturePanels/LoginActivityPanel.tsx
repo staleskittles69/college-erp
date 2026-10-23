@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { RefreshCw, ShieldCheck } from "lucide-react";
 
 type EventType =
@@ -64,7 +64,7 @@ export default function LoginActivityPanel() {
 
   const filter = FILTERS[filterIndex];
 
-  function fetchEvents() {
+  const fetchEvents = useCallback(() => {
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ days: "30", limit: "200" });
@@ -74,12 +74,11 @@ export default function LoginActivityPanel() {
       .then(setEvents)
       .catch(() => setError("Couldn't load login activity."))
       .finally(() => setLoading(false));
-  }
+  }, [filter.type]);
 
   useEffect(() => {
     fetchEvents();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterIndex]);
+  }, [fetchEvents]);
 
   return (
     <div className="space-y-4">

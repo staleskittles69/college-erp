@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { ArrowRight, Users, Plus, X, RefreshCw, Trash2 } from "lucide-react";
+import type { DepartmentDTO } from "@/shared/types";
 
 const COLORS = [
   { color: "border-orange-200 hover:border-orange-400", badge: "bg-orange-100 text-orange-700" },
@@ -15,7 +16,7 @@ const COLORS = [
   { color: "border-orange-200 hover:border-orange-400",     badge: "bg-orange-100 text-orange-700" },
 ];
 
-interface Branch { slug: string; name: string; label: string; }
+type Branch = DepartmentDTO;
 
 export default function BranchesPage() {
   const [branches, setBranches] = useState<Branch[]>([]);

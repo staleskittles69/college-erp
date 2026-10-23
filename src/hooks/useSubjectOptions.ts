@@ -1,24 +1,13 @@
-import { useEffect, useState } from "react";
+import { useDepartments } from "@/hooks/useDepartments";
+import { useFetch } from "@/hooks/useFetch";
 
-interface Dept { slug: string; name: string; }
-
-// Subjects come from the real Subject collection for this branch's department.
+/**
+ * Subject names for a branch, from the Subject collection of that branch's department — the same
+ * names attendance permissions and teachers' schedules match on. Admin-only endpoint.
+ */
 export function useSubjectOptions(branch?: string): string[] {
-  const [subjectOptions, setSubjectOptions] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (!branch) { setSubjectOptions([]); return; }
-    fetch("/api/departments", { credentials: "include" })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((depts: Dept[]) => depts.find((dept) => dept.name === branch)?.slug)
-      .then((slug) => {
-        if (!slug) { setSubjectOptions([]); return; }
-        return fetch(`/api/admin/subjects?department=${encodeURIComponent(slug)}`, { credentials: "include" })
-          .then((response) => (response.ok ? response.json() : []))
-          .then((data: { name: string }[]) => setSubjectOptions(data.map((subjectItem) => subjectItem.name)));
-      })
-      .catch(() => setSubjectOptions([]));
-  }, [branch]);
-
-  return subjectOptions;
+  const { departments } = useDepartments();
+  const slug = branch ? departments.find((department) => department.name === branch)?.slug : undefined;
+  const { data } = useFetch<{ name: string }[]>(slug ? `/api/admin/subjects?department=${encodeURIComponent(slug)}` : null, []);
+  return slug ? data.map((subject) => subject.name) : [];
 }

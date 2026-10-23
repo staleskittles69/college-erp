@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bell, Plus, Pencil, Trash2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { useFetch } from "@/hooks/useFetch";
+import { formatDate } from "@/lib/format/date";
 
 type Audience = "students" | "teachers" | "both";
 
@@ -21,17 +22,11 @@ interface Notice {
 
 interface Teaching { branch: string; year: number; sections: string[]; }
 
-function formatDate(dateString: string) {
-  try { return new Date(dateString).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
-  catch { return dateString; }
-}
-
 const EMPTY_FORM = { title: "", body: "", targetBranch: "", targetYear: "", audience: "students" as Audience };
 
 export default function TeacherNoticesPage() {
   const { data: notices, loading, refetch: fetchNotices } = useFetch<Notice[]>("/api/notices", []);
   const { data: me } = useFetch<{ userId?: string }>("/api/teachers/me", {});
-  const [teaching, setTeaching] = useState<Teaching[]>([]);
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Notice | null>(null);
@@ -39,12 +34,8 @@ export default function TeacherNoticesPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
-  useEffect(() => {
-    fetch("/api/teachers/me/classes", { credentials: "include" })
-      .then((response) => response.ok ? response.json() : { teaching: [] })
-      .then((classesData) => setTeaching(classesData.teaching ?? []))
-      .catch(() => {});
-  }, []);
+  const { data: classes } = useFetch<{ teaching: Teaching[] }>("/api/teachers/me/classes", { teaching: [] });
+  const teaching = classes.teaching ?? [];
 
   // Build list of branch/year combos teacher is allowed to target
   const targets: { label: string; branch: string; year: number }[] = [];

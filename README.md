@@ -39,12 +39,13 @@ A college's administration, teaching staff, and students typically work off disc
 |---|---|---|
 | Framework | [Next.js 14](https://nextjs.org/) (App Router) | Pages and API routes in one codebase |
 | Language | TypeScript | Strict types across API responses and components |
-| Database | MongoDB + [Mongoose](https://mongoosejs.com/) | 13 models covering the full academic record |
-| Styling | Tailwind CSS | Each portal is themed distinctly |
-| Auth | JWT — `jsonwebtoken` (sign) + `jose` (verify) | `jose` runs inside Edge Middleware, which can't use Node's `jsonwebtoken` |
+| Database | MongoDB + [Mongoose](https://mongoosejs.com/) | 31 models covering the full academic record |
+| Styling | Tailwind CSS | One shared portal shell; per-portal menus in `components/shell/nav.ts` |
+| Auth | JWT via [`jose`](https://github.com/panva/jose) + a Session per login | One library for the Edge middleware and the API; sessions make logout and password changes take effect at once |
+| Validation | [Zod](https://zod.dev/) | Every API request body, query and route param |
 | Passwords | `bcryptjs` | Salted hashing |
 | File storage | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) | Teacher-uploaded resources and assignment attachments |
-| Testing | [Vitest](https://vitest.dev/) | Unit tests over auth, grading, and academic-year logic |
+| Testing | [Vitest](https://vitest.dev/) + real MongoDB | Unit tests for the rules, integration tests that call the API routes against a throwaway database |
 | Hosting | [Vercel](https://vercel.com/) | Auto-deploys on every push to `main` |
 
 ## Architecture
@@ -53,24 +54,26 @@ A college's administration, teaching staff, and students typically work off disc
 Browser
   │
   ▼
-middleware.ts  ── verifies the JWT cookie (jose, runs at the Edge)
+middleware.ts  ── verifies the JWT cookie's signature (jose, at the Edge); blocks cross-site writes
   │
   ├── no/invalid token ──────────────────► /login
   │
   ├── role = admin   ────► /admin/*     ┐
-  ├── role = teacher ────► /teachers/*  ├──► shared /api/* routes ──► MongoDB
-  └── role = student ────► /student/*   ┘        (re-checks the token
-                                                    on every request)
+  ├── role = teacher ────► /teachers/*  ├──► /api/* route ──► route() ──► service ──► repository ──► MongoDB
+  └── role = student ────► /student/*   ┘     (src/app/api)  (session,    (src/server/<domain>)
+                                                              role, zod)
 ```
 
 **Auth flow, end to end:**
 
-1. Client `POST`s `{ email, password }` to `/api/auth/login`.
-2. `src/lib/auth.ts` compares the password against the stored bcrypt hash.
-3. On success, it signs a JWT containing `{ userId, role, studentId | teacherId }` and sets it as an `httpOnly` cookie.
-4. The client redirects to `/dashboard`; the cookie now travels with every request.
-5. `src/middleware.ts` verifies that cookie on the Edge runtime and redirects to whichever portal (`/admin`, `/teachers`, `/student`) matches the token's role.
-6. Every subsequent page and API request re-runs the same check — a student cookie hitting `/admin/*` is redirected to `/student`, not shown an error page; API routes reject unauthenticated requests with `401` independently of the page-level redirect.
+1. The login page `POST`s `{ email, password }` to `/api/auth/login` (students type their roll number).
+2. `src/server/auth/service.ts` checks the password (bcrypt) with per-IP and per-account rate limits.
+3. On success it creates a `Session` document, signs a JWT `{ userId, role, sid }` (`src/lib/jwt.ts`) and sets it as an `httpOnly` cookie.
+4. The page goes to `/`, where the middleware sends each role to its portal (`/admin`, `/teachers`, `/student`), or to `/change-password` if the account must pick a new password.
+5. Every page request is checked by the middleware; a student cookie on `/admin/*` is redirected to `/student`.
+6. Every API request also goes through `route()` (`src/server/http/route.ts`), which checks the `Session` in the database — so logging out, or changing a password, ends access immediately — then the role, then validates the input.
+
+More detail, including where new code should go, is in [docs/architecture.md](docs/architecture.md).
 
 ## Features by portal
 
@@ -114,10 +117,10 @@ middleware.ts  ── verifies the JWT cookie (jose, runs at the Edge)
 
 | Model | Represents |
 |---|---|
-| `User` | Base account — email, hashed password, role |
-| `Student` / `Teacher` | Role-specific profile, linked to a `User` |
+| `User` | Base account — email, hashed password, role; for students also their class (branch, year, section) |
+| `Student` / `Teacher` | Role-specific profile, linked to a `User` (see [who owns which field](docs/architecture.md#users-students-and-teachers)) |
 | `Department` | Branch structure students and teachers belong to |
-| `Subject` | A course offered within a branch/year |
+| `Subject` | A course in a department, with the teachers who teach it |
 | `Timetable` | Period-by-day schedule, read by both teacher and student portals |
 | `Attendance` | Per-student, per-subject, per-period attendance record |
 | `Marks` / `Test` | Scored assessments and the tests they belong to |
@@ -126,13 +129,14 @@ middleware.ts  ── verifies the JWT cookie (jose, runs at the Edge)
 | `GatePass` | A student's request to leave campus on a day, with the mentor's and admin's decisions; once approved, it's their gate pass |
 | `SectionMentor` | The teacher who mentors a class section and approves its gate pass requests first |
 | `Resource` | Uploaded files (notes, materials) stored via Vercel Blob |
-| `AuditLog` | Recorded trail of admin actions |
+| `AuditLog` | Recorded trail of admin and teacher actions |
+| … | Leave requests and substitutions, fees, hostel and transport bookings, forums, messages, notifications, sessions — see `src/models` |
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20+ (CI uses 24)
 - A MongoDB connection — local, or [MongoDB Atlas](https://www.mongodb.com/atlas) (free tier is enough)
 
 ### 1. Install dependencies
@@ -152,10 +156,12 @@ Then fill in `.env.local` — see [Environment variables](#environment-variables
 ### 3. Seed sample data (optional but recommended)
 
 ```bash
-npm run seed             # creates a default admin, teacher, and student login
-npm run seed:subjects    # seeds departments, subjects, and per-department teachers
-npm run seed:students    # bulk-seeds a class of students per department/section
-npm run seed:timetable   # generates a timetable for every department
+npm run seed                   # creates a default admin, teacher, and student login
+npm run seed:subjects          # seeds departments, subjects, and per-department teachers
+npm run seed:students          # bulk-seeds students in every department/year/section
+npm run seed:timetable         # generates a timetable for every department
+npm run seed:forums            # a few student forums
+npm run seed:hostel-transport  # bus routes, hostel rooms and fee settings (wipes existing ones)
 ```
 
 ### 4. Run the dev server
@@ -173,14 +179,19 @@ Set these in `.env.local` for local development, and in your hosting provider's 
 | Variable | Required | Description |
 |---|---|---|
 | `MONGODB_URI` | Yes | MongoDB connection string, e.g. `mongodb://localhost:27017/college-erp` or an Atlas URI |
-| `JWT_SECRET` | Yes | A long random string (32+ characters) used to sign and verify JWTs |
-| `JWT_EXPIRES_IN` | No | Token lifetime, e.g. `1d`, `7d`. Defaults to `1d` |
+| `JWT_SECRET` | Yes | A long random string used to sign and verify JWTs (generate one with the command in `.env.example`). How long a login lasts is set per role in `src/lib/authConfig.ts` |
 | `NODE_ENV` | No | `development` / `production` |
+| `NEXT_PUBLIC_SENTRY_DSN` | No | Sends server and browser errors to Sentry. Without it, Sentry is left out of the build entirely |
+| `DEMO_OFFLINE` | No | `1` for an offline demo: uploads go to `public/uploads` instead of Vercel Blob, and Vercel Analytics is off. Never set in production |
 | `BLOB_READ_WRITE_TOKEN` | For uploads | Vercel Blob token, needed for teacher-uploaded resources and assignment attachments. Auto-injected on Vercel once a Blob store is connected (Storage tab); for local dev, copy it from that store's `.env.local` tab in the Vercel dashboard |
 
 Optional overrides for the base seed script (`npm run seed`):
 
 `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_TEACHER_EMAIL`, `SEED_TEACHER_PASSWORD`, `SEED_STUDENT_EMAIL`, `SEED_STUDENT_PASSWORD`
+
+Only for `npm run scripts:copy-atlas-to-local`: `LOCAL_URI` (the target database, default `mongodb://127.0.0.1:27017/college_erp_demo`) and `ALLOW_REMOTE_TARGET=1` (allow a non-local target — its collections are wiped).
+
+Only for tests: `MONGODB_TEST_URI` — a MongoDB server for the integration tests. Without it, `npm test` starts a temporary in-memory MongoDB (downloaded once).
 
 ## Seeding sample data
 
@@ -188,35 +199,42 @@ Running `npm run seed` with no overrides creates:
 
 - **Admin** — `admin@college.edu` / `admin123`
 - **Teacher** — `teacher@college.edu` / `teacher123`
-- **Student** — a CSE, year 2 student with an auto-generated roll-number email / `student123`
+- **Student** — a CSE, year 2 student whose roll number (e.g. `25CSE00001`) is their login / `student123`
 
 For a fuller dataset (multiple departments, sections, and a real timetable), also run `seed:subjects`, `seed:students`, and `seed:timetable` in that order — each depends on data the previous script creates.
 
-> The login page also ships with a **quick-login panel** for convenience during this early, no-real-users phase of the project — it will be removed before onboarding real users.
+`seed:subjects` creates teachers such as `drrameshiyer.cse@college.edu`, all with the password `teacher123`; `seed:students` uses `student123`.
+
+> The login page also ships with a **quick-login panel** for convenience during this early, no-real-users phase of the project. It must be removed before onboarding real users — see [docs/go-live-checklist.md](docs/go-live-checklist.md).
 
 ## Project structure
 
 ```
 src/
 ├── app/
-│   ├── (auth)/login/     # Public login page
+│   ├── (auth)/           # Login and forced password change
 │   ├── admin/            # Admin portal pages
 │   ├── teachers/         # Teacher portal pages
 │   ├── student/          # Student portal pages
-│   ├── api/              # API routes (auth, admin, teachers, students, ...)
-│   └── dashboard/        # Legacy routes, kept for redirect fallback only
+│   └── api/              # Thin route handlers: route() + a zod schema + one service call
+├── server/               # Server-only code, one folder per domain
+│   ├── http/             # route(), HttpError, shared zod schemas, rate limits
+│   ├── auth/             # login, sessions, password changes
+│   └── attendance/ students/ gatePasses/ leave/ …  # service.ts (rules) + repository.ts (queries)
 ├── components/
-│   ├── admin/ teacher/ student/   # Portal-specific components
-│   ├── navbar/ sidebar/           # Shared navigation shells
-│   ├── shared/                    # Cross-portal components (PageHeader, EmptyState, ...)
-│   └── ui/                        # Low-level UI primitives
-├── hooks/                # Shared hooks (useFetch, etc.)
-├── lib/                  # DB connection, auth, grading/academic logic, utils
-├── models/                # Mongoose schemas (13 models)
-├── types/                 # Shared TypeScript types
-└── middleware.ts          # Auth verification and route protection
+│   ├── shell/            # The portal frame: sidebar, top bar, per-portal menus (nav.ts)
+│   ├── admin/ student/   # Portal-specific components
+│   ├── shared/           # Cross-portal boards (forums, messages)
+│   └── ui/               # Low-level UI primitives
+├── hooks/                # useFetch, useCurrentUser, useDepartments, useSubjectOptions
+├── lib/                  # Pure rules and helpers, safe in the browser (grades, gate pass rules, dates, jwt)
+├── shared/               # Types and defaults used by both server and pages
+├── models/               # Mongoose schemas
+├── test/                 # Test helpers (database, API calls, fixtures)
+└── middleware.ts         # Route protection by role
 
-scripts/                   # One-off seed scripts (npm run seed:*)
+scripts/                  # Seed, migration and maintenance scripts (npm run seed:* / scripts:*)
+docs/                     # Architecture notes, runbook, go-live checklist
 ```
 
 ## Scripts
@@ -226,12 +244,20 @@ scripts/                   # One-off seed scripts (npm run seed:*)
 | `npm run dev` | Start the development server |
 | `npm run build` | Production build |
 | `npm start` | Run the production build |
-| `npm run lint` | Run ESLint |
-| `npm test` | Run the Vitest test suite |
+| `npm run lint` | ESLint (fails on warnings) |
+| `npm run typecheck` | TypeScript, no output files |
+| `npm test` / `npm run test:watch` | Vitest, once or on every change |
+| `npm run check` | Lint + typecheck + tests — run before pushing |
 | `npm run seed` | Seed a default admin, teacher, and student |
-| `npm run seed:students` | Bulk-seed students across departments/sections |
 | `npm run seed:subjects` | Seed departments, subjects, and teachers |
+| `npm run seed:students` | Bulk-seed students across departments/sections |
 | `npm run seed:timetable` | Generate a timetable for every department |
+| `npm run seed:forums` | Seed a few student forums |
+| `npm run seed:hostel-transport` | Seed bus routes, hostel rooms and fee settings (wipes existing ones) |
+| `npm run scripts:check-student-sync` | Read-only: report students whose User and Student records disagree |
+| `npm run scripts:force-password-change` | Make accounts pick a new password at next login (dry run unless `-- --apply`) |
+| `npm run scripts:copy-atlas-to-local` | Copy the Atlas database into a local MongoDB (backup / offline demo) |
+| `npm run scripts:migrate-*`, `scripts:renumber-section-serials` | One-time data migrations, kept for older databases; each has a dry run |
 
 ## Testing
 
@@ -239,9 +265,14 @@ scripts/                   # One-off seed scripts (npm run seed:*)
 npm test
 ```
 
-Vitest covers the logic most worth protecting against regressions: password rule validation, grade/CGPA calculation, and academic-year/roll-number logic (`src/lib/*.test.ts`).
+Two kinds of tests run together:
 
-> Note: don't run `npm run build` while `npm run dev` is running against the same `.next` folder — the two build outputs aren't compatible and will corrupt the dev server's build. Use `tsc --noEmit`, `eslint`, and `npm test` for day-to-day verification instead; reserve `npm run build` for a full production check.
+- **Unit tests** next to the rules they cover (`src/lib/*.test.ts`, `src/server/**/*.test.ts`): passwords and tokens, grades/CGPA, roll numbers and the academic year, gate pass rules and QR codes, leave rules, fee dues.
+- **Integration tests** that call the real API route handlers against a throwaway MongoDB (`src/app/api/**/*.test.ts`, `src/test/flows/`): login and sessions, role checks, attendance permissions, student and teacher records, the gate pass and leave approval flows, tests and notices, queries, bookings and fees. Each test file gets its own empty database.
+
+The integration tests need MongoDB: set `MONGODB_TEST_URI` (CI runs a `mongo:7` service), or let `npm test` start an in-memory one.
+
+> Note: don't run `npm run build` while `npm run dev` is running against the same `.next` folder — the two build outputs aren't compatible and will corrupt the dev server's build. Use `npm run check` for day-to-day verification; reserve `npm run build` for a full production check.
 
 ## Deployment
 
@@ -254,3 +285,5 @@ To deploy your own instance:
 3. Connect a Vercel Blob store (Storage tab) if you need file uploads to work.
 4. In MongoDB Atlas, add `0.0.0.0/0` under Network Access (or restrict to Vercel's IP ranges) so the deployed app can reach the database.
 5. Deploy — API routes run on Node.js.
+
+Before real users log in, work through [docs/go-live-checklist.md](docs/go-live-checklist.md). Day-to-day operations (rotating the JWT secret, backups, migrations) are in [docs/runbook.md](docs/runbook.md).

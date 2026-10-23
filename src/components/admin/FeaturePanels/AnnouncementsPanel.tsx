@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BRANCHES as FALLBACK_BRANCHES, YEARS, yearLabel } from "@/lib/academics";
+import { YEARS, yearLabel } from "@/lib/academics";
+import { useDepartments } from "@/hooks/useDepartments";
 import { useFetch } from "@/hooks/useFetch";
+import { formatDate } from "@/lib/format/date";
 
 type Audience = "students" | "teachers" | "both";
 
@@ -15,11 +17,6 @@ interface Notice {
   targetBranch: string | null;
   targetYear: number | null;
   createdAt: string;
-}
-
-function formatDate(dateString: string) {
-  try { return new Date(dateString).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
-  catch { return dateString; }
 }
 
 function studentScopeLabel(notice: Notice) {
@@ -37,7 +34,7 @@ function targetLabel(notice: Notice) {
 
 export default function AnnouncementsPanel() {
   const { data: notices, loading, refetch: fetchNotices } = useFetch<Notice[]>("/api/notices", []);
-  const [branches, setBranches] = useState<string[]>(FALLBACK_BRANCHES);
+  const { branches } = useDepartments();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [targetBranch, setTargetBranch] = useState("");
@@ -47,15 +44,6 @@ export default function AnnouncementsPanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch("/api/departments", { credentials: "include" })
-      .then((response) => response.ok ? response.json() : [])
-      .then((departments: { name: string }[]) => {
-        if (departments.length > 0) setBranches(departments.map((department) => department.name));
-      })
-      .catch(() => {});
-  }, []);
 
   async function handlePublish() {
     if (!title.trim() || !body.trim()) { setError("Title and body are required."); return; }

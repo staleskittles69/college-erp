@@ -6,6 +6,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatPickupTime, formatRupees } from "@/lib/hostelTransport";
+import { formatCalendarDate } from "@/lib/format/date";
 
 interface Stop { name: string; pickupTime: string; }
 
@@ -33,12 +34,8 @@ interface TransportData {
   dueDate: string | null;
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
-
 export default function TransportPage() {
-  const { data, loading, refetch } = useFetch<TransportData>("/api/student/transport", { routes: [], booking: null, dueDate: null });
+  const { data, loading, refetch } = useFetch<TransportData>("/api/students/me/transport", { routes: [], booking: null, dueDate: null });
   const [pickedStop, setPickedStop] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -52,7 +49,7 @@ export default function TransportPage() {
     setBusy(route.id);
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/transport", {
+    const response = await fetch("/api/students/me/transport", {
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -70,7 +67,7 @@ export default function TransportPage() {
     setBusy("cancel");
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/transport", { method: "DELETE", credentials: "include" }).catch(() => null);
+    const response = await fetch("/api/students/me/transport", { method: "DELETE", credentials: "include" }).catch(() => null);
     const result = response ? await response.json().catch(() => ({})) : { error: "Network error. Please try again." };
     if (response?.ok) setMessage("Your bus booking was cancelled.");
     else setError(result.error ?? "Could not cancel. Please try again.");
@@ -109,7 +106,7 @@ export default function TransportPage() {
                     {booking.stopName} stop{booking.pickupTime ? ` · pickup ${formatPickupTime(booking.pickupTime)}` : ""}
                   </p>
                   <p className="text-sm text-gray-600">
-                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatDate(data.dueDate)}` : ""}
+                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatCalendarDate(data.dueDate)}` : ""}
                   </p>
                 </div>
               </div>

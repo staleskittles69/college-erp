@@ -1,9 +1,15 @@
-export const BRANCHES = ["CSE", "ECE", "ME", "CE", "EEE"];
+import { DEFAULT_DEPARTMENTS } from "../shared/departments";
+
+// Default branch codes, for seed scripts and as a fallback before departments are seeded.
+// The portal reads the real list from the Department collection (useDepartments / server/departments).
+export const BRANCHES = DEFAULT_DEPARTMENTS.map((department) => department.name);
 export const YEARS = [1, 2, 3, 4];
 export const BACKLOG_FAIL_THRESHOLD_PCT = 40;
 export const LOW_ATTENDANCE_THRESHOLD_PCT = 75;
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const PERIODS = [1, 2, 3, 4, 5, 6];
+// Month (1-12) the academic year starts in. New first-years admitted from this month on get the new batch prefix.
+export const ACADEMIC_YEAR_START_MONTH = 7;
 export const TEST_TYPES = ["Unit Test", "Mid Term", "Semester", "Quiz", "Assignment Test"];
 
 export const PERIOD_TIMES: Record<number, string> = {

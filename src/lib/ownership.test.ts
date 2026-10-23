@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { canModifyOwned } from "./ownership";
-import { JwtPayload } from "./auth";
+import type { JwtPayload } from "./jwt";
 
 const admin = { userId: "a1", role: "admin" } as JwtPayload;
 const teacher = { userId: "t1", role: "teacher" } as JwtPayload;

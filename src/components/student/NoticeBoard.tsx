@@ -3,6 +3,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Pin } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
+import { formatDate } from "@/lib/format/date";
 
 interface NoticeItem {
   _id: string;
@@ -10,18 +11,6 @@ interface NoticeItem {
   body: string;
   pinned: boolean;
   createdAt: string;
-}
-
-function formatDate(dateString: string) {
-  try {
-    return new Date(dateString).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  } catch {
-    return dateString;
-  }
 }
 
 export function NoticeBoard() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { CalendarOff } from "lucide-react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import Modal from "@/components/ui/Modal";
@@ -74,7 +74,7 @@ export default function AdminLeavePage() {
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
 
-  function loadList() {
+  const loadList = useCallback(() => {
     setLoading(true);
     const status = FILTERS[filterIdx].status;
     fetch(`/api/admin/leave${status ? `?status=${status}` : ""}`, { credentials: "include" })
@@ -82,12 +82,11 @@ export default function AdminLeavePage() {
       .then(setItems)
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
-  }
+  }, [filterIdx]);
 
   useEffect(() => {
     loadList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterIdx]);
+  }, [loadList]);
 
   async function openDetail(id: string) {
     // Only the request opened last may fill the pop-up. Clicking another one (or closing it)

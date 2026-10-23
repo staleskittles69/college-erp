@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 
 interface UseFetchResult<T> {
   data: T;
@@ -13,6 +13,8 @@ interface UseFetchResult<T> {
 // GET a JSON endpoint, fall back to a default value on any failure.
 export function useFetch<T>(url: string | null, fallback: T): UseFetchResult<T> {
   const [data, setData] = useState<T>(fallback);
+  // Only the first fallback is used, so callers can pass a literal ([] or {}) on every render.
+  const fallbackRef = useRef(fallback);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -23,10 +25,8 @@ export function useFetch<T>(url: string | null, fallback: T): UseFetchResult<T> 
     fetch(url, { credentials: "include" })
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then(setData)
-      .catch(() => { setData(fallback); setError(true); })
+      .catch(() => { setData(fallbackRef.current); setError(true); })
       .finally(() => setLoading(false));
-    // fallback is a stable default value (array/object literal), not a reactive dependency
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
 
   useEffect(() => { fetchData(); }, [fetchData]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { ClipboardList, RefreshCw } from "lucide-react";
 
 interface AuditLog {
@@ -44,7 +44,7 @@ export default function AuditLogPanel() {
 
   const range = RANGE_OPTIONS[rangeIndex];
 
-  function fetchLogs() {
+  const fetchLogs = useCallback(() => {
     setLoading(true);
     setError("");
     const params = new URLSearchParams();
@@ -59,12 +59,11 @@ export default function AuditLogPanel() {
       .then(setLogs)
       .catch(() => setError("Couldn't load audit logs."))
       .finally(() => setLoading(false));
-  }
+  }, [range.days]);
 
   useEffect(() => {
     fetchLogs();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rangeIndex]);
+  }, [fetchLogs]);
 
   return (
     <div className="space-y-4">

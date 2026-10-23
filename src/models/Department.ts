@@ -6,6 +6,8 @@ export interface IDepartment {
   name: string;
   label: string;
   color: string;
+  /** 3-letter code used in roll numbers (ME → "MEC"). Older documents may not have it; see branchCode(). */
+  rollCode?: string;
 }
 
 const DepartmentSchema = new Schema<IDepartment>({
@@ -13,6 +15,7 @@ const DepartmentSchema = new Schema<IDepartment>({
   name: { type: String, required: true },
   label: { type: String, required: true },
   color: { type: String, required: true },
+  rollCode: { type: String, uppercase: true, trim: true },
 });
 
 export default models.Department ?? model<IDepartment>("Department", DepartmentSchema);

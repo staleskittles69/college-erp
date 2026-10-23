@@ -15,7 +15,7 @@ interface MarkRecord {
 }
 
 export default function GradesPage() {
-  const { data: marks, loading } = useFetch<MarkRecord[]>("/api/student/marks", []);
+  const { data: marks, loading } = useFetch<MarkRecord[]>("/api/students/me/marks", []);
 
   return (
     <div className="space-y-6 animate-fade-in">

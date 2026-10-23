@@ -1,22 +1,6 @@
+// Passwords: hashing, checking and generating. Login tokens are in ./jwt.ts.
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import crypto from "crypto";
-import { JWT_ALGORITHM, JWT_AUDIENCE, JWT_ISSUER, ROLES, Role } from "./authConfig";
-
-export type JwtPayload = {
-  userId: string;
-  role: Role;
-  // Session id — the login is only valid while this Session document exists.
-  sid: string;
-  // Set while the user must pick a new password before using the portal.
-  pwc?: boolean;
-};
-
-const JWT_SECRET = process.env.JWT_SECRET as string;
-
-if (!JWT_SECRET) {
-  throw new Error("JWT_SECRET not set");
-}
 
 const BCRYPT_ROUNDS = 12;
 
@@ -49,48 +33,6 @@ export async function compareAgainstDummy(password: string): Promise<false> {
   dummyHash ??= hashPassword(crypto.randomBytes(16).toString("hex"));
   await bcrypt.compare(password, await dummyHash);
   return false;
-}
-
-export function signToken(payload: JwtPayload, expiresInSeconds: number): string {
-  const claims: JwtPayload = { userId: payload.userId, role: payload.role, sid: payload.sid };
-  if (payload.pwc) claims.pwc = true;
-  return jwt.sign(claims, JWT_SECRET, {
-    algorithm: JWT_ALGORITHM,
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-    expiresIn: expiresInSeconds,
-  });
-}
-
-export function isJwtPayload(value: unknown): value is JwtPayload {
-  if (!value || typeof value !== "object") return false;
-  const claims = value as Record<string, unknown>;
-  return (
-    typeof claims.userId === "string" &&
-    /^[a-f0-9]{24}$/i.test(claims.userId) &&
-    typeof claims.sid === "string" &&
-    claims.sid.length > 0 &&
-    typeof claims.role === "string" &&
-    (ROLES as readonly string[]).includes(claims.role) &&
-    (claims.pwc === undefined || typeof claims.pwc === "boolean")
-  );
-}
-
-// Checks the signature, algorithm, issuer, audience, expiry and shape. Does NOT check
-// that the session still exists — use getAuth() in API routes for that.
-export function verifyToken(token: string): JwtPayload | null {
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET, {
-      algorithms: [JWT_ALGORITHM],
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
-    });
-    if (!isJwtPayload(decoded)) return null;
-    const { userId, role, sid, pwc } = decoded;
-    return pwc ? { userId, role, sid, pwc } : { userId, role, sid };
-  } catch {
-    return null;
-  }
 }
 
 export { validatePasswordStrength } from "./passwordRules";

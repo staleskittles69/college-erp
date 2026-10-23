@@ -5,6 +5,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatRupees } from "@/lib/hostelTransport";
+import { formatCalendarDate } from "@/lib/format/date";
 
 interface Due {
   id: string;
@@ -28,12 +29,8 @@ const STATUS_STYLE: Record<Due["status"], { label: string; className: string }> 
   paid: { label: "Paid", className: "bg-green-100 text-green-700" },
 };
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
-
 export default function PaymentDuePage() {
-  const { data, loading } = useFetch<FeesData>("/api/student/fees", { dues: [], totalPending: 0, refundDue: false });
+  const { data, loading } = useFetch<FeesData>("/api/students/me/fees", { dues: [], totalPending: 0, refundDue: false });
   const overdue = data.dues.some((due) => due.status === "overdue");
 
   return (
@@ -85,8 +82,8 @@ export default function PaymentDuePage() {
                       <p className="text-sm font-semibold text-gray-800">{due.description}</p>
                       <p className="text-xs text-gray-500 mt-0.5">
                         {due.status === "paid"
-                          ? due.paidAt ? `Paid on ${formatDate(due.paidAt)}` : "Paid"
-                          : due.dueDate ? `Due by ${formatDate(due.dueDate)}` : "Due date not announced yet"}
+                          ? due.paidAt ? `Paid on ${formatCalendarDate(due.paidAt)}` : "Paid"
+                          : due.dueDate ? `Due by ${formatCalendarDate(due.dueDate)}` : "Due date not announced yet"}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 ml-auto">

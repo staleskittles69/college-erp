@@ -4,6 +4,7 @@ import Breadcrumb from "@/components/shared/Breadcrumb";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { StudentSummary } from "@/shared/types";
 
 function formatYear(yearSlug: string) {
   return yearSlug.split("-").map((word, wordIdx) => (wordIdx === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1))).join(" ");
@@ -20,11 +21,7 @@ const YEAR_TO_NUMBER: Record<string, number> = {
   "4th-year": 4,
 };
 
-interface Student {
-  _id: string;
-  rollNo: string;
-  name: string;
-}
+type Student = Pick<StudentSummary, "_id" | "rollNo" | "name">;
 
 export default function StudentListPage() {
   const params = useParams<{ branch: string; year: string; section: string }>();

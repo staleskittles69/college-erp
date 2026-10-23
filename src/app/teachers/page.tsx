@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Users, BookOpen, ClipboardList, Bell, CalendarDays, Clock, Inbox } from "lucide-react";
 import { PERIOD_TIMES, formatPeriodTime, isAttendanceWindowOpen, teacherAttendanceUrl } from "@/lib/academics";
+import { timeAgo } from "@/lib/format/date";
 
 interface TeacherStats {
   studentCount: number;
@@ -41,17 +42,6 @@ const ACTION_COLOR: Record<ActivityEntry["action"], string> = {
   update: "bg-blue-50 text-blue-600",
   delete: "bg-red-50 text-red-600",
 };
-
-function timeAgo(dateString: string): string {
-  const diffMs = Date.now() - new Date(dateString).getTime();
-  const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-}
 
 function SectionHeader({ title }: { title: string }) {
   return (

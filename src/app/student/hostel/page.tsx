@@ -5,6 +5,7 @@ import { BedDouble, Snowflake, Fan, Users } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { formatRupees } from "@/lib/hostelTransport";
+import { formatCalendarDate } from "@/lib/format/date";
 
 type Gender = "boys" | "girls";
 
@@ -34,12 +35,8 @@ interface HostelData {
   dueDate: string | null;
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
-
 export default function HostelPage() {
-  const { data, loading, refetch } = useFetch<HostelData | null>("/api/student/hostel", null);
+  const { data, loading, refetch } = useFetch<HostelData | null>("/api/students/me/hostel", null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -52,7 +49,7 @@ export default function HostelPage() {
     setBusy(key);
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/hostel", {
+    const response = await fetch("/api/students/me/hostel", {
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -70,7 +67,7 @@ export default function HostelPage() {
     setBusy("cancel");
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/hostel", { method: "DELETE", credentials: "include" }).catch(() => null);
+    const response = await fetch("/api/students/me/hostel", { method: "DELETE", credentials: "include" }).catch(() => null);
     const result = response ? await response.json().catch(() => ({})) : { error: "Network error. Please try again." };
     if (response?.ok) setMessage("Your hostel room was cancelled.");
     else setError(result.error ?? "Could not cancel. Please try again.");
@@ -111,7 +108,7 @@ export default function HostelPage() {
                     {booking.label} · {booking.occupiedBeds} of {booking.sharing} beds taken
                   </p>
                   <p className="text-sm text-gray-600">
-                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatDate(data.dueDate)}` : ""}
+                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatCalendarDate(data.dueDate)}` : ""}
                   </p>
                 </div>
               </div>

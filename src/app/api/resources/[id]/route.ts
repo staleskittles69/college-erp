@@ -1,38 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import Resource from "@/models/Resource";
-import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
-import { reportError } from "@/lib/reportError";
+import { route } from "@/server/http/route";
+import { idParams } from "@/server/http/schemas";
+import { removeResource } from "@/server/resources/service";
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
-  try {
-    const payload = await getAuth(request);
-    if (!payload) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+export const dynamic = "force-dynamic";
 
-    await connectDB();
-
-    const resource = await Resource.findById(params.id);
-    if (!resource) {
-      return NextResponse.json({ error: "Resource not found" }, { status: 404 });
-    }
-
-    const isOwner = resource.uploadedBy.toString() === payload.userId;
-    if (!isOwner && !requireAdmin(payload)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    await resource.deleteOne();
-    await deleteUploadIfUnused(resource.fileUrl, resource.uploadedBy.toString());
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    reportError("Resource DELETE error", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
-  }
-}
+// The uploader or an admin can delete; the file goes too once nothing else uses it.
+export const DELETE = route({ params: idParams }, ({ auth, params }) => removeResource(auth, params.id));

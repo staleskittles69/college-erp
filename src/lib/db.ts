@@ -4,7 +4,7 @@ const MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
   throw new Error(
-    "Please define MONGODB_URI in .env.local"
+    "MONGODB_URI is not set (see .env.example)"
   );
 }
 
@@ -17,11 +17,9 @@ declare global {
   var mongoose: MongooseCache | undefined;
 }
 
-let cached: MongooseCache = global.mongoose ?? { conn: null, promise: null };
-
-if (process.env.NODE_ENV !== "production") {
-  global.mongoose = cached;
-}
+// Kept on `global` in every environment: dev hot-reloads re-run this module, and in production
+// more than one server bundle can include it. Either way they all share one connection.
+const cached: MongooseCache = (global.mongoose ??= { conn: null, promise: null });
 
 async function connectDB(): Promise<typeof mongoose> {
   if (cached.conn) {

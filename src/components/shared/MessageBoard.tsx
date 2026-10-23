@@ -7,6 +7,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { EmptyState } from "@/components/ui/EmptyState";
 import Modal from "@/components/ui/Modal";
 import { startVisiblePolling } from "@/lib/visiblePolling";
+import type { CurrentUser } from "@/shared/types";
 
 interface ConversationSummary {
   _id: string;
@@ -37,11 +38,6 @@ interface StaffDirectoryEntry {
   role: "admin" | "teacher";
 }
 
-interface CurrentUser {
-  id: string;
-  role: "student" | "teacher" | "admin";
-  name?: string;
-}
 
 const POLL_MS = 15_000;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Mail, Plus, UserPlus, X, ChevronRight } from "lucide-react";
@@ -27,18 +27,17 @@ export default function SubjectPage() {
   const [assigning, setAssigning] = useState(false);
   const [error, setError] = useState("");
 
-  function fetchSubject() {
+  const fetchSubject = useCallback(() => {
     return fetch(`/api/admin/subjects/${subjectId}`, { credentials: "include" })
       .then((response) => (response.ok ? response.json() : Promise.reject()))
       .then(setSubject)
       .catch(() => setError("Couldn't load this subject."))
       .finally(() => setLoading(false));
-  }
+  }, [subjectId]);
 
   useEffect(() => {
     fetchSubject();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subjectId]);
+  }, [fetchSubject]);
 
   async function handleAssignExisting() {
     if (!assignId) return;

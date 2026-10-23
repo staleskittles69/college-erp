@@ -24,6 +24,7 @@ async function seed() {
 
   const User = (await import("../src/models/User")).default;
   const Student = (await import("../src/models/Student")).default;
+  const Teacher = (await import("../src/models/Teacher")).default;
 
   const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@college.edu";
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "admin123";
@@ -34,6 +35,7 @@ async function seed() {
   } else {
     const hashedPassword = await bcrypt.hash(adminPassword, 10);
     await User.create({
+      name: "Administrator",
       email: adminEmail,
       password: hashedPassword,
       role: "admin",
@@ -62,15 +64,15 @@ async function seed() {
       password: hashedPassword,
       role: "student",
     });
-    const student = await Student.create({
+    await Student.create({
       userId: user._id,
       name: "Sample Student",
       rollNo: studentRollNo,
       branch: studentBranch,
-      semester: 3,
+      // Student.semester is derived from User.year (year 2 → semester 3); User owns class placement.
+      semester: studentYear * 2 - 1,
       section: "Section 1",
     });
-    await User.findByIdAndUpdate(user._id, { studentId: student._id });
     console.log("Created student:", studentEmail, "(password:", studentPassword + ")");
   }
 
@@ -82,10 +84,19 @@ async function seed() {
     console.log("Teacher user already exists:", teacherEmail);
   } else {
     const hashedPassword = await bcrypt.hash(teacherPassword, 10);
-    await User.create({
+    const user = await User.create({
+      name: "Sample Teacher",
       email: teacherEmail,
       password: hashedPassword,
       role: "teacher",
+    });
+    // The teacher portal reads the Teacher profile; without one the account can log in but sees nothing.
+    await Teacher.create({
+      userId: user._id,
+      name: "Sample Teacher",
+      employeeId: "EMP-SAMPLE-001",
+      department: "cse",
+      teaching: [{ branch: studentBranch, year: studentYear, sections: ["Section 1"] }],
     });
     console.log("Created teacher:", teacherEmail, "(password:", teacherPassword + ")");
   }

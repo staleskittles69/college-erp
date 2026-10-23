@@ -13,7 +13,7 @@ interface MarkRecord {
 }
 
 export function CGPA() {
-  const { data: records, loading } = useFetch<MarkRecord[]>("/api/student/marks", []);
+  const { data: records, loading } = useFetch<MarkRecord[]>("/api/students/me/marks", []);
   const subjectCount = useMemo(() => new Set(records.map((record) => record.subject)).size, [records]);
   const cgpa = useMemo(() => computeCGPA(records), [records]);
 

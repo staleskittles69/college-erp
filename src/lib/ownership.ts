@@ -1,4 +1,4 @@
-import { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 
 // Admins can change anything. Teachers can change only records they created themselves.
 // Records with no owner (older data) stay admin-only.

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { BRANCHES, DAYS, PERIODS, PERIOD_TIMES, YEARS, yearLabel } from "@/lib/academics";
-import { getSubjects } from "@/lib/subjects";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { DAYS, PERIODS, PERIOD_TIMES, YEARS, yearLabel } from "@/lib/academics";
+import { useDepartments } from "@/hooks/useDepartments";
+import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 
 interface Slot { id: string; day: string; period: number; subject: string; }
 interface TimetableRow { _id: string; dayOfWeek: number; slots: { subject: string; period?: number; time?: string; room?: string }[]; }
@@ -27,7 +28,8 @@ export default function TimetablePanel({ context }: TimetablePanelProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const [branch, setBranch] = useState(BRANCHES[0]);
+  const { branches } = useDepartments();
+  const [branch, setBranch] = useState(branches[0]);
   const [year, setYear] = useState(String(YEARS[0]));
   const [section, setSection] = useState("1");
 
@@ -43,19 +45,9 @@ export default function TimetablePanel({ context }: TimetablePanelProps) {
   const latestLoadRef = useRef("");
   const ready = loadedKey === classKey && !loading;
 
-  const subjectOptions = getSubjects(branch, year);
-
-  useEffect(() => {
-    if (showModal && form.subject && !subjectOptions.includes(form.subject)) {
-      setForm((prev) => ({ ...prev, subject: "" }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branch, year]);
-
-  useEffect(() => {
-    loadFromDB();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branch, year, section]);
+  // The department's subjects, plus the slot's own subject when editing one saved under an older name.
+  const departmentSubjects = useSubjectOptions(branch);
+  const subjectOptions = form.subject && !departmentSubjects.includes(form.subject) ? [form.subject, ...departmentSubjects] : departmentSubjects;
 
   function openAdd() { if (!ready) return; setEditingId(null); setForm(EMPTY_FORM); setShowModal(true); }
   function openAddAt(day: string, period: number) { setEditingId(null); setForm({ day, period, subject: "" }); setShowModal(true); }
@@ -81,7 +73,7 @@ export default function TimetablePanel({ context }: TimetablePanelProps) {
     persistToDB(updated);
   }
 
-  async function loadFromDB() {
+  const loadFromDB = useCallback(async () => {
     const key = classKey;
     latestLoadRef.current = key;
     setLoading(true);
@@ -118,7 +110,11 @@ export default function TimetablePanel({ context }: TimetablePanelProps) {
     } finally {
       if (latestLoadRef.current === key) setLoading(false);
     }
-  }
+  }, [branch, year, section, classKey]);
+
+  useEffect(() => {
+    loadFromDB();
+  }, [loadFromDB]);
 
   // Persists every day of the week (not just days with slots) so a deleted slot
   // actually clears its day's row in the DB instead of leaving it stale.
@@ -176,7 +172,7 @@ export default function TimetablePanel({ context }: TimetablePanelProps) {
           <div className="flex items-center gap-3 flex-wrap" data-tour="timetable-class">
             <select value={branch} onChange={(e) => setBranch(e.target.value)}
               className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500/20">
-              {BRANCHES.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
+              {branches.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
             </select>
             <select value={year} onChange={(e) => setYear(e.target.value)}
               className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500/20">

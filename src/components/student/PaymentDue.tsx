@@ -5,6 +5,7 @@ import { Wallet, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
 import { useFetch } from "@/hooks/useFetch";
 import { formatRupees } from "@/lib/hostelTransport";
+import { formatCalendarDate } from "@/lib/format/date";
 
 interface Due {
   dueDate: string | null;
@@ -16,12 +17,8 @@ interface FeesData {
   totalPending: number;
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-}
-
 export function PaymentDue() {
-  const { data, loading } = useFetch<FeesData>("/api/student/fees", { dues: [], totalPending: 0 });
+  const { data, loading } = useFetch<FeesData>("/api/students/me/fees", { dues: [], totalPending: 0 });
 
   if (loading) {
     return (
@@ -58,7 +55,7 @@ export function PaymentDue() {
       : state === "paid"
         ? "Your hostel and bus fees are all paid."
         : nextDueDate
-          ? `${overdue ? "Was due" : "Pay by"} ${formatDate(nextDueDate)} at the accounts office`
+          ? `${overdue ? "Was due" : "Pay by"} ${formatCalendarDate(nextDueDate)} at the accounts office`
           : "Pay at the accounts office";
 
   return (

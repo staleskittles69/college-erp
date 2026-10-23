@@ -6,15 +6,9 @@ import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import SectionMentorCard from "@/components/admin/SectionMentorCard";
 import { ArrowRight, Search } from "lucide-react";
+import type { StudentSummary } from "@/shared/types";
 
-interface Student {
-  _id: string;
-  name: string;
-  rollNo: string;
-  branch: string;
-  semester: number;
-  section: string;
-}
+type Student = StudentSummary;
 
 function urlToBranch(branchSlug: string) { return branchSlug.toUpperCase(); }
 function urlToYear(yearSlug: string) {

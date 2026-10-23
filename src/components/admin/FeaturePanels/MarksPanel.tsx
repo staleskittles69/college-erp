@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { GRADE_COLORS, calcGrade, computeCGPA } from "@/lib/grades";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 
@@ -29,7 +29,7 @@ export default function MarksPanel({ studentId = "", context, branch }: MarksPan
   const [error, setError] = useState("");
   const subjectOptions = useSubjectOptions(branch);
 
-  function loadMarks() {
+  const loadMarks = useCallback(() => {
     if (!studentId) { setLoading(false); return; }
     setLoading(true);
     fetch(`/api/admin/marks?studentId=${studentId}`, { credentials: "include" })
@@ -37,11 +37,9 @@ export default function MarksPanel({ studentId = "", context, branch }: MarksPan
       .then(setMarks)
       .catch(() => setMarks([]))
       .finally(() => setLoading(false));
-  }
+  }, [studentId]);
 
-  useEffect(() => {
-    loadMarks();
-  }, [studentId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadMarks(); }, [loadMarks]);
 
   const subjectCount = new Set(marks.map((mark) => mark.subject)).size;
   const cgpa = computeCGPA(marks);
