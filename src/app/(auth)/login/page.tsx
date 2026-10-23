@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { flagTourOnLogin } from "@/lib/tour-login";
+import InstallAppButton from "@/components/shared/InstallAppButton";
 
 const QUICK_LOGINS = [
   { label: "Admin", email: "admin@college.edu", password: "admin123" },
@@ -190,6 +191,8 @@ export default function LoginPage() {
             </button>
 
           </form>
+
+          <InstallAppButton />
 
           {/* Quick login (dev) — the branding panel with these buttons is hidden on phones */}
           <div className="mt-6 md:hidden">

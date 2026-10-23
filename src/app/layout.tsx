@@ -29,6 +29,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased min-h-screen bg-gray-50">
+        {/* Catch the browser's "can install" event early, before the Install button has loaded. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installPrompt=e;});",
+          }}
+        />
         {children}
         {!isOffline && <SpeedInsights />}
         {!isOffline && <Analytics />}
