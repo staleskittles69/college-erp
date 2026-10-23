@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import "@fontsource/poppins/400.css";
@@ -12,6 +12,13 @@ const isOffline = process.env.DEMO_OFFLINE === "1";
 export const metadata: Metadata = {
   title: "College ERP",
   description: "College ERP - Student & Admin Portal",
+  // iPhones ignore the web manifest's icon and full-screen settings, so they need these.
+  appleWebApp: { capable: true, title: "NRI ERP", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#EE6805",
 };
 
 export default function RootLayout({
