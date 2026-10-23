@@ -8,7 +8,7 @@ import { reportError } from "@/lib/reportError";
 import { logAudit } from "@/server/audit/log";
 import { logAuthEvent } from "@/server/auth/events";
 import { endAllSessions } from "@/server/auth/sessions";
-import { addUserToGroupConversation, removeUserFromGroupConversation } from "@/server/messaging/conversations";
+import { addUserToGroupConversation, removeUserFromGroupConversation } from "@/server/messaging/repository";
 import { removeMentorships } from "@/server/sectionMentors/repository";
 import { isOnApprovedLeave } from "@/server/leave/repository";
 import { countOpenQueriesFor } from "@/server/queries/repository";

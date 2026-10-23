@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Session from "@/models/Session";
 import { signToken } from "@/lib/auth";
 import { AUTH_COOKIE, Role, SESSION_TTL_SECONDS, authCookieOptions } from "@/lib/authConfig";
-import { clientIp } from "@/lib/rateLimit";
+import { clientIp } from "@/server/http/rateLimit";
 
 // Callers must have already run connectDB() before using anything in this file.
 

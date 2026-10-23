@@ -73,11 +73,3 @@ export async function getAuth(
     return null;
   }
 }
-
-export function requireAdmin(payload: JwtPayload | null): boolean {
-  return payload?.role === "admin";
-}
-
-export function requireAdminOrTeacher(payload: JwtPayload | null): boolean {
-  return payload?.role === "admin" || payload?.role === "teacher";
-}

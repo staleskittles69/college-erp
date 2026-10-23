@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { comparePassword, compareAgainstDummy, hashPassword, needsRehash, validatePasswordStrength } from "@/lib/auth";
-import { checkLoginRateLimit, clearLoginFailures, clientIp, loginBuckets, recordLoginFailure, Bucket } from "@/lib/rateLimit";
+import { checkLoginRateLimit, clearLoginFailures, clientIp, loginBuckets, recordLoginFailure, Bucket } from "@/server/http/rateLimit";
 import { HttpError, badRequest, notFound } from "@/server/http/errors";
 import { logAuthEvent } from "./events";
 import { endAllSessions, endSession } from "./sessions";

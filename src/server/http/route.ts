@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import connectDB from "@/lib/db";
-import { getAuth } from "@/lib/api-auth";
+import { getAuth } from "@/server/auth/request";
 import type { JwtPayload } from "@/lib/auth";
 import type { Role } from "@/lib/authConfig";
-import { limitWrites, WriteLimitName } from "@/lib/rateLimit";
+import { limitWrites, WriteLimitName } from "@/server/http/rateLimit";
 import { reportError } from "@/lib/reportError";
 import { HttpError } from "./errors";
 

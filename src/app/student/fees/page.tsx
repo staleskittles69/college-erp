@@ -33,7 +33,7 @@ function formatDate(iso: string) {
 }
 
 export default function PaymentDuePage() {
-  const { data, loading } = useFetch<FeesData>("/api/student/fees", { dues: [], totalPending: 0, refundDue: false });
+  const { data, loading } = useFetch<FeesData>("/api/students/me/fees", { dues: [], totalPending: 0, refundDue: false });
   const overdue = data.dues.some((due) => due.status === "overdue");
 
   return (

@@ -39,7 +39,7 @@ function formatDate(iso: string) {
 }
 
 export default function HostelPage() {
-  const { data, loading, refetch } = useFetch<HostelData | null>("/api/student/hostel", null);
+  const { data, loading, refetch } = useFetch<HostelData | null>("/api/students/me/hostel", null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -52,7 +52,7 @@ export default function HostelPage() {
     setBusy(key);
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/hostel", {
+    const response = await fetch("/api/students/me/hostel", {
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -70,7 +70,7 @@ export default function HostelPage() {
     setBusy("cancel");
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/hostel", { method: "DELETE", credentials: "include" }).catch(() => null);
+    const response = await fetch("/api/students/me/hostel", { method: "DELETE", credentials: "include" }).catch(() => null);
     const result = response ? await response.json().catch(() => ({})) : { error: "Network error. Please try again." };
     if (response?.ok) setMessage("Your hostel room was cancelled.");
     else setError(result.error ?? "Could not cancel. Please try again.");

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import AuthEvent, { AuthEventType } from "@/models/AuthEvent";
 import User from "@/models/User";
-import { clientIp } from "@/lib/rateLimit";
+import { clientIp } from "@/server/http/rateLimit";
 
 interface AuthEventInput {
   type: AuthEventType;

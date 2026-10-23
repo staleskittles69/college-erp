@@ -1,11 +1,9 @@
 import mongoose from "mongoose";
 import GatePass, { IGatePass, IGatePassDecision } from "@/models/GatePass";
-import SectionMentor, { ISectionMentor } from "@/models/SectionMentor";
 import Student, { IStudent } from "@/models/Student";
 import User from "@/models/User";
 import { displayStatus, GatePassDecisionItem, GatePassItem, ParentContact, passWindow } from "@/lib/gatePass";
 
-// Callers must have already run connectDB() before using anything in this file.
 
 function serializeDecision(decision?: IGatePassDecision): GatePassDecisionItem | null {
   if (!decision) return null;
@@ -41,16 +39,6 @@ export function serializeGatePass(pass: IGatePass, now: Date = new Date()): Gate
     closesAt: closesAt.toISOString(),
     createdAt: pass.createdAt.toISOString(),
   };
-}
-
-export async function getSectionMentor(branch: string, year: number, section: string) {
-  return SectionMentor.findOne({ branch, year, section }).lean<ISectionMentor>();
-}
-
-export async function isSectionMentor(teacherUserId: string, pass: Pick<IGatePass, "branch" | "year" | "section">) {
-  return Boolean(
-    await SectionMentor.exists({ teacherUserId, branch: pass.branch, year: pass.year, section: pass.section })
-  );
 }
 
 export async function adminUserIds(): Promise<string[]> {

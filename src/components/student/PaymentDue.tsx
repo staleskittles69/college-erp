@@ -21,7 +21,7 @@ function formatDate(iso: string) {
 }
 
 export function PaymentDue() {
-  const { data, loading } = useFetch<FeesData>("/api/student/fees", { dues: [], totalPending: 0 });
+  const { data, loading } = useFetch<FeesData>("/api/students/me/fees", { dues: [], totalPending: 0 });
 
   if (loading) {
     return (

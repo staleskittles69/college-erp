@@ -38,7 +38,7 @@ function formatDate(iso: string) {
 }
 
 export default function TransportPage() {
-  const { data, loading, refetch } = useFetch<TransportData>("/api/student/transport", { routes: [], booking: null, dueDate: null });
+  const { data, loading, refetch } = useFetch<TransportData>("/api/students/me/transport", { routes: [], booking: null, dueDate: null });
   const [pickedStop, setPickedStop] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -52,7 +52,7 @@ export default function TransportPage() {
     setBusy(route.id);
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/transport", {
+    const response = await fetch("/api/students/me/transport", {
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -70,7 +70,7 @@ export default function TransportPage() {
     setBusy("cancel");
     setError("");
     setMessage("");
-    const response = await fetch("/api/student/transport", { method: "DELETE", credentials: "include" }).catch(() => null);
+    const response = await fetch("/api/students/me/transport", { method: "DELETE", credentials: "include" }).catch(() => null);
     const result = response ? await response.json().catch(() => ({})) : { error: "Network error. Please try again." };
     if (response?.ok) setMessage("Your bus booking was cancelled.");
     else setError(result.error ?? "Could not cancel. Please try again.");

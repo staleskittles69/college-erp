@@ -18,8 +18,8 @@ vi.mock("@/models/User", () => ({
   },
 }));
 
-const { getAuth } = await import("./api-auth");
-const { signToken } = await import("./auth");
+const { getAuth } = await import("./request");
+const { signToken } = await import("@/lib/auth");
 
 const USER_ID = "64b000000000000000000001";
 const OTHER_USER_ID = "64b000000000000000000002";
