@@ -4,7 +4,7 @@ import connectDB from "@/lib/db";
 import BusRoute, { IBusRoute } from "@/models/BusRoute";
 import TransportBooking, { ITransportBooking } from "@/models/TransportBooking";
 import { getAuth } from "@/lib/api-auth";
-import { getFeeSettings, syncDue, transportDueDescription } from "@/lib/feeDues";
+import { getFeeSettings, syncDue, transportDueDescription } from "@/server/fees/dues";
 import { toIdString } from "@/lib/utils";
 import { reportError } from "@/lib/reportError";
 

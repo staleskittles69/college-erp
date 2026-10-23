@@ -4,7 +4,7 @@ import GatePass, { IGatePass } from "@/models/GatePass";
 import SectionMentor, { ISectionMentor } from "@/models/SectionMentor";
 import { getAuth } from "@/lib/api-auth";
 import { collegeDateISO } from "@/lib/utils";
-import { approvedThisMonth, parentContacts, serializeGatePass } from "@/lib/gatePassRecords";
+import { approvedThisMonth, parentContacts, serializeGatePass } from "@/server/gatePasses/records";
 import { reportError } from "@/lib/reportError";
 
 // GET /api/teachers/gate-passes?view=pending|history — requests from the sections this teacher mentors.

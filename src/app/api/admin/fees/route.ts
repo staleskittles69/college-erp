@@ -4,7 +4,7 @@ import connectDB from "@/lib/db";
 import FeeDue, { IFeeDue } from "@/models/FeeDue";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { toIdString } from "@/lib/utils";
-import { rollNumbersFor, studentUserIdsMatching } from "@/lib/studentRollNumbers";
+import { rollNumbersFor, studentUserIdsMatching } from "@/server/students/repository";
 import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";

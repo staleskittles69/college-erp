@@ -5,8 +5,8 @@ import connectDB from "@/lib/db";
 import GatePass, { IGatePass } from "@/models/GatePass";
 import { getAuth } from "@/lib/api-auth";
 import { passState } from "@/lib/gatePass";
-import { currentSlice, gatePassQrText, sliceEndsAt } from "@/lib/gatePassCode";
-import { serializeGatePass } from "@/lib/gatePassRecords";
+import { currentSlice, gatePassQrText, sliceEndsAt } from "@/server/gatePasses/code";
+import { serializeGatePass } from "@/server/gatePasses/records";
 import { reportError } from "@/lib/reportError";
 
 const NO_STORE = { "Cache-Control": "no-store" };

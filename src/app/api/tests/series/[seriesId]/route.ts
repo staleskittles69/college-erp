@@ -3,8 +3,8 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import Test from "@/models/Test";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
+import { logAudit } from "@/server/audit/log";
+import { deleteUploadIfUnused } from "@/server/uploads/cleanup";
 import { reportError } from "@/lib/reportError";
 
 export async function DELETE(request: NextRequest, context: { params: Promise<{ seriesId: string }> }) {

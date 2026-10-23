@@ -4,11 +4,11 @@ import connectDB from "@/lib/db";
 import HostelRoom, { IHostelRoom } from "@/models/HostelRoom";
 import HostelBooking from "@/models/HostelBooking";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { hostelTypeLabel } from "@/lib/hostelTransport";
-import { serializeRoom } from "@/lib/hostelRooms";
+import { serializeRoom } from "@/server/hostel/serializers";
 import { toIdString } from "@/lib/utils";
-import { rollNumbersFor } from "@/lib/studentRollNumbers";
+import { rollNumbersFor } from "@/server/students/repository";
 import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";

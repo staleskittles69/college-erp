@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import GatePass, { IGatePass } from "@/models/GatePass";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { formatLeaveTime, formatPassDate } from "@/lib/gatePass";
 import { reportError } from "@/lib/reportError";
 

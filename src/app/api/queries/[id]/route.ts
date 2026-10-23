@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Query from "@/models/Query";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import mongoose from "mongoose";
 import { reportError } from "@/lib/reportError";
 

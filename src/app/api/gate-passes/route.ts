@@ -5,7 +5,7 @@ import Student, { IStudent } from "@/models/Student";
 import User, { IUser } from "@/models/User";
 import { getAuth } from "@/lib/api-auth";
 import { limitWrites } from "@/lib/rateLimit";
-import { notifyUsers } from "@/lib/notifications";
+import { notifyUsers } from "@/server/notifications/notify";
 import { collegeDayStart } from "@/lib/utils";
 import {
   formatLeaveTime,
@@ -14,8 +14,8 @@ import {
   OPEN_GATE_PASS_STATUSES,
   validateRequestInput,
 } from "@/lib/gatePass";
-import { newGatePassSecret } from "@/lib/gatePassCode";
-import { getSectionMentor, serializeGatePass } from "@/lib/gatePassRecords";
+import { newGatePassSecret } from "@/server/gatePasses/code";
+import { getSectionMentor, serializeGatePass } from "@/server/gatePasses/records";
 import { reportError } from "@/lib/reportError";
 
 type StudentUser = Pick<IUser, "name" | "branch" | "year" | "section">;

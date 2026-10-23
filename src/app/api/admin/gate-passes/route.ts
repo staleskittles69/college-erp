@@ -5,12 +5,12 @@ import GatePass, { IGatePass } from "@/models/GatePass";
 import Student, { IStudent } from "@/models/Student";
 import User, { IUser } from "@/models/User";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { notifyUsers } from "@/lib/notifications";
+import { logAudit } from "@/server/audit/log";
+import { notifyUsers } from "@/server/notifications/notify";
 import { collegeDateISO } from "@/lib/utils";
 import { collegeTime, GATE_PASS_REASON_MAX_LENGTH } from "@/lib/gatePass";
-import { newGatePassSecret } from "@/lib/gatePassCode";
-import { approvedThisMonth, parentContacts, serializeGatePass } from "@/lib/gatePassRecords";
+import { newGatePassSecret } from "@/server/gatePasses/code";
+import { approvedThisMonth, parentContacts, serializeGatePass } from "@/server/gatePasses/records";
 import { reportError } from "@/lib/reportError";
 
 // A second emergency pass for the same student this soon is almost certainly a double click.

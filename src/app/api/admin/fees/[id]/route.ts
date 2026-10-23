@@ -4,8 +4,8 @@ import connectDB from "@/lib/db";
 import FeeDue from "@/models/FeeDue";
 import Student from "@/models/Student";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { resyncFromBooking } from "@/lib/feeDues";
+import { logAudit } from "@/server/audit/log";
+import { resyncFromBooking } from "@/server/fees/dues";
 import { formatRupees } from "@/lib/hostelTransport";
 import { reportError } from "@/lib/reportError";
 

@@ -5,7 +5,7 @@ import Conversation, { IConversation } from "@/models/Conversation";
 import User from "@/models/User";
 import { getAuth, requireAdminOrTeacher } from "@/lib/api-auth";
 import { limitWrites } from "@/lib/rateLimit";
-import { getOrCreateStaffGroupConversation, buildDmParticipantKey } from "@/lib/messaging";
+import { getOrCreateStaffGroupConversation, buildDmParticipantKey } from "@/server/messaging/conversations";
 import { reportError } from "@/lib/reportError";
 
 function serializeConversation(conversation: IConversation, meId: string) {

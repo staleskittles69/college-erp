@@ -4,11 +4,11 @@ import connectDB from "@/lib/db";
 import BusRoute, { IBusRoute, IBusStop } from "@/models/BusRoute";
 import TransportBooking from "@/models/TransportBooking";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { validateStops } from "@/lib/hostelTransport";
-import { cleanStops, serializeRoute } from "@/lib/busRoutes";
+import { cleanStops, serializeRoute } from "@/server/transport/serializers";
 import { toIdString } from "@/lib/utils";
-import { rollNumbersFor } from "@/lib/studentRollNumbers";
+import { rollNumbersFor } from "@/server/students/repository";
 import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";

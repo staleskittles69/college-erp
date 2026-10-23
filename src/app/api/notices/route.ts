@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Notice from "@/models/Notice";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { notifyUsers } from "@/lib/notifications";
-import { NOT_YOUR_CLASS, mayTargetClass } from "@/lib/teacherAccess";
+import { logAudit } from "@/server/audit/log";
+import { notifyUsers } from "@/server/notifications/notify";
+import { NOT_YOUR_CLASS, mayTargetClass } from "@/server/teachers/access";
 import User from "@/models/User";
 import { reportError } from "@/lib/reportError";
 

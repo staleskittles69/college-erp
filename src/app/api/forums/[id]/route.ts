@@ -4,7 +4,7 @@ import connectDB from "@/lib/db";
 import Forum, { IForum } from "@/models/Forum";
 import ForumMessage from "@/models/ForumMessage";
 import { getAuth } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { reportError } from "@/lib/reportError";
 
 function canRenameForum(forum: IForum, userId: string, role: string) {

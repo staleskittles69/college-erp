@@ -4,7 +4,7 @@ import connectDB from "@/lib/db";
 import GatePass, { IGatePass } from "@/models/GatePass";
 import { getAuth } from "@/lib/api-auth";
 import { displayStatus, nextStatus } from "@/lib/gatePass";
-import { serializeGatePass } from "@/lib/gatePassRecords";
+import { serializeGatePass } from "@/server/gatePasses/records";
 import { reportError } from "@/lib/reportError";
 
 // POST /api/gate-passes/[id]/cancel — the student withdraws their own request or pass (until its day is over).

@@ -101,7 +101,10 @@ export async function clearLoginFailures(buckets: Bucket[]): Promise<void> {
 
 // Per-user caps on the write endpoints someone could spam (chat, posts, uploads, requests).
 // Fixed window: the first hit starts the clock, and the counter resets when it expires.
+// "write" applies to every POST/PUT/PATCH/DELETE (see server/http/route.ts) and is only there to stop a
+// runaway script; the named ones are stricter caps for specific endpoints.
 export const WRITE_LIMITS = {
+  write: { limit: 120, windowMs: 60 * 1000 },
   chat: { limit: 30, windowMs: 60 * 1000 },
   upload: { limit: 20, windowMs: 60 * 1000 },
   request: { limit: 10, windowMs: 10 * 60 * 1000 },

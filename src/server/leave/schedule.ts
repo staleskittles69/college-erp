@@ -1,7 +1,7 @@
 import LeaveRequest from "@/models/LeaveRequest";
 import Substitution from "@/models/Substitution";
 import { ITeacher } from "@/models/Teacher";
-import { getTeacherClasses, TeacherClassEntry } from "@/lib/teacherSchedule";
+import { getTeacherClasses, TeacherClassEntry } from "@/server/teachers/schedule";
 import { Availability, dateRange, periodKey, weekdayIndex } from "@/lib/leave";
 
 // All helpers assume connectDB() has already been called by the caller.

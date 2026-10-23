@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Resource from "@/models/Resource";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
+import { deleteUploadIfUnused } from "@/server/uploads/cleanup";
 import { reportError } from "@/lib/reportError";
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {

@@ -4,7 +4,7 @@ import FeeDue, { IFeeDue } from "@/models/FeeDue";
 import TransportBooking from "@/models/TransportBooking";
 import HostelBooking from "@/models/HostelBooking";
 import { getAuth } from "@/lib/api-auth";
-import { getFeeSettings } from "@/lib/feeDues";
+import { getFeeSettings } from "@/server/fees/dues";
 import { dueStatus } from "@/lib/hostelTransport";
 import { collegeDateISO, toIdString } from "@/lib/utils";
 import { reportError } from "@/lib/reportError";

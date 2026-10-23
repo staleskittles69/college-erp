@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import FeeSettings, { IFeeSettings } from "@/models/FeeSettings";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { getFeeSettings } from "@/lib/feeDues";
+import { logAudit } from "@/server/audit/log";
+import { getFeeSettings } from "@/server/fees/dues";
 import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";

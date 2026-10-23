@@ -3,7 +3,7 @@ import connectDB from "@/lib/db";
 import Notice from "@/models/Notice";
 import { getAuth } from "@/lib/api-auth";
 import { canModifyOwned } from "@/lib/ownership";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import mongoose from "mongoose";
 import { reportError } from "@/lib/reportError";
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canTargetClass } from "./teacherAccess";
+import { canTargetClass } from "./access";
 
 const teaching = [
   { branch: "CSE", year: 2, sections: ["Section 1", "Section 2"] },

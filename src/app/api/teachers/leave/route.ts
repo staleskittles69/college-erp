@@ -5,9 +5,9 @@ import LeaveRequest, { ILeaveRequest } from "@/models/LeaveRequest";
 import Substitution, { ISubstitution } from "@/models/Substitution";
 import { getAuth } from "@/lib/api-auth";
 import { limitWrites } from "@/lib/rateLimit";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { validateLeaveInput } from "@/lib/leave";
-import { serializeLeave } from "@/lib/leaveSchedule";
+import { serializeLeave } from "@/server/leave/schedule";
 import { collegeDateISO } from "@/lib/utils";
 import { reportError } from "@/lib/reportError";
 

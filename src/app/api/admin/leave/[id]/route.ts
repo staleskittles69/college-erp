@@ -6,10 +6,10 @@ import Substitution, { ISubstitution } from "@/models/Substitution";
 import Teacher, { ITeacher } from "@/models/Teacher";
 import User from "@/models/User";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { notifyUsers } from "@/lib/notifications";
+import { logAudit } from "@/server/audit/log";
+import { notifyUsers } from "@/server/notifications/notify";
 import { dateRange, periodKey, slotStatus } from "@/lib/leave";
-import { getAffectedClasses, getAvailability, serializeLeave } from "@/lib/leaveSchedule";
+import { getAffectedClasses, getAvailability, serializeLeave } from "@/server/leave/schedule";
 import { reportError } from "@/lib/reportError";
 
 function shortDate(iso: string) {

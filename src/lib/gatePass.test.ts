@@ -16,7 +16,7 @@ import {
   parseGatePassQrText,
   sliceEndsAt,
   verifyGatePassCode,
-} from "./gatePassCode";
+} from "@/server/gatePasses/code";
 
 // 10:00 AM on 18 Oct 2026 in India.
 const NOW = new Date("2026-10-18T10:00:00+05:30");

@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import BusRoute, { IBusRoute } from "@/models/BusRoute";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { validateStops } from "@/lib/hostelTransport";
-import { cleanStops, serializeRoute } from "@/lib/busRoutes";
+import { cleanStops, serializeRoute } from "@/server/transport/serializers";
 import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";

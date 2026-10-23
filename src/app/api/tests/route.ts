@@ -4,10 +4,10 @@ import connectDB from "@/lib/db";
 import Test, { ITest } from "@/models/Test";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { JwtPayload } from "@/lib/auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { collegeDateISO, isValidTestTime, toIdString } from "@/lib/utils";
 import { isUploadUrl } from "@/lib/uploads";
-import { NOT_YOUR_CLASS, mayTargetClass } from "@/lib/teacherAccess";
+import { NOT_YOUR_CLASS, mayTargetClass } from "@/server/teachers/access";
 import { reportError } from "@/lib/reportError";
 
 interface BulkTestRow {

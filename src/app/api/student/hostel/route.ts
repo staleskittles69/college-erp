@@ -4,7 +4,7 @@ import HostelRoom, { IHostelRoom } from "@/models/HostelRoom";
 import HostelBooking, { IHostelBooking } from "@/models/HostelBooking";
 import Student from "@/models/Student";
 import { getAuth } from "@/lib/api-auth";
-import { getFeeSettings, hostelDueDescription, syncDue } from "@/lib/feeDues";
+import { getFeeSettings, hostelDueDescription, syncDue } from "@/server/fees/dues";
 import { HOSTEL_TYPES, HostelGender, hostelFeeFor, hostelTypeLabel, normalizeGender } from "@/lib/hostelTransport";
 import { reportError } from "@/lib/reportError";
 

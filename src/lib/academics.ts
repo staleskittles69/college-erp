@@ -1,4 +1,8 @@
-export const BRANCHES = ["CSE", "ECE", "ME", "CE", "EEE"];
+import { DEFAULT_DEPARTMENTS } from "../shared/departments";
+
+// Default branch codes, for seed scripts and as a fallback before departments are seeded.
+// The portal reads the real list from the Department collection (useDepartments / server/departments).
+export const BRANCHES = DEFAULT_DEPARTMENTS.map((department) => department.name);
 export const YEARS = [1, 2, 3, 4];
 export const BACKLOG_FAIL_THRESHOLD_PCT = 40;
 export const LOW_ATTENDANCE_THRESHOLD_PCT = 75;

@@ -9,6 +9,10 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    globalSetup: ["./src/test/globalSetup.ts"],
+    // Integration tests start real queries against MongoDB; give slow CI machines some room.
+    testTimeout: 20000,
+    hookTimeout: 60000,
     env: {
       JWT_SECRET: "test-secret-not-used-in-production",
       MONGODB_URI: "mongodb://localhost:27017/college-erp-test",

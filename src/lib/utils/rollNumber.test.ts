@@ -39,3 +39,12 @@ describe("formatRollNo", () => {
     expect(formatRollNo("ME", 1, 42, on("2026-10-23"))).toBe("26MEC00042");
   });
 });
+
+describe("branchCode", () => {
+  it("prefers the department's own code, then the default, then the first three letters", async () => {
+    const { branchCode } = await import("./rollNumber");
+    expect(branchCode("ME", "MXX")).toBe("MXX");
+    expect(branchCode("ME")).toBe("MEC");
+    expect(branchCode("AIDS")).toBe("AID");
+  });
+});

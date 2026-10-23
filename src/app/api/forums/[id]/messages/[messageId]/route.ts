@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import ForumMessage from "@/models/ForumMessage";
 import { getAuth } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { reportError } from "@/lib/reportError";
 
 export async function DELETE(

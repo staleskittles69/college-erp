@@ -6,7 +6,7 @@ import { getAuth } from "@/lib/api-auth";
 import { limitWrites } from "@/lib/rateLimit";
 import { uploadPathname } from "@/lib/uploads";
 import connectDB from "@/lib/db";
-import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
+import { deleteUploadIfUnused } from "@/server/uploads/cleanup";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_EXTENSIONS = new Set([

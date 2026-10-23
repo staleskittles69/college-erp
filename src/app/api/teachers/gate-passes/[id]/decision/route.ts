@@ -4,10 +4,10 @@ import connectDB from "@/lib/db";
 import GatePass, { IGatePass } from "@/models/GatePass";
 import User, { IUser } from "@/models/User";
 import { getAuth } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
-import { notifyUsers } from "@/lib/notifications";
+import { logAudit } from "@/server/audit/log";
+import { notifyUsers } from "@/server/notifications/notify";
 import { displayStatus, formatLeaveTime, formatPassDate, GATE_PASS_NOTE_MAX_LENGTH, nextStatus } from "@/lib/gatePass";
-import { adminUserIds, isSectionMentor, serializeGatePass } from "@/lib/gatePassRecords";
+import { adminUserIds, isSectionMentor, serializeGatePass } from "@/server/gatePasses/records";
 import { reportError } from "@/lib/reportError";
 
 // POST /api/teachers/gate-passes/[id]/decision { action: "approve" | "reject", parentConfirmed, note }

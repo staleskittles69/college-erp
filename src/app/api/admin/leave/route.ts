@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import LeaveRequest, { ILeaveRequest } from "@/models/LeaveRequest";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { serializeLeave } from "@/lib/leaveSchedule";
+import { serializeLeave } from "@/server/leave/schedule";
 import { reportError } from "@/lib/reportError";
 
 // GET /api/admin/leave?status=pending|approved|rejected — leave requests, pending first then newest

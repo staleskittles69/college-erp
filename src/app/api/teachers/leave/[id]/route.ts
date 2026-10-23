@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import LeaveRequest from "@/models/LeaveRequest";
 import { getAuth } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { reportError } from "@/lib/reportError";
 
 // DELETE /api/teachers/leave/[id] — withdraw one of my own requests that hasn't been decided yet

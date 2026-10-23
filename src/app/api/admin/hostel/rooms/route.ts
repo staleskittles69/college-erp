@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import HostelRoom, { IHostelRoom } from "@/models/HostelRoom";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { hostelTypeLabel, roomRange } from "@/lib/hostelTransport";
-import { serializeRoom } from "@/lib/hostelRooms";
+import { serializeRoom } from "@/server/hostel/serializers";
 import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";

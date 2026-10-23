@@ -3,10 +3,10 @@ import connectDB from "@/lib/db";
 import Test from "@/models/Test";
 import { getAuth } from "@/lib/api-auth";
 import { canModifyOwned } from "@/lib/ownership";
-import { logAudit } from "@/lib/audit";
+import { logAudit } from "@/server/audit/log";
 import { isValidTestTime } from "@/lib/utils";
-import { NOT_YOUR_CLASS, mayTargetClass } from "@/lib/teacherAccess";
-import { deleteUploadIfUnused } from "@/lib/uploadCleanup";
+import { NOT_YOUR_CLASS, mayTargetClass } from "@/server/teachers/access";
+import { deleteUploadIfUnused } from "@/server/uploads/cleanup";
 import mongoose from "mongoose";
 import { reportError } from "@/lib/reportError";
 

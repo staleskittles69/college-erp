@@ -6,7 +6,7 @@ import Student from "@/models/Student";
 import Teacher from "@/models/Teacher";
 import { getAuth, requireAdmin } from "@/lib/api-auth";
 import { limitWrites } from "@/lib/rateLimit";
-import { notifyUsers } from "@/lib/notifications";
+import { notifyUsers } from "@/server/notifications/notify";
 import { reportError } from "@/lib/reportError";
 
 function serializeQuery(query: {

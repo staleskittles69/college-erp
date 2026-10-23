@@ -1,3 +1,5 @@
+// Login sessions: one Session document per signed-in device. Logout and password changes delete them,
+// which is what makes a copied cookie stop working (getAuth checks the session on every request).
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Session from "@/models/Session";
