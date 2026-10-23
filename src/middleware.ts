@@ -26,10 +26,19 @@ interface TokenClaims {
   mustChangePassword: boolean;
 }
 
+// Each role's portal. A path belongs to a portal when it is the base or sits under it.
+const PORTAL_HOME: Record<Role, string> = { admin: "/admin", teacher: "/teachers", student: "/student" };
+
 function dashboardHome(role: Role): string {
-  if (role === "admin") return "/admin";
-  if (role === "teacher") return "/teachers";
-  return "/student";
+  return PORTAL_HOME[role];
+}
+
+function portalOf(pathname: string): Role | null {
+  for (const role of ROLES) {
+    const home = PORTAL_HOME[role];
+    if (pathname === home || pathname.startsWith(`${home}/`)) return role;
+  }
+  return null;
 }
 
 // Middleware runs on the Edge, where the database isn't available, so this only checks
@@ -109,18 +118,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // /student/*, /admin/*, /teacher(s)/*: role-only portals
-  if (pathname.startsWith("/student")) return protectPortal(await readToken(request), request, "student");
-  if (pathname.startsWith("/admin")) return protectPortal(await readToken(request), request, "admin");
-  if (pathname.startsWith("/teacher")) return protectPortal(await readToken(request), request, "teacher");
-
-  // Protect all /dashboard routes (legacy — redirect to role home)
-  if (pathname.startsWith("/dashboard")) {
-    const claims = await readToken(request);
-    if (!claims) return NextResponse.redirect(new URL("/login", request.url));
-    const target = claims.mustChangePassword ? CHANGE_PASSWORD_PATH : dashboardHome(claims.role);
-    return NextResponse.redirect(new URL(target, request.url));
-  }
+  // /student, /teachers and /admin: each portal is for its own role only.
+  const portal = portalOf(pathname);
+  if (portal) return protectPortal(await readToken(request), request, portal);
 
   // Protect all /api routes (except login, handled above)
   if (pathname.startsWith("/api/")) {
@@ -145,5 +145,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/change-password", "/dashboard/:path*", "/admin/:path*", "/student/:path*", "/teacher/:path*", "/teachers/:path*", "/teachers", "/api/:path*"],
+  matcher: ["/", "/change-password", "/admin/:path*", "/student/:path*", "/teachers/:path*", "/api/:path*"],
 };

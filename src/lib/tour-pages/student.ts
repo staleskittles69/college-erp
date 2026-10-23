@@ -131,7 +131,7 @@ export const STUDENT_PAGES: PageTour[] = [
     ],
   },
   {
-    path: "/student/messages",
+    path: "/student/queries",
     intro: { title: "Queries", description: "Ask the admin office or one of your teachers a question, and see their reply here." },
     steps: [
       {

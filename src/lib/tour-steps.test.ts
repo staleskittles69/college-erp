@@ -17,7 +17,7 @@ describe("findPageTour", () => {
   it("prefers the route with more fixed parts", () => {
     // Both could match "/admin/[branch]/[year]"; the named pages must win.
     expect(pathFor("admin", "/admin/teachers/cse")).toBe("/admin/teachers/[department]");
-    expect(pathFor("admin", "/admin/features/marks")).toBe("/admin/features/marks");
+    expect(pathFor("admin", "/admin/marks")).toBe("/admin/marks");
     expect(pathFor("admin", "/admin/branches")).toBe("/admin/branches");
   });
 

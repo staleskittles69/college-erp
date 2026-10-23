@@ -1,0 +1,46 @@
+"use client";
+
+import { ReactNode, useState } from "react";
+import type { Role } from "@/lib/authConfig";
+import { ProductTour } from "@/components/ui/ProductTour";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { AdminStudentSearch } from "./AdminStudentSearch";
+import { PortalNavbar } from "./PortalNavbar";
+import { PortalSidebar } from "./PortalSidebar";
+import { PORTALS } from "./nav";
+
+// The frame around every page of a portal (student, teacher, admin): sidebar, top bar and the
+// product tour. Each portal's layout.tsx renders <PortalShell role="…">; per-portal differences
+// (menu, titles, avatar link) are in ./nav.ts.
+export function PortalShell({ role, children }: { role: Role; children: ReactNode }) {
+  const portal = PORTALS[role];
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, logout } = useCurrentUser();
+  const name = user?.name || user?.email?.split("@")[0] || "";
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <PortalSidebar
+        portal={portal}
+        collapsed={collapsed}
+        onToggleCollapsed={() => setCollapsed((value) => !value)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+        name={name}
+        email={user?.email ?? ""}
+      />
+      <div className={`flex flex-col min-h-screen transition-all duration-300 ${collapsed ? "md:ml-20" : "md:ml-64"}`}>
+        <PortalNavbar
+          portal={portal}
+          name={name}
+          onMenuClick={() => setMobileOpen(true)}
+          onLogout={logout}
+          leading={role === "admin" ? <AdminStudentSearch /> : undefined}
+        />
+        <main className="flex-1 p-4 sm:p-6">{children}</main>
+      </div>
+      <ProductTour role={role} />
+    </div>
+  );
+}

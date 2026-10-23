@@ -36,11 +36,11 @@ const BRANCH_COLORS: Record<string, string> = {
 };
 
 const QUICK_LINKS = [
-  { label: "Manage Marks", href: "/admin/features/marks", icon: TrendingUp },
-  { label: "Mark Attendance", href: "/admin/features/attendance", icon: Calendar },
-  { label: "Post Announcement", href: "/admin/features/announcements", icon: Bell },
-  { label: "Edit Timetable", href: "/admin/features/timetable", icon: Calendar },
-  { label: "Add Student", href: "/admin/features/students", icon: Users },
+  { label: "Manage Marks", href: "/admin/marks", icon: TrendingUp },
+  { label: "Mark Attendance", href: "/admin/attendance", icon: Calendar },
+  { label: "Post Announcement", href: "/admin/announcements", icon: Bell },
+  { label: "Edit Timetable", href: "/admin/timetable", icon: Calendar },
+  { label: "Add Student", href: "/admin/students", icon: Users },
 ];
 
 export default function AdminDashboard() {

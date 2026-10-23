@@ -3,6 +3,15 @@ const { withSentryConfig } = require("@sentry/nextjs/config");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: { instrumentationHook: true },
+  // Pages that moved. Permanent, so bookmarks and links in older notifications keep working.
+  async redirects() {
+    return [
+      { source: "/admin/permissions", destination: "/admin/gate-passes", permanent: true },
+      { source: "/student/messages", destination: "/student/queries", permanent: true },
+      { source: "/admin/features/attendance", destination: "/admin/attendance", permanent: true },
+      { source: "/admin/features/:page(students|timetable|announcements|marks)", destination: "/admin/:page", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

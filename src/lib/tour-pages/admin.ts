@@ -148,7 +148,7 @@ export const ADMIN_PAGES: PageTour[] = [
     ],
   },
   {
-    path: "/admin/features/students",
+    path: "/admin/students",
     intro: { title: "Student Management", description: "Find any student, or spot students who need help." },
     steps: [
       {
@@ -276,7 +276,7 @@ export const ADMIN_PAGES: PageTour[] = [
     ],
   },
   {
-    path: "/admin/features/announcements",
+    path: "/admin/announcements",
     intro: { title: "Announcements", description: "Post notices that show up in the student and/or teacher portals." },
     steps: [
       BREADCRUMB_STEP,
@@ -293,7 +293,7 @@ export const ADMIN_PAGES: PageTour[] = [
     ],
   },
   {
-    path: "/admin/features/timetable",
+    path: "/admin/timetable",
     intro: { title: "Timetable", description: "Set each class's weekly timetable. Students and teachers see it straight away." },
     steps: [
       BREADCRUMB_STEP,
@@ -338,25 +338,7 @@ export const ADMIN_PAGES: PageTour[] = [
     ],
   },
   {
-    path: "/admin/features/attendance",
-    intro: { title: "Attendance Management", description: "Look up the attendance recorded for one section on one day." },
-    steps: [
-      BREADCRUMB_STEP,
-      {
-        element: tourTarget("attendance-filters"),
-        title: "Filters",
-        description: "Choose branch, year, section (e.g. “Section 1”) and date, then click Apply Filters.",
-      },
-      {
-        element: tourTarget("attendance-summary"),
-        title: "Summary",
-        description: "Total Students in the section, how many were present in at least one class that day, and how many attendance records were found.",
-        optional: true,
-      },
-    ],
-  },
-  {
-    path: "/admin/features/marks",
+    path: "/admin/marks",
     intro: { title: "Marks Management", description: "Find a student to view, add or remove their marks." },
     steps: [
       BREADCRUMB_STEP,
@@ -385,7 +367,7 @@ export const ADMIN_PAGES: PageTour[] = [
     ],
   },
   {
-    path: "/admin/permissions",
+    path: "/admin/gate-passes",
     intro: {
       title: "Gate Passes",
       description: "Students ask to leave campus, their mentor phones the parent and approves, then you give the final approval. The student then gets a pass with a QR code that changes every 30 seconds.",

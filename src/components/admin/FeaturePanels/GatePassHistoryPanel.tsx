@@ -9,7 +9,7 @@ import {
   GatePassItem,
 } from "@/lib/gatePass";
 
-interface PermissionsPanelProps {
+interface GatePassHistoryPanelProps {
   studentId?: string;
   context?: string;
 }
@@ -21,7 +21,7 @@ function approvedBy(pass: GatePassItem) {
 }
 
 // This student's gate pass history: every request, who decided it, and an admin Delete for mistakes.
-export default function PermissionsPanel({ studentId = "", context }: PermissionsPanelProps) {
+export default function GatePassHistoryPanel({ studentId = "", context }: GatePassHistoryPanelProps) {
   const [passes, setPasses] = useState<GatePassItem[]>([]);
   const [counts, setCounts] = useState({ total: 0, thisMonth: 0 });
   const [loading, setLoading] = useState(true);

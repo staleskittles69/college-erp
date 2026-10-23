@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import AdminShell from "@/components/admin/AdminShell";
+import { PortalShell } from "@/components/shell/PortalShell";
 
 export const metadata: Metadata = {
   title: "Admin Panel — College ERP",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminShell>{children}</AdminShell>;
+  return <PortalShell role="admin">{children}</PortalShell>;
 }

@@ -33,7 +33,7 @@ function formatTimestamp(value: string) {
   });
 }
 
-export default function MessagesPage() {
+export default function StudentQueriesPage() {
   const { data: queries, loading, refetch: refetchQueries } = useFetch<QueryItem[]>("/api/queries", []);
   const { data: teachers } = useFetch<TeacherOption[]>("/api/students/me/teachers", []);
   const [subject, setSubject] = useState("");

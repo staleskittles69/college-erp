@@ -279,7 +279,7 @@ function EmergencyPass({ onIssued }: { onIssued: () => void }) {
                       </p>
                     )}
                     <Link
-                      href={`${studentDetailUrl(student)}?tab=permissions`}
+                      href={`${studentDetailUrl(student)}?tab=gate-passes`}
                       className="inline-block text-xs text-gray-500 hover:text-orange-600 mt-2"
                     >
                       View history →
@@ -377,7 +377,7 @@ export default function AdminGatePassesPage() {
       ) : loading ? (
         <div className="h-32 rounded-xl bg-gray-100 animate-pulse" />
       ) : tab === "today" ? (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden" data-tour="permissions-today">
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden" data-tour="gate-passes-today">
           {data.passes.length === 0 ? (
             <div className="p-10 flex flex-col items-center justify-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center">
