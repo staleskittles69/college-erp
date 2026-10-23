@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Users,
@@ -11,12 +10,13 @@ import {
   TrendingUp,
   ArrowRight,
 } from "lucide-react";
+import { useFetch } from "@/hooks/useFetch";
 
-interface Branch {
+/** One branch's card on the dashboard (from /api/admin/stats). */
+interface BranchStats {
   slug: string;
   name: string;
   label: string;
-  color: string;
   students: number;
 }
 
@@ -24,7 +24,7 @@ interface Stats {
   totalStudents: number;
   totalBranches: number;
   noticeCount: number;
-  branches: Branch[];
+  branches: BranchStats[];
 }
 
 const BRANCH_COLORS: Record<string, string> = {
@@ -44,19 +44,9 @@ const QUICK_LINKS = [
 ];
 
 export default function AdminDashboard() {
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [testCount, setTestCount] = useState<number | null>(null);
-  useEffect(() => {
-    fetch("/api/admin/stats", { credentials: "include" })
-      .then((response) => response.json())
-      .then((data) => setStats(data))
-      .catch(console.error);
-
-    fetch("/api/tests", { credentials: "include" })
-      .then((response) => response.ok ? response.json() : [])
-      .then((data: unknown[]) => setTestCount(Array.isArray(data) ? data.length : 0))
-      .catch(() => setTestCount(0));
-  }, []);
+  const { data: stats } = useFetch<Stats | null>("/api/admin/stats", null);
+  const { data: tests, loading: testsLoading } = useFetch<unknown[]>("/api/tests", []);
+  const testCount = testsLoading ? null : tests.length;
 
   const statCards = [
     { label: "Total Students", value: stats ? stats.totalStudents.toLocaleString() : "—", icon: Users, color: "bg-orange-50 text-orange-600", tour: "stat-students" },

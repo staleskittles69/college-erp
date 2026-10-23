@@ -6,16 +6,9 @@ import { CheckCircle2, DoorOpen, Phone, Search, User } from "lucide-react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { studentDetailUrl, yearLabel } from "@/lib/academics";
 import { formatLeaveTime, formatPassDate, GATE_PASS_NOTE_MAX_LENGTH, GatePassReviewItem } from "@/lib/gatePass";
+import type { StudentSummary } from "@/shared/types";
 
-interface StudentResult {
-  _id: string;
-  name: string;
-  rollNo: string;
-  email: string;
-  branch: string;
-  year: number;
-  section: string;
-}
+type StudentResult = StudentSummary;
 
 interface ListData {
   waitingCount: number;

@@ -3,7 +3,7 @@ import FeeDue, { IFeeDue } from "@/models/FeeDue";
 import FeeSettings, { IFeeSettings } from "@/models/FeeSettings";
 import TransportBooking from "@/models/TransportBooking";
 import HostelBooking from "@/models/HostelBooking";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { dueStatus, formatRupees } from "@/lib/hostelTransport";
 import { collegeDateISO, toIdString } from "@/lib/utils";
 import { logAudit } from "@/server/audit/log";

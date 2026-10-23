@@ -1,6 +1,6 @@
 import AuditLog from "@/models/AuditLog";
 import User from "@/models/User";
-import { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 
 // Callers must have already run connectDB() before calling this.
 export async function logAudit(

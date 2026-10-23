@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 import GatePass, { IGatePass } from "@/models/GatePass";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { collegeDateISO, collegeDayStart } from "@/lib/utils";
 import {
   GATE_PASS_MAX_REQUESTS_PER_DAY,

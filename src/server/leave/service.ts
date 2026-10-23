@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import LeaveRequest, { ILeaveRequest } from "@/models/LeaveRequest";
 import Substitution, { ISubstitution } from "@/models/Substitution";
 import Teacher, { ITeacher } from "@/models/Teacher";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { collegeDateISO } from "@/lib/utils";
 import { dateRange, periodKey, slotStatus, validateLeaveInput } from "@/lib/leave";
 import { logAudit } from "@/server/audit/log";

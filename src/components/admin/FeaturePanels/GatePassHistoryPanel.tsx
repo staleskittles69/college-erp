@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   formatLeaveTime,
   formatPassDate,
@@ -28,7 +28,7 @@ export default function GatePassHistoryPanel({ studentId = "", context }: GatePa
   const [deletingId, setDeletingId] = useState("");
   const [error, setError] = useState("");
 
-  function loadPasses() {
+  const loadPasses = useCallback(() => {
     if (!studentId) { setLoading(false); return; }
     setLoading(true);
     fetch(`/api/admin/gate-passes?studentId=${studentId}`, { credentials: "include" })
@@ -39,9 +39,9 @@ export default function GatePassHistoryPanel({ studentId = "", context }: GatePa
       })
       .catch(() => setPasses([]))
       .finally(() => setLoading(false));
-  }
+  }, [studentId]);
 
-  useEffect(() => { loadPasses(); }, [studentId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadPasses(); }, [loadPasses]);
 
   async function handleDelete(pass: GatePassItem) {
     if (!confirm(`Remove the gate pass for ${formatPassDate(pass.date)}, ${formatLeaveTime(pass.leaveTime)}?`)) return;

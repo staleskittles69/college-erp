@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import Modal from "@/components/ui/Modal";
 import { useTeachers } from "@/contexts/TeachersContext";
 import { Assignment } from "@/contexts/TeachersContext";
-import { BRANCHES, YEARS } from "@/lib/academics";
+import { YEARS } from "@/lib/academics";
+import { useDepartments } from "@/hooks/useDepartments";
 
 interface Props {
   teacherId: string;
@@ -13,7 +14,8 @@ interface Props {
 
 export default function AssignClassModal({ teacherId, onClose }: Props) {
   const { teachers, addAssignment } = useTeachers();
-  const [branch, setBranch] = useState<Assignment["branch"]>("CSE");
+  const { branches } = useDepartments();
+  const [branch, setBranch] = useState<Assignment["branch"]>(branches[0]);
   const [year, setYear] = useState<Assignment["year"]>(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [availableSections, setAvailableSections] = useState<string[]>([]);
@@ -68,8 +70,8 @@ export default function AssignClassModal({ teacherId, onClose }: Props) {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-xs font-medium text-gray-600 mb-1 block">Branch</label>
-            <select value={branch} onChange={(e) => { setBranch(e.target.value as Assignment["branch"]); setError(""); setSuccess(""); }} className={selectClass}>
-              {BRANCHES.map((branchOption) => <option key={branchOption} value={branchOption}>{branchOption}</option>)}
+            <select value={branch} onChange={(e) => { setBranch(e.target.value); setError(""); setSuccess(""); }} className={selectClass}>
+              {branches.map((branchOption) => <option key={branchOption} value={branchOption}>{branchOption}</option>)}
             </select>
           </div>
           <div>

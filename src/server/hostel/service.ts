@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import HostelRoom, { IHostelRoom } from "@/models/HostelRoom";
 import HostelBooking, { IHostelBooking } from "@/models/HostelBooking";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { HOSTEL_TYPES, HostelGender, hostelFeeFor, hostelTypeLabel, normalizeGender } from "@/lib/hostelTransport";
 import { toIdString } from "@/lib/utils";
 import { logAudit } from "@/server/audit/log";

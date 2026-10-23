@@ -21,6 +21,8 @@ export interface StudentSummary {
   branch: string;
   year: number;
   section: string;
+  /** Login email; included in staff search results. */
+  email?: string;
 }
 
 export interface TeacherSummary {

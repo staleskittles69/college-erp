@@ -12,6 +12,7 @@ import {
   splitMessageForMentions,
 } from "@/lib/forumMentions";
 import { startVisiblePolling } from "@/lib/visiblePolling";
+import type { CurrentUser } from "@/shared/types";
 
 interface ForumSummary {
   _id: string;
@@ -42,11 +43,6 @@ interface TeacherDirectoryEntry {
   name: string;
 }
 
-interface CurrentUser {
-  id: string;
-  role: "student" | "teacher" | "admin";
-  name?: string;
-}
 
 const POLL_MS = 15_000;
 

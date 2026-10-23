@@ -9,6 +9,7 @@ import AttendancePanel from "@/components/admin/FeaturePanels/AttendancePanel";
 import StudentDetailsPanel from "@/components/admin/FeaturePanels/StudentDetailsPanel";
 import GatePassHistoryPanel from "@/components/admin/FeaturePanels/GatePassHistoryPanel";
 import { User } from "lucide-react";
+import { useFetch } from "@/hooks/useFetch";
 
 const TABS = [
   { id: "marks", label: "Marks" },
@@ -40,8 +41,7 @@ export default function StudentDetailPage() {
   const sectionLabel = fmt(section);
   const context = `${branchLabel} · ${yearLabel} · ${sectionLabel}`;
 
-  const [student, setStudent] = useState<StudentData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: student, loading } = useFetch<StudentData | null>(`/api/students/${studentId}`, null);
   const [activeTab, setActiveTab] = useState("marks");
 
   // Links can open a specific tab with ?tab=…, e.g. "View history" on the Gate Passes page.
@@ -50,13 +50,6 @@ export default function StudentDetailPage() {
     if (TABS.some((t) => t.id === tab)) setActiveTab(tab as string);
   }, []);
 
-  useEffect(() => {
-    fetch(`/api/students/${studentId}`, { credentials: "include" })
-      .then((response) => response.ok ? response.json() : null)
-      .then((studentData) => setStudent(studentData))
-      .catch(() => setStudent(null))
-      .finally(() => setLoading(false));
-  }, [studentId]);
 
   return (
     <div className="max-w-6xl mx-auto">

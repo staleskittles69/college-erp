@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { hashPassword, validatePasswordStrength } from "@/lib/auth";
 import { formatRollNo, rollNoToEmail } from "@/lib/utils/rollNumber";
 import { summarizeAttendance, summarizeMarks, teachesClass } from "@/lib/studentStats";

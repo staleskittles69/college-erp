@@ -3,7 +3,7 @@ import Forum, { IForum } from "@/models/Forum";
 import ForumMessage, { IForumMessage } from "@/models/ForumMessage";
 import Notification from "@/models/Notification";
 import User from "@/models/User";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import type { ForumCategory } from "@/lib/forumCategories";
 import { containsBannedWords } from "@/lib/forumContentFilter";
 import { reportError } from "@/lib/reportError";

@@ -19,7 +19,7 @@ vi.mock("@/models/User", () => ({
 }));
 
 const { getAuth } = await import("./request");
-const { signToken } = await import("@/lib/auth");
+const { signToken } = await import("@/lib/jwt");
 
 const USER_ID = "64b000000000000000000001";
 const OTHER_USER_ID = "64b000000000000000000002";
@@ -41,44 +41,44 @@ beforeEach(() => {
 describe("getAuth", () => {
   it("accepts a valid token whose session exists", async () => {
     liveSession("s1");
-    const token = signToken({ userId: USER_ID, role: "teacher", sid: "s1" }, 60);
+    const token = await signToken({ userId: USER_ID, role: "teacher", sid: "s1" }, 60);
     expect(await getAuth(requestWith(token))).toEqual({ userId: USER_ID, role: "teacher", sid: "s1" });
   });
 
   it("rejects a token after its session was deleted (logout / password change)", async () => {
-    const token = signToken({ userId: USER_ID, role: "teacher", sid: "gone" }, 60);
+    const token = await signToken({ userId: USER_ID, role: "teacher", sid: "gone" }, 60);
     expect(await getAuth(requestWith(token))).toBeNull();
   });
 
   it("rejects a session that has passed its expiry", async () => {
     sessions.set("old", { _id: "old", userId: USER_ID, expiresAt: new Date(Date.now() - 1), lastSeenAt: new Date() });
-    const token = signToken({ userId: USER_ID, role: "teacher", sid: "old" }, 60);
+    const token = await signToken({ userId: USER_ID, role: "teacher", sid: "old" }, 60);
     expect(await getAuth(requestWith(token))).toBeNull();
   });
 
   it("rejects a token pointing at someone else's session", async () => {
     liveSession("s2", OTHER_USER_ID);
-    const token = signToken({ userId: USER_ID, role: "teacher", sid: "s2" }, 60);
+    const token = await signToken({ userId: USER_ID, role: "teacher", sid: "s2" }, 60);
     expect(await getAuth(requestWith(token))).toBeNull();
   });
 
   it("rejects a deleted user", async () => {
     liveSession("s3");
     users.delete(USER_ID);
-    const token = signToken({ userId: USER_ID, role: "teacher", sid: "s3" }, 60);
+    const token = await signToken({ userId: USER_ID, role: "teacher", sid: "s3" }, 60);
     expect(await getAuth(requestWith(token))).toBeNull();
   });
 
   it("uses the role from the database, not the token", async () => {
     liveSession("s4");
-    const token = signToken({ userId: USER_ID, role: "admin", sid: "s4" }, 60);
+    const token = await signToken({ userId: USER_ID, role: "admin", sid: "s4" }, 60);
     expect((await getAuth(requestWith(token)))?.role).toBe("teacher");
   });
 
   it("blocks users who must change their password, except where allowed", async () => {
     liveSession("s5");
     users.set(USER_ID, { role: "student", mustChangePassword: true });
-    const token = signToken({ userId: USER_ID, role: "student", sid: "s5", pwc: true }, 60);
+    const token = await signToken({ userId: USER_ID, role: "student", sid: "s5", pwc: true }, 60);
     expect(await getAuth(requestWith(token))).toBeNull();
     expect(await getAuth(requestWith(token), { allowPendingPasswordChange: true })).toMatchObject({ pwc: true });
   });

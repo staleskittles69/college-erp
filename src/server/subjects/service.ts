@@ -1,4 +1,4 @@
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { logAudit } from "@/server/audit/log";
 import { badRequest, notFound } from "@/server/http/errors";
 import { createSubject, deleteSubject, findSubject, findSubjectWithTeachers, setTeacherOnSubject, subjectExists, teacherName } from "./repository";

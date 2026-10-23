@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "./middleware";
-import { signToken } from "@/lib/auth";
+import { signToken } from "@/lib/jwt";
 import type { Role } from "@/lib/authConfig";
 
 const USER_ID = "64b000000000000000000001";

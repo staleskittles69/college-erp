@@ -5,6 +5,7 @@ import { BedDouble, Snowflake, Fan, Users } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { formatRupees } from "@/lib/hostelTransport";
+import { formatCalendarDate } from "@/lib/format/date";
 
 type Gender = "boys" | "girls";
 
@@ -32,10 +33,6 @@ interface HostelData {
   options: RoomOption[];
   booking: Booking | null;
   dueDate: string | null;
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 export default function HostelPage() {
@@ -111,7 +108,7 @@ export default function HostelPage() {
                     {booking.label} · {booking.occupiedBeds} of {booking.sharing} beds taken
                   </p>
                   <p className="text-sm text-gray-600">
-                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatDate(data.dueDate)}` : ""}
+                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatCalendarDate(data.dueDate)}` : ""}
                   </p>
                 </div>
               </div>

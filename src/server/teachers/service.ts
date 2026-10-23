@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { generateRandomPassword, hashPassword, validatePasswordStrength } from "@/lib/auth";
 import { collegeDateISO } from "@/lib/utils";
 import { weekdayIndex } from "@/lib/leave";

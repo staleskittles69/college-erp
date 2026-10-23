@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Inbox, Check, RotateCcw, X } from "lucide-react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 
@@ -43,7 +43,7 @@ export default function AdminQueriesPage() {
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [actionError, setActionError] = useState<Record<string, string>>({});
 
-  function fetchQueries() {
+  const fetchQueries = useCallback(() => {
     setLoading(true);
     const status = FILTERS[filterIdx].status;
     const params = status ? `?status=${status}` : "";
@@ -52,12 +52,11 @@ export default function AdminQueriesPage() {
       .then(setQueries)
       .catch(() => setQueries([]))
       .finally(() => setLoading(false));
-  }
+  }, [filterIdx]);
 
   useEffect(() => {
     fetchQueries();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterIdx]);
+  }, [fetchQueries]);
 
   function applyStatusUpdate(id: string, updates: Partial<QueryItem>) {
     setQueries((prev) =>

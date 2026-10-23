@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Search, Plus, BookOpen, ChevronRight } from "lucide-react";
@@ -24,18 +24,17 @@ export default function DepartmentPage() {
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
 
-  function fetchSubjects() {
+  const fetchSubjects = useCallback(() => {
     return fetch(`/api/admin/subjects?department=${slug}`, { credentials: "include" })
       .then((response) => (response.ok ? response.json() : []))
       .then(setSubjects)
       .catch(() => setSubjects([]))
       .finally(() => setLoading(false));
-  }
+  }, [slug]);
 
   useEffect(() => {
     fetchSubjects();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
+  }, [fetchSubjects]);
 
   const filtered = subjects.filter((subject) => subject.name.toLowerCase().includes(search.toLowerCase()));
 

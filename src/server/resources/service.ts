@@ -1,4 +1,4 @@
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { isOwnUploadUrl } from "@/lib/uploads";
 import { findUserPlacement } from "@/server/students/repository";
 import { deleteUploadIfUnused } from "@/server/uploads/cleanup";

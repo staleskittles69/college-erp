@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { studentDetailUrl, yearLabel } from "@/lib/academics";
+import { useFetch } from "@/hooks/useFetch";
 
 interface BacklogRow {
   studentId: string;
@@ -17,16 +17,7 @@ interface BacklogRow {
 }
 
 export function BacklogsTable() {
-  const [rows, setRows] = useState<BacklogRow[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/admin/at-risk/backlogs", { credentials: "include" })
-      .then((response) => (response.ok ? response.json() : []))
-      .then(setRows)
-      .catch(() => setRows([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const { data: rows, loading } = useFetch<BacklogRow[]>("/api/admin/at-risk/backlogs", []);
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">

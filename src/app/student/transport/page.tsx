@@ -6,6 +6,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatPickupTime, formatRupees } from "@/lib/hostelTransport";
+import { formatCalendarDate } from "@/lib/format/date";
 
 interface Stop { name: string; pickupTime: string; }
 
@@ -31,10 +32,6 @@ interface TransportData {
   routes: RouteOption[];
   booking: Booking | null;
   dueDate: string | null;
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 export default function TransportPage() {
@@ -109,7 +106,7 @@ export default function TransportPage() {
                     {booking.stopName} stop{booking.pickupTime ? ` · pickup ${formatPickupTime(booking.pickupTime)}` : ""}
                   </p>
                   <p className="text-sm text-gray-600">
-                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatDate(data.dueDate)}` : ""}
+                    Yearly fee {formatRupees(booking.fee)}{data.dueDate ? ` · due ${formatCalendarDate(data.dueDate)}` : ""}
                   </p>
                 </div>
               </div>

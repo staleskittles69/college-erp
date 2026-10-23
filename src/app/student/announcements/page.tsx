@@ -4,6 +4,7 @@ import { Bell, Pin } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { formatDate } from "@/lib/format/date";
 
 interface Notice {
   _id: string;
@@ -11,14 +12,6 @@ interface Notice {
   body: string;
   pinned: boolean;
   createdAt: string;
-}
-
-function formatDate(dateString: string) {
-  try {
-    return new Date(dateString).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  } catch {
-    return dateString;
-  }
 }
 
 export default function AnnouncementsPage() {

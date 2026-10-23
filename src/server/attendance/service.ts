@@ -1,4 +1,4 @@
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { PERIODS } from "@/lib/academics";
 import { logAudit } from "@/server/audit/log";
 import { canMarkAttendance, findTeacher } from "@/server/teachers/access";

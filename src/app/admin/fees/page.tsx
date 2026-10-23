@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Wallet, Search } from "lucide-react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { useFetch } from "@/hooks/useFetch";
 import { formatRupees } from "@/lib/hostelTransport";
+import { formatDate } from "@/lib/format/date";
 
 interface Due {
   id: string;
@@ -39,10 +40,6 @@ const STATUS_STYLE: Record<Due["status"], string> = {
   paid: "bg-green-100 text-green-700",
 };
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
-
 export default function AdminFeesPage() {
   const [filterIdx, setFilterIdx] = useState(0);
   const [typeFilter, setTypeFilter] = useState("");
@@ -62,7 +59,7 @@ export default function AdminFeesPage() {
     if (settings) setTransportDue(settings.transportDueDate ?? "");
   }, [settings]);
 
-  function load() {
+  const load = useCallback(() => {
     setLoading(true);
     const params = new URLSearchParams();
     const status = FILTERS[filterIdx].status;
@@ -74,12 +71,11 @@ export default function AdminFeesPage() {
       .then(setData)
       .catch(() => setData({ dues: [], limited: false, pendingTotal: 0, pendingCount: 0 }))
       .finally(() => setLoading(false));
-  }
+  }, [filterIdx, typeFilter, search]);
 
   useEffect(() => {
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterIdx, typeFilter, search]);
+  }, [load]);
 
   // Search 300ms after typing stops.
   useEffect(() => {

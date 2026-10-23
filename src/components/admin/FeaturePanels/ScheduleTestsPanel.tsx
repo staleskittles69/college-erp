@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { BRANCHES, TEST_TYPES, YEARS, yearLabel } from "@/lib/academics";
-import { getSubjects } from "@/lib/subjects";
+import { useDepartments } from "@/hooks/useDepartments";
+import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 import { isValidTestTime, localDateISO } from "@/lib/utils";
 import { useFetch } from "@/hooks/useFetch";
+import { formatDate } from "@/lib/format/date";
 
 interface Test {
   _id: string;
@@ -67,11 +69,6 @@ function suggestSeriesLabel(testType: string, branch: string, semester: string) 
   return `${testType} — ${branch} ${yearLabel(semester)}`;
 }
 
-function formatDate(dateString: string) {
-  try { return new Date(dateString).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
-  catch { return dateString; }
-}
-
 const selectClass = "w-full text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500/20";
 const inputClass = "w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20";
 const rowInputClass = "w-full text-sm border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-orange-500/20";
@@ -87,14 +84,10 @@ export default function ScheduleTestsPanel() {
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  const subjectOptions = getSubjects(form.branch, form.semester);
-
-  useEffect(() => {
-    if (form.subject && !subjectOptions.includes(form.subject)) {
-      setForm((prev) => ({ ...prev, subject: "" }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.branch, form.semester]);
+  const { branches } = useDepartments();
+  // The department's subjects, plus the test's own subject when editing one saved under an older name.
+  const departmentSubjects = useSubjectOptions(form.branch);
+  const subjectOptions = form.subject && !departmentSubjects.includes(form.subject) ? [form.subject, ...departmentSubjects] : departmentSubjects;
 
   function resetForm() { setForm(EMPTY_FORM); setEditingId(null); }
 
@@ -186,22 +179,17 @@ export default function ScheduleTestsPanel() {
   const [bulkSaving, setBulkSaving] = useState(false);
   const [bulkError, setBulkError] = useState("");
 
-  const bulkSubjectOptions = getSubjects(bulkBranch, bulkSemester);
+  const bulkSubjectOptions = useSubjectOptions(bulkBranch);
 
   useEffect(() => {
     if (!seriesLabelTouched) setSeriesLabel(suggestSeriesLabel(bulkTestType, bulkBranch, bulkSemester));
   }, [bulkTestType, bulkBranch, bulkSemester, seriesLabelTouched]);
 
-  useEffect(() => {
-    setRows((prev) =>
-      prev.map((row) =>
-        row.subject && !bulkSubjectOptions.includes(row.subject)
-          ? { ...row, subject: "", title: row.titleAuto ? "" : row.title }
-          : row
-      )
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bulkBranch, bulkSemester]);
+  // Another branch has other subjects, so picked ones (and the titles made from them) are cleared.
+  function changeBulkBranch(nextBranch: string) {
+    setBulkBranch(nextBranch);
+    setRows((prev) => prev.map((row) => (row.subject ? { ...row, subject: "", title: row.titleAuto ? "" : row.title } : row)));
+  }
 
   function addRow() {
     setRows((prev) => [...prev, makeRow({ dueTime: defaultDueTime, maxMarks: defaultMaxMarks })]);
@@ -340,8 +328,8 @@ export default function ScheduleTestsPanel() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] text-gray-400 mb-1">Branch</label>
-                <select value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })} className={selectClass}>
-                  {BRANCHES.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
+                <select value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value, subject: "" })} className={selectClass}>
+                  {branches.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
                 </select>
               </div>
               <div>
@@ -427,8 +415,8 @@ export default function ScheduleTestsPanel() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] text-gray-400 mb-1">Branch</label>
-                <select value={bulkBranch} onChange={(e) => setBulkBranch(e.target.value)} className={selectClass}>
-                  {BRANCHES.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
+                <select value={bulkBranch} onChange={(e) => changeBulkBranch(e.target.value)} className={selectClass}>
+                  {branches.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
                 </select>
               </div>
               <div>

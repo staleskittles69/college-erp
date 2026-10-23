@@ -3,6 +3,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { isAssignmentType } from "@/lib/academics";
 import { useFetch } from "@/hooks/useFetch";
+import { formatDayMonth } from "@/lib/format/date";
 
 interface TestItem {
   _id: string;
@@ -11,17 +12,6 @@ interface TestItem {
   date: string;
   maxMarks?: number;
   testType?: string | null;
-}
-
-function formatDate(dateString: string) {
-  try {
-    return new Date(dateString).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-    });
-  } catch {
-    return dateString;
-  }
 }
 
 function formatYear(dateString: string) {
@@ -72,7 +62,7 @@ export function UpcomingTests() {
                 <li key={test._id} className="flex items-start gap-3 pb-3 border-b border-gray-100 last:border-0 last:pb-0">
                   {/* Date chip */}
                   <div className={`shrink-0 w-12 rounded-xl text-white text-center py-1.5 ${assignment ? "bg-amber-500" : "bg-orange-600"}`}>
-                    <p className="text-xs font-bold leading-tight">{formatDate(test.date)}</p>
+                    <p className="text-xs font-bold leading-tight">{formatDayMonth(test.date)}</p>
                     <p className="text-xs opacity-75 leading-tight">{formatYear(test.date)}</p>
                   </div>
                   {/* Info */}

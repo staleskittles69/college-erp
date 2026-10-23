@@ -3,7 +3,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Session from "@/models/Session";
-import { signToken } from "@/lib/auth";
+import { signToken } from "@/lib/jwt";
 import { AUTH_COOKIE, Role, SESSION_TTL_SECONDS, authCookieOptions } from "@/lib/authConfig";
 import { clientIp } from "@/server/http/rateLimit";
 
@@ -35,7 +35,7 @@ export async function startSession(
     userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? undefined,
   });
 
-  const token = signToken(
+  const token = await signToken(
     { userId: user._id.toString(), role: user.role, sid, pwc: Boolean(user.mustChangePassword) },
     ttl
   );

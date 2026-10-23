@@ -1,4 +1,4 @@
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { canModifyOwned } from "@/lib/ownership";
 import { logAudit } from "@/server/audit/log";
 import { notifyUsers } from "@/server/notifications/notify";

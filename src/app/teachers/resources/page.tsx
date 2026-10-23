@@ -5,6 +5,7 @@ import { Library, Plus, Upload, FileText, Trash2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { useFetch } from "@/hooks/useFetch";
 import { discardUpload } from "@/lib/uploads";
+import { formatDate } from "@/lib/format/date";
 
 interface Resource {
   _id: string;
@@ -20,11 +21,6 @@ interface Resource {
 interface Teaching { branch: string; year: number; sections: string[]; }
 
 const EMPTY_FORM = { title: "", subject: "", branch: "", year: "" };
-
-function formatDate(dateString: string) {
-  try { return new Date(dateString).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
-  catch { return dateString; }
-}
 
 export default function TeacherResourcesPage() {
   const { data: resources, loading, refetch: fetchResources, setData: setResources } = useFetch<Resource[]>("/api/resources", []);

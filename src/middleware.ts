@@ -1,22 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
+import { verifyToken } from "@/lib/jwt";
 import {
   AUTH_COOKIE,
   CHANGE_PASSWORD_PATH,
-  JWT_ALGORITHM,
-  JWT_AUDIENCE,
-  JWT_ISSUER,
   PASSWORD_CHANGE_ALLOWED_APIS,
   ROLES,
   Role,
 } from "@/lib/authConfig";
-
-if (!process.env.JWT_SECRET) {
-  throw new Error("JWT_SECRET not set");
-}
-
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -45,19 +36,8 @@ function portalOf(pathname: string): Role | null {
 // the token's signature/expiry. Every API route additionally checks the session in the
 // database via getAuth(), which is what makes logout and password changes take effect.
 async function verifyTokenEdge(token: string): Promise<TokenClaims | null> {
-  try {
-    const { payload } = await jwtVerify(token, JWT_SECRET, {
-      algorithms: [JWT_ALGORITHM],
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
-    });
-    const { userId, role, sid, pwc } = payload as Record<string, unknown>;
-    if (typeof userId !== "string" || typeof sid !== "string" || !sid) return null;
-    if (typeof role !== "string" || !(ROLES as readonly string[]).includes(role)) return null;
-    return { userId, role: role as Role, mustChangePassword: pwc === true };
-  } catch {
-    return null;
-  }
+  const claims = await verifyToken(token);
+  return claims ? { userId: claims.userId, role: claims.role, mustChangePassword: claims.pwc === true } : null;
 }
 
 async function readToken(request: NextRequest): Promise<TokenClaims | null> {

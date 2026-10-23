@@ -4,14 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { Check, X, RefreshCw } from "lucide-react";
 import { localDateISO } from "@/lib/utils";
 import { PERIODS, PERIOD_TIMES } from "@/lib/academics";
+import type { DepartmentDTO, StudentSummary } from "@/shared/types";
+import { useDepartments } from "@/hooks/useDepartments";
 
-interface Branch { slug: string; name: string; label: string; }
-interface Student { _id: string; name: string; rollNo: string; }
+type Branch = DepartmentDTO;
+type Student = Pick<StudentSummary, "_id" | "name" | "rollNo">;
 interface SavedRecord { studentId: string; status: Status; }
 type Status = "present" | "absent";
 
 export default function AdminAttendancePage() {
-  const [branches, setBranches] = useState<Branch[]>([]);
+  const { departments: branches } = useDepartments();
   const [branch, setBranch] = useState("");
   const [year, setYear] = useState<number | "">("");
   const [section, setSection] = useState("");
@@ -34,12 +36,6 @@ export default function AdminAttendancePage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  useEffect(() => {
-    fetch("/api/departments", { credentials: "include" })
-      .then((response) => response.ok ? response.json() : [])
-      .then((data: Branch[]) => setBranches(data))
-      .catch(() => {});
-  }, []);
 
   // Subjects come from the real Subject collection for this branch's department.
   useEffect(() => {

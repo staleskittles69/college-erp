@@ -1,4 +1,4 @@
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { logAudit } from "@/server/audit/log";
 import { createMark, deleteMark } from "./repository";
 

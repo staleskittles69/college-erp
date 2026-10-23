@@ -4,6 +4,7 @@ import { CalendarCheck } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { formatDate } from "@/lib/format/date";
 
 interface AttendanceRecord {
   _id: string;
@@ -11,14 +12,6 @@ interface AttendanceRecord {
   date: string;
   period: number | null;
   status: "present" | "absent";
-}
-
-function formatDate(dateString: string) {
-  try {
-    return new Date(dateString).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  } catch {
-    return dateString;
-  }
 }
 
 function CircularProgress({ present, total, subject }: { present: number; total: number; subject: string }) {

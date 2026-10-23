@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { canModifyOwned } from "@/lib/ownership";
 import { collegeDateISO } from "@/lib/utils";
 import { logAudit } from "@/server/audit/log";

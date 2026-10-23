@@ -4,16 +4,20 @@ import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { localDateISO } from "@/lib/utils";
 import { PERIODS, PERIOD_TIMES } from "@/lib/academics";
+import type { StudentSummary } from "@/shared/types";
 
 interface Teaching { branch: string; year: number; sections: string[]; }
-interface Student { _id: string; name: string; rollNo: string; }
+type Student = Pick<StudentSummary, "_id" | "name" | "rollNo">;
 interface SavedRecord { studentId: string; status: Status; }
 type Status = "present" | "absent";
 
 export default function AttendancePage() {
-  const today = new Date().toLocaleDateString("en-IN", {
-    weekday: "long", year: "numeric", month: "long", day: "numeric",
-  });
+  // Set after mount: the server's and the browser's date formatting differ slightly (and so could
+  // the date itself), which would make React's hydration fail.
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    setToday(new Date().toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" }));
+  }, []);
   const [date, setDate] = useState(() => localDateISO());
 
   const [teaching, setTeaching] = useState<Teaching[]>([]);

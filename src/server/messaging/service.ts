@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Conversation, { IConversation, IConversationParticipant } from "@/models/Conversation";
 import Message, { IMessage } from "@/models/Message";
 import Notification from "@/models/Notification";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { containsBannedWords } from "@/lib/forumContentFilter";
 import { reportError } from "@/lib/reportError";
 import { findUserBasics, userName } from "@/server/users/repository";

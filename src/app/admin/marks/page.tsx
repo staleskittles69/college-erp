@@ -3,15 +3,10 @@
 import { useState, useCallback, useRef } from "react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import MarksPanel from "@/components/admin/FeaturePanels/MarksPanel";
+import type { StudentSummary } from "@/shared/types";
+import { yearLabel } from "@/lib/academics";
 
-interface StudentResult {
-  _id: string;
-  name: string;
-  rollNo: string;
-  branch: string;
-  semester: number;
-  section: string;
-}
+type StudentResult = StudentSummary;
 
 export default function MarksPage() {
   const [query, setQuery] = useState("");
@@ -44,7 +39,7 @@ export default function MarksPage() {
   }
 
   const context = selected
-    ? `${selected.branch} · Semester ${selected.semester} · ${selected.section}`
+    ? `${selected.branch} · ${yearLabel(selected.year)} · ${selected.section}`
     : undefined;
 
   return (
@@ -73,7 +68,7 @@ export default function MarksPage() {
                 <button key={student._id} onClick={() => handleSelect(student)}
                   className="w-full px-4 py-3 text-left hover:bg-gray-50 border-b border-gray-100 last:border-0">
                   <p className="text-sm font-medium text-gray-800">{student.name}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">{student.rollNo} · {student.branch} · Sem {student.semester}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{student.rollNo} · {student.branch} · {yearLabel(student.year)}</p>
                 </button>
               ))}
             </div>

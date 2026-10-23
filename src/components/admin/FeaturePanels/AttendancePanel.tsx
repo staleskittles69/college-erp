@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 import { localDateISO } from "@/lib/utils";
 import { PERIODS, PERIOD_TIMES } from "@/lib/academics";
@@ -37,7 +37,7 @@ export default function AttendancePanel({ studentId = "", context, branch }: Att
   const [error, setError] = useState("");
   const subjectOptions = useSubjectOptions(branch);
 
-  function loadRecords() {
+  const loadRecords = useCallback(() => {
     if (!studentId) { setLoading(false); return; }
     setLoading(true);
     fetch(`/api/attendance?studentId=${studentId}`, { credentials: "include" })
@@ -45,9 +45,9 @@ export default function AttendancePanel({ studentId = "", context, branch }: Att
       .then(setRecords)
       .catch(() => setRecords([]))
       .finally(() => setLoading(false));
-  }
+  }, [studentId]);
 
-  useEffect(() => { loadRecords(); }, [studentId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadRecords(); }, [loadRecords]);
 
   // Summary stats
   const total = records.length;

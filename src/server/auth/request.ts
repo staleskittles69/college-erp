@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import connectDB from "@/lib/db";
 import Session from "@/models/Session";
 import User from "@/models/User";
-import { verifyToken, JwtPayload } from "@/lib/auth";
+import { verifyToken, JwtPayload } from "@/lib/jwt";
 import { AUTH_COOKIE, Role } from "@/lib/authConfig";
 import { reportError } from "@/lib/reportError";
 
@@ -45,7 +45,7 @@ export async function getAuth(
 ): Promise<JwtPayload | null> {
   const token = getToken(request);
   if (!token) return null;
-  const claims = verifyToken(token);
+  const claims = await verifyToken(token);
   if (!claims) return null;
 
   try {

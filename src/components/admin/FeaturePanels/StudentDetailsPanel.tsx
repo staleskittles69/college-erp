@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Pencil, Eye, EyeOff, Copy, Check } from "lucide-react";
 import { PASSWORD_RULES_HINT, validatePasswordStrength } from "@/lib/passwordRules";
 
@@ -195,7 +195,7 @@ export default function StudentDetailsPanel({ studentId, context }: { studentId?
   const [resetError, setResetError] = useState("");
   const [resetSuccess, setResetSuccess] = useState(false);
 
-  function load() {
+  const load = useCallback(() => {
     if (!studentId) { setLoading(false); return; }
     setLoading(true);
     fetch(`/api/students/${studentId}`, { credentials: "include" })
@@ -213,9 +213,9 @@ export default function StudentDetailsPanel({ studentId, context }: { studentId?
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }
+  }, [studentId]);
 
-  useEffect(load, [studentId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [load]);
 
   function copyEmail() {
     navigator.clipboard.writeText(email);

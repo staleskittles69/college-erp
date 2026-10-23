@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import BusRoute, { IBusRoute, IBusStop } from "@/models/BusRoute";
 import TransportBooking, { ITransportBooking } from "@/models/TransportBooking";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import { toIdString } from "@/lib/utils";
 import { logAudit } from "@/server/audit/log";
 import { getFeeSettings, syncDue, transportDueDescription } from "@/server/fees/dues";

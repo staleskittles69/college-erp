@@ -2,7 +2,7 @@ import Teacher, { ITeacher } from "@/models/Teacher";
 import Subject from "@/models/Subject";
 import Substitution from "@/models/Substitution";
 import { TeachingAssignment, teachesClass } from "@/lib/studentStats";
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 
 // What a teacher is allowed to write to. Admins aren't limited.
 // All async helpers assume connectDB() has already been called by the caller.

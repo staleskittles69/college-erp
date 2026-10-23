@@ -1,4 +1,4 @@
-import type { JwtPayload } from "@/lib/auth";
+import type { JwtPayload } from "@/lib/jwt";
 import type { ITimetableSlot } from "@/models/Timetable";
 import { logAudit } from "@/server/audit/log";
 import { findUserPlacement } from "@/server/students/repository";

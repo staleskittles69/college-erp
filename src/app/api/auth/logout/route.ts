@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
-import { verifyToken } from "@/lib/auth";
+import { verifyToken } from "@/lib/jwt";
 import { getToken } from "@/server/auth/request";
 import { clearAuthCookie, endSession } from "@/server/auth/sessions";
 import { logAuthEvent } from "@/server/auth/events";
