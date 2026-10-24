@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
+import PushSettingsCard from "@/components/shared/PushSettingsCard";
 import SignOutEverywhereCard from "@/components/shared/SignOutEverywhereCard";
 import { Lock, CheckCircle, XCircle } from "lucide-react";
 
@@ -109,6 +110,7 @@ export default function SettingsPage() {
       </div>
 
       <PasswordSection />
+      <PushSettingsCard className="mt-6" />
       <SignOutEverywhereCard className="mt-6" />
     </div>
   );

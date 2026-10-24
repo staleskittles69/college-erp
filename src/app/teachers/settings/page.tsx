@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Lock, CheckCircle, XCircle } from "lucide-react";
+import PushSettingsCard from "@/components/shared/PushSettingsCard";
 import SignOutEverywhereCard from "@/components/shared/SignOutEverywhereCard";
 
 export default function TeacherSettingsPage() {
@@ -120,6 +121,7 @@ export default function TeacherSettingsPage() {
           </div>
         </form>
       </div>
+      <PushSettingsCard />
       <SignOutEverywhereCard />
     </div>
   );

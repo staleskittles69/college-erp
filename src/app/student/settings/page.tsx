@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Lock, CheckCircle, XCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
+import PushSettingsCard from "@/components/shared/PushSettingsCard";
 import SignOutEverywhereCard from "@/components/shared/SignOutEverywhereCard";
 
 export default function SettingsPage() {
@@ -120,6 +121,7 @@ export default function SettingsPage() {
           </div>
         </form>
       </div>
+      <PushSettingsCard className="max-w-lg" />
       <SignOutEverywhereCard className="max-w-lg" />
     </div>
   );
