@@ -15,7 +15,8 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title || "NRI ERP", {
       body: data.body || "",
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      // Android draws the badge from its outline only, so it must be the white logo on a clear background.
+      badge: "/icons/badge-96.png",
       data: { link: data.link || "/" },
     })
   );
