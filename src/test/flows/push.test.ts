@@ -5,8 +5,10 @@ import Session from "@/models/Session";
 import { endSession } from "@/server/auth/sessions";
 import { notifyUsers } from "@/server/notifications/notify";
 import { setupTestDatabase } from "@/test/db";
-import { call, cookieFor, createAdmin, createTeacher } from "@/test/api";
+import Notification from "@/models/Notification";
+import { call, cookieFor, createAdmin, createStudent, createTeacher } from "@/test/api";
 import { DELETE as unsubscribe, POST as subscribe } from "@/app/api/push/subscribe/route";
+import { POST as postNotice } from "@/app/api/notices/route";
 
 vi.mock("web-push", () => ({ default: { setVapidDetails: vi.fn(), sendNotification: vi.fn() } }));
 vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", "test-public");
@@ -95,5 +97,46 @@ describe("phone push notifications", () => {
 
     await call(unsubscribe, { method: "DELETE", cookie: teacherCookie, body: { endpoint: device(1).endpoint } });
     expect(await PushSubscription.countDocuments()).toBe(0);
+  });
+});
+
+describe("announcements reach students", () => {
+  const bellFor = (user: { _id: unknown }) => Notification.find({ recipientUserId: user._id }).lean<{ title: string; link: string }[]>();
+
+  it("a student notice gives the student a bell item and a push, and teachers nothing", async () => {
+    const { user: student } = await createStudent({ branch: "CSE", year: 2 });
+    const { user: teacher } = await createTeacher();
+    await call(subscribe, { method: "POST", cookie: await cookieFor(student), body: device(1) });
+
+    await call(postNotice, { method: "POST", cookie: await cookieFor(await createAdmin()), body: { title: "Exams start Monday", body: "x" } });
+
+    expect(await bellFor(student)).toMatchObject([{ title: "New announcement", link: "/student/announcements" }]);
+    expect(await bellFor(teacher)).toHaveLength(0);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(send.mock.calls[0][1] as string)).toEqual({ title: "New announcement", body: "Exams start Monday", link: "/student/announcements" });
+  });
+
+  it("follows the notice's branch/year targeting, and staff-room notices skip students", async () => {
+    const { user: inClass } = await createStudent({ branch: "CSE", year: 2 });
+    const { user: otherYear } = await createStudent({ branch: "CSE", year: 3 });
+    const { user: otherBranch } = await createStudent({ branch: "ECE", year: 2 });
+    const admin = await cookieFor(await createAdmin());
+
+    await call(postNotice, { method: "POST", cookie: admin, body: { title: "CSE 2nd years", body: "x", targetBranch: "CSE", targetYear: 2 } });
+    await call(postNotice, { method: "POST", cookie: admin, body: { title: "Staff room", body: "x", audience: "teachers" } });
+
+    expect(await bellFor(inClass)).toHaveLength(1);
+    expect(await bellFor(otherYear)).toHaveLength(0);
+    expect(await bellFor(otherBranch)).toHaveLength(0);
+  });
+
+  it("a notice for both reaches students and teachers, each with their own link", async () => {
+    const { user: student } = await createStudent();
+    const { user: teacher } = await createTeacher();
+
+    await call(postNotice, { method: "POST", cookie: await cookieFor(await createAdmin()), body: { title: "Holiday", body: "x", audience: "both" } });
+
+    expect(await bellFor(student)).toMatchObject([{ link: "/student/announcements" }]);
+    expect(await bellFor(teacher)).toMatchObject([{ link: "/teachers/notices" }]);
   });
 });

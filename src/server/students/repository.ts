@@ -32,6 +32,15 @@ export function countStudentsInClasses(teaching: TeachingAssignment[]) {
   return classes.length === 0 ? Promise.resolve(0) : User.countDocuments({ role: "student", $or: classes });
 }
 
+/** User ids of the students a notice reaches; a null branch or year means "any". */
+export async function studentUserIdsFor(target: { branch: string | null; year: number | null }): Promise<string[]> {
+  const filter: Record<string, unknown> = { role: "student" };
+  if (target.branch) filter.branch = target.branch;
+  if (target.year) filter.year = target.year;
+  const users = await User.find(filter).select("_id").lean<Array<{ _id: mongoose.Types.ObjectId }>>();
+  return users.map((user) => user._id.toString());
+}
+
 /** userId -> academic roll number (e.g. "25CSE00001"). */
 export async function rollNumbersFor(userIds: (string | mongoose.Types.ObjectId)[]): Promise<Map<string, string>> {
   if (userIds.length === 0) return new Map();

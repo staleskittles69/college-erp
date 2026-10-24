@@ -3,7 +3,7 @@ import { canModifyOwned } from "@/lib/ownership";
 import { logAudit } from "@/server/audit/log";
 import { notifyUsers } from "@/server/notifications/notify";
 import { NOT_YOUR_CLASS, mayTargetClass } from "@/server/teachers/access";
-import { findUserPlacement } from "@/server/students/repository";
+import { findUserPlacement, studentUserIdsFor } from "@/server/students/repository";
 import { userIdsWithRole, userName } from "@/server/users/repository";
 import { forbidden, notFound } from "@/server/http/errors";
 import { NoticeAudience, createNotice, deleteNotice, findNotice, findNotices, serializeNotice, updateNotice } from "./repository";
@@ -51,15 +51,28 @@ export async function postNotice(
   });
   await logAudit(actor, "create", "Notice", `Created notice "${notice.title}"`, notice._id.toString());
 
+  const actorName = await userName(actor.userId, "Admin");
   if (input.audience !== "students") {
     await notifyUsers({
       recipientUserIds: await userIdsWithRole("teacher"),
       type: "notice_posted",
       actorUserId: actor.userId,
-      actorName: await userName(actor.userId, "Admin"),
+      actorName,
       title: "New notice",
       preview: notice.title,
       link: "/teachers/notices",
+    });
+  }
+  // Students hear about the notices they can see: the same branch/year targeting as listNotices.
+  if (input.audience !== "teachers") {
+    await notifyUsers({
+      recipientUserIds: await studentUserIdsFor({ branch: notice.targetBranch, year: notice.targetYear }),
+      type: "notice_posted",
+      actorUserId: actor.userId,
+      actorName,
+      title: "New announcement",
+      preview: notice.title,
+      link: "/student/announcements",
     });
   }
 
