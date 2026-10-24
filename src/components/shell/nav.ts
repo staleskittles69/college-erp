@@ -47,10 +47,14 @@ export interface PortalConfig {
   profileHref?: string;
 }
 
-const titlesFromMenu = (menu: NavItem[], overrides: Record<string, string> = {}): [string, string][] =>
-  menu
-    .map((item): [string, string] => [item.href, overrides[item.href] ?? item.label])
-    .sort(([a], [b]) => b.length - a.length);
+const titlesFromMenu = (menu: NavItem[], overrides: Record<string, string> = {}): [string, string][] => {
+  const home = menu[0].href;
+  // Pages not in the menu that still need a title: the full notifications list (opened from the bell).
+  const offMenu: [string, string][] = [[`${home}/notifications`, "Notifications"]];
+  return [...menu.map((item): [string, string] => [item.href, overrides[item.href] ?? item.label]), ...offMenu].sort(
+    ([a], [b]) => b.length - a.length
+  );
+};
 
 const STUDENT_MENU: NavItem[] = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true },

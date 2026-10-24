@@ -1,43 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell } from "lucide-react";
+import Link from "next/link";
+import { Bell, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFetch } from "@/hooks/useFetch";
 import { usePush } from "@/hooks/usePush";
 import { startVisiblePolling } from "@/lib/visiblePolling";
-
-interface NotificationItem {
-  _id: string;
-  type: "forum_mention" | "new_message" | "query_received" | "notice_posted" | "leave_decision" | "substitute_assigned" | "gate_pass_request" | "gate_pass_decision";
-  actorName: string;
-  title?: string;
-  link?: string;
-  forumId?: string;
-  forumName?: string;
-  conversationId?: string;
-  conversationName?: string;
-  messagePreview: string;
-  read: boolean;
-  createdAt: string;
-}
+import {
+  NOTIFICATIONS_CHANGED,
+  NotificationItem,
+  NotificationRow,
+  markAllNotificationsRead,
+  markNotificationRead,
+  notificationHref,
+} from "./NotificationRow";
 
 const NOTIFICATION_POLL_MS = 120_000;
 
-function relativeTime(value: string) {
-  const diffMs = Date.now() - new Date(value).getTime();
-  const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-}
-
-// Shared notification bell + dropdown, mounted in each portal's navbar. Polls
-// /api/notifications and deep-links into the right feature depending on the
-// notification's type (forum mention vs. a new staff message).
+// Shared notification bell + dropdown, mounted in each portal's navbar. Shows only the latest
+// notification; "Show all notifications" opens the portal's full Notifications page.
 export function NotificationBell({ portalBasePath }: { portalBasePath: string }) {
   const router = useRouter();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -45,11 +27,18 @@ export function NotificationBell({ portalBasePath }: { portalBasePath: string })
   const push = usePush();
 
   const { data, refetch, setData } = useFetch<{ notifications: NotificationItem[]; unreadCount: number }>(
-    "/api/notifications",
+    "/api/notifications?limit=1",
     { notifications: [], unreadCount: 0 }
   );
+  const latest = data.notifications[0];
 
   useEffect(() => startVisiblePolling(refetch, NOTIFICATION_POLL_MS), [refetch]);
+
+  // Reading things on the full page should clear the dot here too.
+  useEffect(() => {
+    window.addEventListener(NOTIFICATIONS_CHANGED, refetch);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, refetch);
+  }, [refetch]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -60,26 +49,21 @@ export function NotificationBell({ portalBasePath }: { portalBasePath: string })
   }, []);
 
   async function markAllRead() {
-    await fetch("/api/notifications/read-all", { method: "PATCH", credentials: "include" });
     setData((prev) => ({ notifications: prev.notifications.map((n) => ({ ...n, read: true })), unreadCount: 0 }));
+    await markAllNotificationsRead();
   }
 
   function handleNotificationClick(notification: NotificationItem) {
     if (!notification.read) {
-      fetch(`/api/notifications/${notification._id}`, { method: "PATCH", credentials: "include" }).catch(() => {});
+      markNotificationRead(notification._id);
       setData((prev) => ({
         notifications: prev.notifications.map((n) => (n._id === notification._id ? { ...n, read: true } : n)),
         unreadCount: Math.max(0, prev.unreadCount - 1),
       }));
     }
     setShowNotifications(false);
-    if (notification.link) {
-      router.push(notification.link);
-    } else if (notification.type === "new_message" && notification.conversationId) {
-      router.push(`${portalBasePath}/messages?conversation=${notification.conversationId}`);
-    } else if (notification.forumId) {
-      router.push(`${portalBasePath}/forums?forum=${notification.forumId}`);
-    }
+    const href = notificationHref(notification, portalBasePath);
+    if (href) router.push(href);
   }
 
   return (
@@ -96,7 +80,9 @@ export function NotificationBell({ portalBasePath }: { portalBasePath: string })
       </button>
 
       {showNotifications && (
-        <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-lg z-50">
+        // Phones: full width under the top bar (the bell isn't at the screen edge, so a panel lined
+        // up with it would run off the left side). Bigger screens: a dropdown under the bell.
+        <div className="fixed inset-x-4 top-[4.5rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 rounded-xl border border-gray-200 bg-white shadow-lg z-50 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
             <p className="text-sm font-semibold text-gray-800">Notifications</p>
             {data.unreadCount > 0 && (
@@ -131,47 +117,20 @@ export function NotificationBell({ portalBasePath }: { portalBasePath: string })
               </button>
             </div>
           )}
-          {data.notifications.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-gray-400">No notifications yet.</p>
+          {latest ? (
+            <NotificationRow notification={latest} onOpen={() => handleNotificationClick(latest)} />
           ) : (
-            <ul className="divide-y divide-gray-100">
-              {data.notifications.map((notification) => (
-                <li key={notification._id}>
-                  <button
-                    onClick={() => handleNotificationClick(notification)}
-                    className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors ${
-                      notification.read ? "" : "bg-orange-50/60"
-                    }`}
-                  >
-                    <p className="text-sm text-gray-800">
-                      {notification.title ? (
-                        <span className="font-semibold">{notification.title}</span>
-                      ) : (
-                        <>
-                          <span className="font-semibold">{notification.actorName}</span>{" "}
-                          {notification.type === "new_message" ? (
-                            notification.conversationName ? (
-                              <>
-                                posted in <span className="font-semibold">{notification.conversationName}</span>
-                              </>
-                            ) : (
-                              "sent you a message"
-                            )
-                          ) : (
-                            <>
-                              mentioned you in <span className="font-semibold">{notification.forumName}</span>
-                            </>
-                          )}
-                        </>
-                      )}
-                    </p>
-                    <p className="text-xs text-gray-500 truncate mt-0.5">{notification.messagePreview}</p>
-                    <p className="text-[11px] text-gray-400 mt-1">{relativeTime(notification.createdAt)}</p>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <p className="px-4 py-8 text-center text-sm text-gray-400">No notifications yet.</p>
           )}
+          <Link
+            href={`${portalBasePath}/notifications`}
+            onClick={() => setShowNotifications(false)}
+            className="flex items-center justify-center gap-1 border-t border-gray-100 px-4 py-2.5 text-sm font-medium text-orange-600 hover:bg-orange-50 transition-colors"
+          >
+            Show all notifications
+            {data.unreadCount > 0 &&<span className="text-gray-400 font-normal">({data.unreadCount} unread)</span>}
+            <ChevronRight size={15} />
+          </Link>
         </div>
       )}
     </div>

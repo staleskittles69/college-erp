@@ -1,6 +1,6 @@
 import Notification, { INotification } from "@/models/Notification";
 
-const BELL_LIMIT = 30;
+const DEFAULT_LIMIT = 30;
 
 function serializeNotification(notification: INotification) {
   return {
@@ -20,13 +20,18 @@ function serializeNotification(notification: INotification) {
   };
 }
 
-/** The bell: the latest notifications plus how many are unread. */
-export async function bellFor(userId: string) {
-  const [notifications, unreadCount] = await Promise.all([
-    Notification.find({ recipientUserId: userId }).sort({ createdAt: -1 }).limit(BELL_LIMIT).lean<INotification[]>(),
+/**
+ * The latest notifications (older than `before`, when given) plus how many are unread in total.
+ * `hasMore` says whether there are older ones still to load.
+ */
+export async function bellFor(userId: string, { limit = DEFAULT_LIMIT, before }: { limit?: number; before?: Date } = {}) {
+  const filter: Record<string, unknown> = { recipientUserId: userId };
+  if (before) filter.createdAt = { $lt: before };
+  const [found, unreadCount] = await Promise.all([
+    Notification.find(filter).sort({ createdAt: -1 }).limit(limit + 1).lean<INotification[]>(),
     Notification.countDocuments({ recipientUserId: userId, read: false }),
   ]);
-  return { notifications: notifications.map(serializeNotification), unreadCount };
+  return { notifications: found.slice(0, limit).map(serializeNotification), unreadCount, hasMore: found.length > limit };
 }
 
 /** Marks one of this user's notifications read; false if it isn't theirs or doesn't exist. */
