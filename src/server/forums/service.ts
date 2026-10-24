@@ -10,6 +10,7 @@ import { reportError } from "@/lib/reportError";
 import { logAudit } from "@/server/audit/log";
 import { userName } from "@/server/users/repository";
 import { badRequest, forbidden, notFound } from "@/server/http/errors";
+import { pushToUsers } from "@/server/notifications/push";
 
 // Student forums: students create them and chat; teachers can join, and moderate (delete) any
 // forum or message; admins can do everything.
@@ -131,6 +132,7 @@ export async function postForumMessage(actor: JwtPayload, forumId: string, text:
   const message = await ForumMessage.create({ forumId, senderUserId: actor.userId, senderName, senderRole: actor.role, text, mentions });
 
   if (mentions.length > 0) {
+    const preview = text.length > MENTION_PREVIEW_LENGTH ? `${text.slice(0, MENTION_PREVIEW_LENGTH)}…` : text;
     try {
       await Notification.insertMany(
         mentions.map((mention) => ({
@@ -141,8 +143,13 @@ export async function postForumMessage(actor: JwtPayload, forumId: string, text:
           forumId: forum._id,
           forumName: forum.name,
           messageId: message._id,
-          messagePreview: text.length > MENTION_PREVIEW_LENGTH ? `${text.slice(0, MENTION_PREVIEW_LENGTH)}…` : text,
+          messagePreview: preview,
         }))
+      );
+      // Only teachers can be mentioned, so the link goes into the teacher portal.
+      await pushToUsers(
+        mentions.map((mention) => mention.userId.toString()),
+        { title: `${senderName} mentioned you in ${forum.name}`, body: preview, link: `/teachers/forums?forum=${forum._id}` }
       );
     } catch (error) {
       // A notification failure should never break the message send itself.

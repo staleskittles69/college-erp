@@ -1,4 +1,5 @@
 import Notification, { INotification } from "@/models/Notification";
+import { pushToUsers } from "./push";
 
 type GeneralNotificationType = Exclude<INotification["type"], "forum_mention" | "new_message">;
 
@@ -13,7 +14,7 @@ interface NotifyInput {
   link: string;
 }
 
-// Sends a bell notification to each recipient. Callers must have already run connectDB().
+// Sends a bell notification (and a phone push) to each recipient. Callers must have already run connectDB().
 // A failure here must never break the action that triggered it, so errors are only logged.
 export async function notifyUsers(input: NotifyInput): Promise<void> {
   const recipients = [...new Set(input.recipientUserIds)].filter((id) => id !== input.actorUserId);
@@ -33,5 +34,8 @@ export async function notifyUsers(input: NotifyInput): Promise<void> {
     );
   } catch (error) {
     console.error("Notification write failed:", error);
+    return;
   }
+
+  await pushToUsers(recipients, { title: input.title, body: input.preview, link: input.link });
 }

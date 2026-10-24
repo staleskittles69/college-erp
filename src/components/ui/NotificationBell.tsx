@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFetch } from "@/hooks/useFetch";
+import { usePush } from "@/hooks/usePush";
 import { startVisiblePolling } from "@/lib/visiblePolling";
 
 interface NotificationItem {
@@ -41,6 +42,7 @@ export function NotificationBell({ portalBasePath }: { portalBasePath: string })
   const router = useRouter();
   const [showNotifications, setShowNotifications] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const push = usePush();
 
   const { data, refetch, setData } = useFetch<{ notifications: NotificationItem[]; unreadCount: number }>(
     "/api/notifications",
@@ -103,6 +105,32 @@ export function NotificationBell({ portalBasePath }: { portalBasePath: string })
               </button>
             )}
           </div>
+          {push.state && push.state !== "unsupported" && (
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-gray-100 bg-gray-50/60">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-gray-700">Notify me on this device</p>
+                {push.state === "blocked" && (
+                  <p className="text-[11px] text-gray-400">Blocked. Allow notifications in your browser&apos;s site settings.</p>
+                )}
+              </div>
+              <button
+                role="switch"
+                aria-checked={push.state === "on"}
+                aria-label="Notify me on this device"
+                onClick={push.state === "on" ? push.turnOff : push.turnOn}
+                disabled={push.busy || push.state === "blocked"}
+                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+                  push.state === "on" ? "bg-orange-600" : "bg-gray-300"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                    push.state === "on" ? "translate-x-4" : ""
+                  }`}
+                />
+              </button>
+            </div>
+          )}
           {data.notifications.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-gray-400">No notifications yet.</p>
           ) : (

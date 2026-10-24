@@ -7,12 +7,14 @@ import { containsBannedWords } from "@/lib/forumContentFilter";
 import { reportError } from "@/lib/reportError";
 import { findUserBasics, userName } from "@/server/users/repository";
 import { badRequest, forbidden, notFound } from "@/server/http/errors";
+import { pushEach } from "@/server/notifications/push";
 import { buildDmParticipantKey, getOrCreateStaffGroupConversation } from "./repository";
 
 // Staff direct messages and the "All Staff" group. Students don't use this — they send Queries.
 
 const MESSAGE_LIMIT = 200;
 const NOTIFICATION_PREVIEW_LENGTH = 140;
+const STAFF_PORTAL_HOME: Record<IConversationParticipant["role"], string> = { admin: "/admin", teacher: "/teachers" };
 export const MAX_MESSAGE_LENGTH = 2000;
 
 function serializeConversation(conversation: IConversation, meId: string) {
@@ -123,6 +125,8 @@ export async function sendMessage(actor: JwtPayload, conversationId: string, tex
 
   const recipients = conversation.participants.filter((participant: IConversationParticipant) => participant.userId.toString() !== actor.userId);
   if (recipients.length > 0) {
+    const conversationName = conversation.kind === "group" ? conversation.name : undefined;
+    const preview = text.length > NOTIFICATION_PREVIEW_LENGTH ? `${text.slice(0, NOTIFICATION_PREVIEW_LENGTH)}…` : text;
     try {
       await Notification.insertMany(
         recipients.map((recipient: IConversationParticipant) => ({
@@ -131,9 +135,17 @@ export async function sendMessage(actor: JwtPayload, conversationId: string, tex
           actorUserId: actor.userId,
           actorName: sender.name,
           conversationId: conversation._id,
-          conversationName: conversation.kind === "group" ? conversation.name : undefined,
+          conversationName,
           messageId: message._id,
-          messagePreview: text.length > NOTIFICATION_PREVIEW_LENGTH ? `${text.slice(0, NOTIFICATION_PREVIEW_LENGTH)}…` : text,
+          messagePreview: preview,
+        }))
+      );
+      // Same wording as the bell. Each recipient's link opens the messages page in their own portal.
+      const title = conversationName ? `${sender.name} posted in ${conversationName}` : `${sender.name} sent you a message`;
+      await pushEach(
+        recipients.map((recipient: IConversationParticipant) => ({
+          userId: recipient.userId.toString(),
+          message: { title, body: preview, link: `${STAFF_PORTAL_HOME[recipient.role]}/messages?conversation=${conversation._id}` },
         }))
       );
     } catch (error) {
