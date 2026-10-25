@@ -3,6 +3,9 @@ const { withSentryConfig } = require("@sentry/nextjs/config");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: { instrumentationHook: true },
+  // Turns off the built-in image resizer (/_next/image), which has unpatched remote-code-execution
+  // holes in Next 14. Only two small logos use next/image, so they're just served as-is.
+  images: { unoptimized: true },
   // Pages that moved. Permanent, so bookmarks and links in older notifications keep working.
   async redirects() {
     return [
