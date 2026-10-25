@@ -21,7 +21,12 @@ export interface Bucket {
   key: string;
 }
 
+export const UNKNOWN_IP = "unknown";
+
 export function loginBuckets(ip: string, identifier: string): Bucket[] {
+  // Without a real address every visitor would share one "unknown" counter, and 20 typos from
+  // anyone would lock the whole college out. Fall back to the per-account limit alone.
+  if (ip === UNKNOWN_IP) return [{ name: "account", key: `acct:${identifier}` }];
   return [
     { name: "ip", key: `ip:${ip}` },
     { name: "account", key: `acct:${identifier}` },
@@ -51,14 +56,35 @@ export function retryAfterMs(buckets: Bucket[], docs: CounterDoc[], now: number)
   return wait;
 }
 
+// Self-hosted only: how many proxies sit in front of the app (1 for Caddy alone, 2 for
+// Cloudflare → Caddy). Each proxy appends the address it got the request from to
+// X-Forwarded-For, so the real visitor is that many entries from the right. Anything further
+// left was sent by the browser and can be faked.
+function trustedProxyHops(): number {
+  const hops = Number(process.env.TRUSTED_PROXY_HOPS);
+  return Number.isInteger(hops) && hops > 0 ? hops : 1;
+}
+
+let warnedUnknownIp = false;
+
 export function clientIp(request: NextRequest): string {
-  // request.ip is set by Vercel. x-forwarded-for is the fallback (Vercel overwrites it
-  // with the real client address, so it can't be spoofed there).
+  // request.ip is set by Vercel.
   const fromPlatform = (request as NextRequest & { ip?: string }).ip;
   if (fromPlatform) return fromPlatform;
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return forwarded;
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
+
+  const chain = (request.headers.get("x-forwarded-for") ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  // Vercel overwrites x-forwarded-for with the real client address, so the first entry is safe there.
+  const ip = process.env.VERCEL ? chain[0] : chain[chain.length - trustedProxyHops()];
+  if (ip) return ip;
+
+  if (process.env.NODE_ENV === "production" && !warnedUnknownIp) {
+    warnedUnknownIp = true;
+    console.warn("clientIp: no X-Forwarded-For from the proxy, so per-address login limits are off. Check the proxy config.");
+  }
+  return UNKNOWN_IP;
 }
 
 // Callers must have already run connectDB().

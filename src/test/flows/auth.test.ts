@@ -28,10 +28,34 @@ describe("login", () => {
     expect([wrong.status, unknown.status]).toEqual([401, 401]);
     expect(wrong.json).toEqual(unknown.json);
 
+    // From one address, the ip+account limit (5) trips first.
+    const fromAttacker = { "x-forwarded-for": "1.2.3.4" };
     let last = wrong;
-    for (let i = 0; i < 5; i++) last = await call(login, { method: "POST", body: { email: "office@college.edu", password: "nope" } });
+    for (let i = 0; i < 6; i++) {
+      last = await call(login, { method: "POST", body: { email: "office@college.edu", password: "nope" }, headers: fromAttacker });
+    }
     expect(last.status).toBe(429);
     expect(last.response.headers.get("retry-after")).toMatch(/^\d+$/);
+  });
+
+  it("can't be dodged by faking an address in front of the one the proxy added", async () => {
+    await createAdmin({ email: "office@college.edu" });
+    let last;
+    for (let i = 0; i < 6; i++) {
+      const headers = { "x-forwarded-for": `10.0.0.${i}, 1.2.3.4` };
+      last = await call(login, { method: "POST", body: { email: "office@college.edu", password: "nope" }, headers });
+    }
+    expect(last?.status).toBe(429);
+  });
+
+  it("doesn't lock everyone out when the proxy sends no address", async () => {
+    await createStudent({ rollNo: "25CSE00042" });
+    // 25 typos across different accounts would trip a shared per-address counter (limit 20).
+    for (let i = 0; i < 25; i++) {
+      await call(login, { method: "POST", body: { email: `ghost${i}@college.edu`, password: "nope" } });
+    }
+    const result = await call(login, { method: "POST", body: { email: "25cse00042", password: "password123" } });
+    expect(result.status).toBe(200);
   });
 
   it("answers 400 for a missing field and for malformed JSON", async () => {

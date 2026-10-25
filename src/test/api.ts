@@ -17,12 +17,14 @@ interface CallOptions {
   rawBody?: string;
   params?: Record<string, string>;
   cookie?: string;
+  /** Extra request headers, e.g. x-forwarded-for. */
+  headers?: Record<string, string>;
 }
 
 /** Calls a route handler the way Next does and returns the status plus parsed JSON. */
 export async function call(handler: Handler, options: CallOptions = {}) {
   const { method = "GET", url = "/api/test", body, rawBody, params = {}, cookie } = options;
-  const headers: Record<string, string> = { "content-type": "application/json", "user-agent": "vitest" };
+  const headers: Record<string, string> = { "content-type": "application/json", "user-agent": "vitest", ...options.headers };
   if (cookie) headers.cookie = cookie;
   const request = new NextRequest(`http://localhost${url}`, {
     method,

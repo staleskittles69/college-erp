@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { LOGIN_LIMITS, loginBuckets, retryAfterMs, writeRetryAfterMs } from "./rateLimit";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { LOGIN_LIMITS, UNKNOWN_IP, clientIp, loginBuckets, retryAfterMs, writeRetryAfterMs } from "./rateLimit";
 
 const NOW = 1_000_000_000_000;
 const ACCOUNT = "25cse00001@college.edu";
@@ -51,6 +52,43 @@ describe("retryAfterMs", () => {
   it("ignores counters whose window has already ended", () => {
     const docs = [doc("ip:1.2.3.4", LOGIN_LIMITS.ip + 5, -1)];
     expect(retryAfterMs(buckets, docs, NOW)).toBe(0);
+  });
+});
+
+describe("loginBuckets", () => {
+  it("uses only the per-account limit when the address is unknown, so visitors don't share one counter", () => {
+    expect(loginBuckets(UNKNOWN_IP, ACCOUNT)).toEqual([{ name: "account", key: `acct:${ACCOUNT}` }]);
+  });
+});
+
+describe("clientIp", () => {
+  const request = (forwardedFor?: string) =>
+    new NextRequest("http://localhost/api/auth/login", { headers: forwardedFor ? { "x-forwarded-for": forwardedFor } : {} });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("takes the address the proxy added, not what the browser claimed", () => {
+    vi.stubEnv("VERCEL", "");
+    expect(clientIp(request("6.6.6.6, 1.2.3.4"))).toBe("1.2.3.4");
+    expect(clientIp(request("1.2.3.4"))).toBe("1.2.3.4");
+  });
+
+  it("skips one entry per extra proxy when TRUSTED_PROXY_HOPS is set", () => {
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "2");
+    expect(clientIp(request("6.6.6.6, 1.2.3.4, 172.64.0.1"))).toBe("1.2.3.4");
+    // Fewer entries than proxies means the chain is wrong — don't trust any of it.
+    expect(clientIp(request("1.2.3.4"))).toBe(UNKNOWN_IP);
+  });
+
+  it("returns unknown when the proxy sent no address", () => {
+    vi.stubEnv("VERCEL", "");
+    expect(clientIp(request())).toBe(UNKNOWN_IP);
+  });
+
+  it("takes the first entry on Vercel, which overwrites the header itself", () => {
+    vi.stubEnv("VERCEL", "1");
+    expect(clientIp(request("1.2.3.4, 10.0.0.1"))).toBe("1.2.3.4");
   });
 });
 

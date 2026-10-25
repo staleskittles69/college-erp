@@ -183,6 +183,7 @@ Set these in `.env.local` for local development, and in your hosting provider's 
 | `NODE_ENV` | No | `development` / `production` |
 | `NEXT_PUBLIC_SENTRY_DSN` | No | Sends server and browser errors to Sentry. Without it, Sentry is left out of the build entirely |
 | `DEMO_OFFLINE` | No | `1` for an offline demo: uploads go to `public/uploads` instead of Vercel Blob, and Vercel Analytics is off. Never set in production |
+| `TRUSTED_PROXY_HOPS` | No | Self-hosting only. Number of proxies in front of the app (default `1`; `2` for Cloudflare → Caddy). Login limits take the visitor's address from that many entries from the right of `X-Forwarded-For`, so the proxy must set that header and the app's port must not be reachable except through the proxy |
 | `BLOB_READ_WRITE_TOKEN` | For uploads | Vercel Blob token, needed for teacher-uploaded resources and assignment attachments. Auto-injected on Vercel once a Blob store is connected (Storage tab); for local dev, copy it from that store's `.env.local` tab in the Vercel dashboard |
 
 Optional overrides for the base seed script (`npm run seed`):
