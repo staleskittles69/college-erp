@@ -4,6 +4,7 @@ import { hashPassword, validatePasswordStrength } from "@/lib/auth";
 import { formatRollNo, rollNoToEmail } from "@/lib/utils/rollNumber";
 import { summarizeAttendance, summarizeMarks, teachesClass } from "@/lib/studentStats";
 import { logAudit } from "@/server/audit/log";
+import { refuseIfDemoEmail, refuseIfDemoUser } from "@/server/auth/demo";
 import { logAuthEvent } from "@/server/auth/events";
 import { endAllSessions } from "@/server/auth/sessions";
 import { findDepartmentByBranch } from "@/server/departments/repository";
@@ -120,6 +121,10 @@ export async function editStudent(
 
   const [student, user] = await Promise.all([findStudentDoc(userId), findStudentUser(userId)]);
   if (!student || !user) throw notFound("Student not found");
+  // A new password or roll number would change the demo student's login.
+  if (changes.newPassword != null || (changes.rollNo != null && changes.rollNo !== student.rollNo)) {
+    refuseIfDemoEmail(user.email);
+  }
 
   const { newPassword, ...edit } = changes;
   const section = edit.section != null ? sectionLabel(edit.section) : undefined;
@@ -169,6 +174,7 @@ export async function editStudent(
 export async function removeStudent(actor: JwtPayload, userId: string) {
   const student = await findStudentDoc(userId);
   if (!student) throw notFound("Student not found");
+  await refuseIfDemoUser(userId);
 
   // Sign them out first so they can't book anything mid-delete, and clear their records before the
   // account itself: if a step fails, the student is still there and the delete can just be retried.

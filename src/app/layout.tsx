@@ -10,10 +10,10 @@ import "./globals.css";
 const isOffline = process.env.DEMO_OFFLINE === "1";
 
 export const metadata: Metadata = {
-  title: "College ERP",
-  description: "College ERP - Student & Admin Portal",
+  title: "University ERP",
+  description: "University ERP - Admin, Teacher & Student portals",
   // iPhones ignore the web manifest's icon and full-screen settings, so they need these.
-  appleWebApp: { capable: true, title: "NRI ERP", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Uni ERP", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 

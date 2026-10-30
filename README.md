@@ -1,15 +1,54 @@
-# College ERP
+# University ERP
 
-A full-stack College ERP (Enterprise Resource Planning) system with three role-based portals — **Admin**, **Teacher**, and **Student** — sharing a single login and a single live database. Built with Next.js (App Router), MongoDB (Mongoose), and JWT authentication.
+A full-stack university management system with three role-based portals (**Admin**, **Teacher** and **Student**) that share one login and one live database. Built with Next.js (App Router), TypeScript, MongoDB and server-side sessions.
+
+A portfolio project, built solo. Every screen is wired end to end to the real database: there are no mock endpoints or placeholder pages. A mark, an attendance record or a notice a teacher enters is what the student sees right away.
 
 **Live demo:** [college-erp-olive.vercel.app](https://college-erp-olive.vercel.app)
 
-Every feature in this app is wired end-to-end to the real database — there are no mock endpoints or placeholder screens. Data a teacher enters (a mark, an attendance record, a notice) is what a student sees, immediately.
+## Try it
+
+The login page has one-click **Try the demo** buttons. You can also type these in:
+
+| Portal | Login | Password |
+|---|---|---|
+| Admin | `admin@college.edu` | `admin123` |
+| Teacher | `drrameshiyer.cse@college.edu` | `asdfghjkl4` |
+| Student | `25CSE00001` (students log in with their roll number) | `student123` |
+
+The demo database is seeded with about 12,000 students across five departments. Demo visitors share these accounts, so the server refuses anything that would break them for the next person: password changes, deleting the account, and "sign out other devices". Everything else works.
+
+## Screenshots
+
+<!--
+Add images to docs/screenshots/ and uncomment:
+
+| Admin dashboard | Teacher attendance | Student gate pass |
+|---|---|---|
+| ![](docs/screenshots/admin-dashboard.png) | ![](docs/screenshots/teacher-attendance.png) | ![](docs/screenshots/student-gate-pass.png) |
+-->
+
+_Coming soon. In the meantime, the [live demo](https://college-erp-olive.vercel.app) is the quickest look._
+
+## Highlights
+
+The parts I'd point an engineer at:
+
+- **Sessions you can actually end.** The JWT cookie carries a session id. Every API call checks that the `Session` document still exists and reads the user's role from the database, not from the token. So logout, a password change, an admin reset or a deleted account cuts off a copied cookie immediately. Tokens are HS256-pinned with an issuer and audience, and cross-site writes are blocked in middleware.
+- **Brute-force limits that hold up behind proxies.** Failed logins are counted in MongoDB (serverless instances don't share memory) per IP, per account and per IP+account. The client IP is taken from the right-hand end of `X-Forwarded-For`, so a spoofed header can't dodge the limit. A missing IP doesn't put every user into one shared bucket either. Unknown accounts still run bcrypt, so response timing doesn't leak which accounts exist.
+- **Password policy and forced changes.** Passwords need at least 10 characters with a letter and a number. Common words are blocked, and so are the user's own name and roll number. Admin-created accounts and admin resets must pick a new password at next login, enforced in both middleware and the API.
+- **A gate pass that can't be screenshotted.** Students request a pass to leave campus. Their section's mentor approves it after phoning a parent, then the admin approves it. The approved pass shows a QR code that changes every 30 seconds. Each code is an HMAC of the pass id and the time slice, signed with a per-pass secret the browser never sees.
+- **No double bookings.** Hostel beds and bus seats are claimed with one atomic conditional `findOneAndUpdate`. Approval steps (gate passes, leave) update only if the record still has the status that was just read, so a double click or two approvers at once can't both count.
+- **Push notifications and an installable app.** Every in-app notification can also go to the phone, using Web Push with a small service worker. Subscriptions are tied to the login session, so a shared phone stops getting someone's notifications as soon as they log out.
+- **Layered server code.** Route handlers stay thin: `route()` checks the session and role and validates input with Zod, then calls a service (the rules), which calls a repository (the queries). See [docs/architecture.md](docs/architecture.md).
+- **Tested against a real database.** 277 Vitest tests. Unit tests cover the rules. Integration tests call the actual API route handlers against a throwaway MongoDB. CI runs lint, typecheck, tests and a production build on every push.
 
 ---
 
 ## Table of contents
 
+- [Try it](#try-it)
+- [Highlights](#highlights)
 - [Overview](#overview)
 - [Tech stack](#tech-stack)
 - [Architecture](#architecture)
@@ -27,7 +66,7 @@ Every feature in this app is wired end-to-end to the real database — there are
 
 ## Overview
 
-A college's administration, teaching staff, and students typically work off disconnected systems — a register for attendance, a spreadsheet for marks, a notice board for announcements. This project puts all three on one system with one login and one live source of truth:
+A university's administration, teaching staff, and students typically work off disconnected systems — a register for attendance, a spreadsheet for marks, a notice board for announcements. This project puts all three on one system with one login and one live source of truth:
 
 - **Single login, three destinations.** Everyone signs in at `/login`. Middleware reads their role from a signed JWT and routes them to their portal — `/admin`, `/teachers`, or `/student` — and keeps them locked out of the other two.
 - **One database, three readers.** A timetable built by an admin is the timetable a teacher and a student both see. There's no per-portal copy of the same data to keep in sync.
@@ -39,14 +78,15 @@ A college's administration, teaching staff, and students typically work off disc
 |---|---|---|
 | Framework | [Next.js 14](https://nextjs.org/) (App Router) | Pages and API routes in one codebase |
 | Language | TypeScript | Strict types across API responses and components |
-| Database | MongoDB + [Mongoose](https://mongoosejs.com/) | 31 models covering the full academic record |
+| Database | MongoDB + [Mongoose](https://mongoosejs.com/) | 32 models covering the full academic record |
 | Styling | Tailwind CSS | One shared portal shell; per-portal menus in `components/shell/nav.ts` |
 | Auth | JWT via [`jose`](https://github.com/panva/jose) + a Session per login | One library for the Edge middleware and the API; sessions make logout and password changes take effect at once |
 | Validation | [Zod](https://zod.dev/) | Every API request body, query and route param |
-| Passwords | `bcryptjs` | Salted hashing |
+| Passwords | `bcryptjs` | Salted hashing, cost 12 |
 | File storage | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) | Teacher-uploaded resources and assignment attachments |
 | Testing | [Vitest](https://vitest.dev/) + real MongoDB | Unit tests for the rules, integration tests that call the API routes against a throwaway database |
-| Hosting | [Vercel](https://vercel.com/) | Auto-deploys on every push to `main` |
+| Notifications | Web Push (`web-push`) + a service worker | Phone notifications; the site installs as an app |
+| Hosting | [Vercel](https://vercel.com/) + MongoDB Atlas | Live demo, auto-deploys from `main` |
 
 ## Architecture
 
@@ -206,7 +246,7 @@ For a fuller dataset (multiple departments, sections, and a real timetable), als
 
 `seed:subjects` creates teachers such as `drrameshiyer.cse@college.edu`, all with the password `teacher123`; `seed:students` uses `student123`.
 
-> The login page also ships with a **quick-login panel** for convenience during this early, no-real-users phase of the project. It must be removed before onboarding real users — see [docs/go-live-checklist.md](docs/go-live-checklist.md).
+The login page's **Try the demo** buttons use the accounts listed in `src/lib/demoAccounts.ts` (the admin above, `drrameshiyer.cse@college.edu` and student `25CSE00001`).
 
 ## Project structure
 
@@ -235,7 +275,7 @@ src/
 └── middleware.ts         # Route protection by role
 
 scripts/                  # Seed, migration and maintenance scripts (npm run seed:* / scripts:*)
-docs/                     # Architecture notes, runbook, go-live checklist
+docs/                     # Architecture notes
 ```
 
 ## Scripts
@@ -277,14 +317,10 @@ The integration tests need MongoDB: set `MONGODB_TEST_URI` (CI runs a `mongo:7` 
 
 ## Deployment
 
-The project auto-deploys to [Vercel](https://vercel.com/) on every push to `main`.
+The live demo runs on Vercel with MongoDB Atlas and redeploys on every push to `main`. To run your own copy:
 
-To deploy your own instance:
-
-1. Push the project to GitHub and import it into Vercel.
-2. Add the environment variables from [above](#environment-variables) in the Vercel project settings.
-3. Connect a Vercel Blob store (Storage tab) if you need file uploads to work.
-4. In MongoDB Atlas, add `0.0.0.0/0` under Network Access (or restrict to Vercel's IP ranges) so the deployed app can reach the database.
-5. Deploy — API routes run on Node.js.
-
-Before real users log in, work through [docs/go-live-checklist.md](docs/go-live-checklist.md). Day-to-day operations (rotating the JWT secret, backups, migrations) are in [docs/runbook.md](docs/runbook.md).
+1. Import the repo into Vercel.
+2. Add the [environment variables](#environment-variables) in the project settings.
+3. Connect a Vercel Blob store (Storage tab) if you want file uploads.
+4. In MongoDB Atlas, allow the deployment to reach the database (Network Access).
+5. Seed it with the scripts above and deploy.

@@ -7,7 +7,7 @@ export const PASSWORD_RULES_HINT = `At least ${PASSWORD_MIN_LENGTH} characters, 
 // (e.g. "student2025", "Password@1"), are refused.
 const BLOCKED_WORDS = [
   "password", "passw0rd", "pass", "student", "teacher", "admin", "administrator", "college",
-  "school", "university", "nri", "rvr", "qwerty", "qwertyuiop", "asdf", "asdfgh", "asdfghjkl",
+  "school", "university", "qwerty", "qwertyuiop", "asdf", "asdfgh", "asdfghjkl",
   "zxcvbn", "abc", "abcd", "abcdef", "abcdefgh", "welcome", "letmein", "iloveyou", "login",
   "user", "test", "india", "monkey", "dragon", "sunshine", "princess", "football", "cricket",
   "master", "secret", "changeme", "default",

@@ -6,12 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { flagTourOnLogin } from "@/lib/tour-login";
 import InstallAppButton from "@/components/shared/InstallAppButton";
-
-const QUICK_LOGINS = [
-  { label: "Admin", email: "admin@college.edu", password: "admin123" },
-  { label: "Teacher", email: "drrameshiyer.cse@college.edu", password: "asdfghjkl4" },
-  { label: "Student", email: "25CSE00001", password: "student123" },
-];
+import { DEMO_LOGINS } from "@/lib/demoAccounts";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -75,8 +70,8 @@ export default function LoginPage() {
         {/* Left panel — branding */}
         <div className="hidden md:flex flex-col justify-between w-1/2 bg-gradient-to-br from-orange-600 to-orange-700 p-10 text-white">
           <div className="flex items-center gap-3">
-            <Image src="/logo2.svg" alt="NRI University" width={40} height={40} className="w-10 h-10 rounded-xl object-cover" priority />
-            <span className="text-xl font-bold tracking-tight">NRI University</span>
+            <Image src="/logo.svg" alt="University ERP" width={40} height={40} className="w-10 h-10 rounded-xl object-cover" priority />
+            <span className="text-xl font-bold tracking-tight">University ERP</span>
           </div>
 
           <div>
@@ -89,9 +84,9 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs text-white/50 mb-2">Quick login (dev)</p>
+            <p className="text-xs text-white/50 mb-2">Try the demo</p>
             <div className="flex gap-2">
-              {QUICK_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
+              {DEMO_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
                 <button
                   key={label}
                   type="button"
@@ -110,8 +105,8 @@ export default function LoginPage() {
 
           {/* Mobile logo */}
           <div className="flex md:hidden items-center gap-2 mb-8">
-            <Image src="/logo-nri.svg" alt="NRI University" width={36} height={36} className="h-9 w-auto" priority />
-            <span className="text-lg font-bold text-gray-900">NRI University</span>
+            <Image src="/logo.svg" alt="University ERP" width={36} height={36} className="h-9 w-9 rounded-lg" priority />
+            <span className="text-lg font-bold text-gray-900">University ERP</span>
           </div>
 
           <h2 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h2>
@@ -194,11 +189,11 @@ export default function LoginPage() {
 
           <InstallAppButton />
 
-          {/* Quick login (dev) — the branding panel with these buttons is hidden on phones */}
+          {/* Demo logins — the branding panel with these buttons is hidden on phones */}
           <div className="mt-6 md:hidden">
-            <p className="mb-2 text-center text-xs text-gray-400">Quick login (dev)</p>
+            <p className="mb-2 text-center text-xs text-gray-400">Try the demo</p>
             <div className="flex justify-center gap-2">
-              {QUICK_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
+              {DEMO_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
                 <button
                   key={label}
                   type="button"
@@ -213,7 +208,7 @@ export default function LoginPage() {
           </div>
 
           <p className="mt-8 text-center text-xs text-gray-400">
-            NRI University &copy; {new Date().getFullYear()}
+            University ERP &copy; {new Date().getFullYear()}
           </p>
         </div>
 

@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 
-// Lets phones install the site like an app ("Add to Home Screen"): college logo as the
+// Lets phones install the site like an app ("Add to Home Screen"): app logo as the
 // icon, opens full-screen without the browser bar.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NRI College ERP",
-    short_name: "NRI ERP",
-    description: "Student, Teacher & Admin portal for Dr. RVR Institute of Technology",
+    name: "University ERP",
+    short_name: "Uni ERP",
+    description: "Admin, Teacher & Student portals for a university",
     start_url: "/",
     scope: "/",
     display: "standalone",

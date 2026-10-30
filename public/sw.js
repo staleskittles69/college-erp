@@ -12,7 +12,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "NRI ERP", {
+    self.registration.showNotification(data.title || "University ERP", {
       body: data.body || "",
       icon: "/icons/icon-192.png",
       // Android draws the badge from its outline only, so it must be the white logo on a clear background.

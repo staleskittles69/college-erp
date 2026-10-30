@@ -78,7 +78,7 @@ const REPLAY_HINT = "Each page also explains itself the first time you open it, 
 const STUDENT_PLAN: TourPlan = {
   home: "/student",
   welcome: {
-    title: "Welcome to NRI University!",
+    title: "Welcome to University ERP!",
     description: `Here's a quick tour of your student portal. ${REPLAY_HINT}`,
   },
   sidebar: [
@@ -102,7 +102,7 @@ const STUDENT_PLAN: TourPlan = {
 const TEACHER_PLAN: TourPlan = {
   home: "/teachers",
   welcome: {
-    title: "Welcome to NRI University!",
+    title: "Welcome to University ERP!",
     description: `Here's a quick tour of your teacher portal. ${REPLAY_HINT}`,
   },
   sidebar: [

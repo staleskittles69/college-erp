@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { comparePassword, compareAgainstDummy, hashPassword, needsRehash, validatePasswordStrength } from "@/lib/auth";
 import { checkLoginRateLimit, clearLoginFailures, clientIp, loginBuckets, recordLoginFailure, Bucket } from "@/server/http/rateLimit";
 import { HttpError, badRequest, notFound } from "@/server/http/errors";
+import { refuseIfDemoEmail } from "./demo";
 import { logAuthEvent } from "./events";
 import { endAllSessions, endSession } from "./sessions";
 import { findUserByEmail, findUserById } from "./repository";
@@ -74,6 +75,7 @@ export async function changePassword(
 ) {
   const user = await findUserById(actor.userId);
   if (!user) throw notFound("User not found");
+  refuseIfDemoEmail(user.email);
 
   const buckets = loginBuckets(clientIp(request), user.email ?? actor.userId);
   await throwIfRateLimited(buckets);

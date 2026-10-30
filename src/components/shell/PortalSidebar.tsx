@@ -43,8 +43,8 @@ export function PortalSidebar({ portal, collapsed, onToggleCollapsed, mobileOpen
           )}
           <div className={`items-center w-full flex ${collapsed ? "md:hidden" : ""}`}>
             <div className="flex items-center gap-2.5 flex-1 min-w-0">
-              <Image src="/logo-nri.svg" alt="NRI University" width={28} height={28} className="h-7 w-auto shrink-0" priority />
-              <span className="text-slate-900 font-bold text-base tracking-tight truncate">NRI University</span>
+              <Image src="/logo.svg" alt="University ERP" width={28} height={28} className="h-7 w-7 rounded-md shrink-0" priority />
+              <span className="text-slate-900 font-bold text-base tracking-tight truncate">University ERP</span>
             </div>
             <button
               onClick={onToggleCollapsed}

@@ -6,6 +6,7 @@ import { weekdayIndex } from "@/lib/leave";
 import type { ITeacher } from "@/models/Teacher";
 import { reportError } from "@/lib/reportError";
 import { logAudit } from "@/server/audit/log";
+import { refuseIfDemoUser } from "@/server/auth/demo";
 import { logAuthEvent } from "@/server/auth/events";
 import { endAllSessions } from "@/server/auth/sessions";
 import { addUserToGroupConversation, removeUserFromGroupConversation } from "@/server/messaging/repository";
@@ -72,6 +73,7 @@ export async function editTeacher(
 ) {
   const existing = await findTeacherById(id);
   if (!existing) throw notFound("Teacher not found");
+  if (changes.newPassword != null) await refuseIfDemoUser(existing.userId.toString());
 
   if (changes.newPassword != null) {
     const strengthError = validatePasswordStrength(changes.newPassword, [existing.name]);
@@ -95,6 +97,7 @@ export async function editTeacher(
 export async function removeTeacher(actor: JwtPayload, id: string) {
   const teacher = await findTeacherById(id);
   if (!teacher) throw notFound("Teacher not found");
+  await refuseIfDemoUser(teacher.userId.toString());
 
   // Their sections are left without a mentor; the admin picks a new one on each section's page.
   await removeMentorships(teacher.userId.toString());
