@@ -16,6 +16,7 @@
     "seed:subjects": "tsx scripts/seed-subjects-teachers.ts",
     "seed:timetable": "tsx scripts/seed-timetable.ts",
     "seed:forums": "tsx scripts/seed-forums.ts",
+    "seed:school": "tsx scripts/seed-school.ts",
     "seed:hostel-transport": "tsx scripts/seed-hostel-transport.ts",
     "scripts:check-student-sync": "tsx scripts/check-student-sync.ts",
     "scripts:force-password-change": "tsx scripts/force-password-change.ts",

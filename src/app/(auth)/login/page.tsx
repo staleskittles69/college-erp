@@ -86,7 +86,7 @@ export default function LoginPage() {
 
           <div className="space-y-2">
             <p className="text-xs text-white/50 mb-2">Try the demo</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {DEMO_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
                 <button
                   key={label}
@@ -193,7 +193,7 @@ export default function LoginPage() {
           {/* Demo logins — the branding panel with these buttons is hidden on phones */}
           <div className="mt-6 md:hidden">
             <p className="mb-2 text-center text-xs text-gray-400">Try the demo</p>
-            <div className="flex justify-center gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               {DEMO_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
                 <button
                   key={label}

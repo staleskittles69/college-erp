@@ -95,9 +95,8 @@ export async function moveClass(actor: JwtPayload, cls: ClassKey, moves: { userI
     .select("name email placedFor")
     .lean<ClassStudent[]>();
   const outcomeOf = new Map(moves.map((move) => [move.userId, move.outcome]));
-  if (students.some((student) => outcomeOf.get(student._id.toString()) === LEFT)) {
-    students.filter((student) => outcomeOf.get(student._id.toString()) === LEFT).forEach((student) => refuseIfDemoEmail(student.email));
-  }
+  // Any outcome takes the shared demo student out of this year's class, so their class can't be moved at all.
+  students.forEach((student) => refuseIfDemoEmail(student.email));
 
   const done = { moved: 0, stayed: 0, left: 0 };
   for (const student of students) {

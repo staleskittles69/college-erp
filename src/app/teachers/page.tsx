@@ -4,7 +4,7 @@ import { IS_SCHOOL } from "@/shared/institution";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Users, BookOpen, ClipboardList, Bell, CalendarDays, Clock, Inbox } from "lucide-react";
-import { PERIOD_TIMES, formatPeriodTime, isAttendanceWindowOpen, teacherAttendanceUrl } from "@/lib/academics";
+import { PERIOD_TIMES, classLabel, formatPeriodTime, isAttendanceWindowOpen, teacherAttendanceUrl } from "@/lib/academics";
 import { timeAgo } from "@/lib/format/date";
 import { moduleEnabled } from "@/shared/modules";
 
@@ -157,7 +157,7 @@ export default function TeacherDashboardPage() {
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-gray-800">{cls.subject}</p>
-                      <p className="text-xs text-gray-500">{cls.branch} · {cls.section} · Period {cls.period}</p>
+                      <p className="text-xs text-gray-500">{IS_SCHOOL ? classLabel(cls.year) : cls.branch} · {cls.section} · Period {cls.period}</p>
                       {cls.status === "covering" && (
                         <p className="mt-1 text-[11px] font-medium text-blue-700">Covering for {cls.coveringFor}</p>
                       )}
