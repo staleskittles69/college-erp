@@ -9,7 +9,7 @@ interface ReportCardProps {
   preview?: boolean;
 }
 
-const cell = "border border-gray-300 px-2 py-2 sm:px-3";
+const cell = "border border-gray-300 px-1.5 py-2 sm:px-3";
 // On phones the exams go under the subject name, so the grade fits on screen.
 const wideOnly = "hidden sm:table-cell print:table-cell";
 
@@ -24,7 +24,7 @@ export function ReportCard({ card, academicYear, term, preview }: ReportCardProp
   const { present, total } = card.attendance;
 
   return (
-    <article className="rounded-xl border border-gray-200 bg-white p-5 sm:p-8 text-sm text-gray-800 print:rounded-none print:border-0 print:p-0" data-tour="report-card">
+    <article className="rounded-xl border border-gray-200 bg-white p-4 sm:p-8 text-sm text-gray-800 print:rounded-none print:border-0 print:p-0" data-tour="report-card">
       <header className="border-b border-gray-300 pb-4 text-center">
         <h2 className="text-xl font-bold">Report Card</h2>
         <p className="mt-1 text-gray-600">Term {term}, {yearName(academicYear)}</p>
