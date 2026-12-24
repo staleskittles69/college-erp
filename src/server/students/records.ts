@@ -1,3 +1,4 @@
+import Applicant from "@/models/Applicant";
 import Attendance from "@/models/Attendance";
 import BusRoute from "@/models/BusRoute";
 import FeeDue from "@/models/FeeDue";
@@ -31,6 +32,7 @@ export async function deleteStudentRecords(userId: string): Promise<void> {
       BusRoute.updateOne({ _id: transportBooking.routeId, bookedSeats: { $gt: 0 } }, { $inc: { bookedSeats: -1 } }),
     FeeDue.deleteMany({ userId }),
     Attendance.deleteMany({ studentId: userId }),
+    Applicant.deleteMany({ studentUserId: userId }),
     Marks.deleteMany({ studentId: userId }),
     ReportCard.deleteMany({ studentId: userId }),
     GatePass.deleteMany({ userId }),

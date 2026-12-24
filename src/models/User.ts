@@ -13,6 +13,8 @@ export interface IUser {
   role: "admin" | "student" | "teacher" | "parent" | "former";
   /** Schools: start year of the academic year this student's class is for. Stops a second year-end move. */
   placedFor?: number;
+  /** Schools: admitted early for this school year, so left out of class lists until it starts. */
+  startsFrom?: number;
   leftAt?: Date | null;
   failedLoginAttempts: number;
   lockUntil?: Date | null;
@@ -36,6 +38,7 @@ const UserSchema = new Schema<IUser>(
     password: { type: String, required: true },
     role: { type: String, enum: ["admin", "student", "teacher", "parent", "former"], required: true },
     placedFor: { type: Number },
+    startsFrom: { type: Number },
     leftAt: { type: Date, default: undefined },
     failedLoginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date, default: null },

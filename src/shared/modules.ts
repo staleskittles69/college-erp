@@ -57,6 +57,16 @@ export const MODULES = {
       "/api/parents/me/report-cards",
     ],
   },
+  diary: {
+    label: "Homework diary",
+    schoolOnly: true,
+    paths: ["/teachers/diary", "/student/diary", "/parents/diary", "/api/diary", "/api/students/me/diary", "/api/parents/me/diary"],
+  },
+  admissions: {
+    label: "Admissions",
+    schoolOnly: true,
+    paths: ["/admin/admissions", "/api/admin/admissions"],
+  },
   classwork: {
     label: "Assignments and resources",
     paths: ["/teachers/assignments", "/teachers/resources", "/student/resources", "/api/resources", "/api/upload"],
@@ -109,12 +119,12 @@ const SHARED_PATHS: { path: string; anyOf: ModuleId[] }[] = [
 ];
 
 const BASIC: ModuleId[] = ["tests", "queries"];
-const STANDARD: ModuleId[] = [...BASIC, "parents", "reportCards", "classwork", "leave", "messages"];
+const STANDARD: ModuleId[] = [...BASIC, "parents", "reportCards", "diary", "classwork", "leave", "messages"];
 
 export const PLANS: Record<"basic" | "standard" | "premium", ModuleId[]> = {
   basic: BASIC,
   standard: STANDARD,
-  premium: [...STANDARD, "forums", "gatePasses", "transport", "hostel"],
+  premium: [...STANDARD, "admissions", "forums", "gatePasses", "transport", "hostel"],
 };
 
 /** Turns the two settings into the modules that are on. Throws on a name it doesn't know, so a typo stops the build. */

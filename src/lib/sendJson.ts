@@ -1,5 +1,5 @@
 /** Calls one of our APIs and returns its JSON, or throws an Error with the message to show. */
-export async function sendJson<T>(url: string, method: "GET" | "POST" | "PUT" = "GET", body?: unknown): Promise<T> {
+export async function sendJson<T>(url: string, method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = "GET", body?: unknown): Promise<T> {
   const response = await fetch(url, {
     method,
     credentials: "include",

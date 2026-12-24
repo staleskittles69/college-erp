@@ -37,19 +37,25 @@ const placeOf = (student: { branch: string; semester: number }) =>
 const isDuplicateKey = (error: unknown) => (error as { code?: number }).code === 11000;
 const sectionLabel = (section: string) => (/^\d+$/.test(section) ? `Section ${section}` : section);
 
-export async function addStudent(actor: JwtPayload, input: { name: string; password: string; branch: string; semester: number; section: string }) {
+/** `academicYear` is for schools admitting a child ahead of time; it defaults to the current year. */
+export async function addStudent(
+  actor: JwtPayload,
+  input: { name: string; password: string; branch: string; semester: number; section: string; academicYear?: number }
+) {
   const passwordError = validatePasswordStrength(input.password, [input.name]);
   if (passwordError) throw badRequest(passwordError);
 
   const year = Math.ceil(input.semester / 2);
   const placement = { branch: input.branch, year, section: sectionLabel(input.section) };
   const department = await findDepartmentByBranch(input.branch);
+  // Any day inside the year they join: the roll number starts with that year.
+  const joining = input.academicYear === undefined ? new Date() : new Date(Date.UTC(input.academicYear, 8, 1));
 
   // Two different numbers: the serial within the section (User.rollNumber, from 1 in each section)
   // and the academic roll number (Student.rollNo), which counts across the whole branch + year.
   // The roll number (and the login email derived from it) is always generated, never typed in.
-  const [rollNumber, sequence] = await Promise.all([nextSectionSerial(placement), nextRollNoSequence(input.branch, year, department?.rollCode)]);
-  const rollNo = formatRollNo(input.branch, year, sequence, new Date(), department?.rollCode);
+  const [rollNumber, sequence] = await Promise.all([nextSectionSerial(placement), nextRollNoSequence(input.branch, year, department?.rollCode, joining)]);
+  const rollNo = formatRollNo(input.branch, year, sequence, joining, department?.rollCode);
   const email = rollNoToEmail(rollNo);
   if (await emailInUse(email)) throw badRequest("A student with this roll number already exists");
 
@@ -62,6 +68,7 @@ export async function addStudent(actor: JwtPayload, input: { name: string; passw
       passwordHash: await hashPassword(input.password),
       rollNumber,
       rollNo,
+      academicYear: input.academicYear,
     });
     await logAudit(
       actor,

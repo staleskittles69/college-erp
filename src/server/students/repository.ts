@@ -74,6 +74,8 @@ export async function listStudents(query: { branch?: string; year?: number; sect
     if (query.branch) filter.branch = query.branch;
     if (query.section) filter.section = query.section;
     if (query.year) filter.year = query.year;
+    // Children admitted early for next year aren't in this year's registers. Search still finds them.
+    if (IS_SCHOOL) filter.startsFrom = { $not: { $gt: academicStartYear() } };
   }
 
   const users = await User.find(filter)
@@ -99,8 +101,8 @@ export async function nextSectionSerial(placement: Placement): Promise<number> {
  * Next sequence for the academic roll number (its last 5 digits). It counts across the whole
  * branch + year, e.g. 25CSE00600 -> 25CSE00601.
  */
-export async function nextRollNoSequence(branch: string, year: number, rollCode?: string | null): Promise<number> {
-  const prefix = rollNoPrefix(branch, year, new Date(), rollCode);
+export async function nextRollNoSequence(branch: string, year: number, rollCode?: string | null, joining = new Date()): Promise<number> {
+  const prefix = rollNoPrefix(branch, year, joining, rollCode);
   // Fixed width ({prefix}{5 digits}), so sorting the text descending gives the highest number.
   const last = await Student.findOne({ rollNo: { $regex: new RegExp(`^${prefix}[0-9]{5}$`) } })
     .sort({ rollNo: -1 })
@@ -115,8 +117,10 @@ export function emailInUse(email: string, exceptUserId?: string) {
 
 /** Creates the User + Student pair. If the Student can't be saved, the User is removed again. */
 export async function createStudentAccount(
-  input: Placement & { semester: number; name: string; email: string; passwordHash: string; rollNumber: number; rollNo: string }
+  input: Placement & { semester: number; name: string; email: string; passwordHash: string; rollNumber: number; rollNo: string; academicYear?: number }
 ) {
+  const now = academicStartYear();
+  const joins = input.academicYear ?? now;
   const user = await User.create({
     name: input.name,
     email: input.email,
@@ -126,7 +130,7 @@ export async function createStudentAccount(
     section: input.section,
     password: input.passwordHash,
     role: "student",
-    ...(IS_SCHOOL && { placedFor: academicStartYear() }),
+    ...(IS_SCHOOL && { placedFor: joins, ...(joins > now && { startsFrom: joins }) }),
     // The admin knows this password, so the student must replace it on first login.
     mustChangePassword: true,
   });
