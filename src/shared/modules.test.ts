@@ -68,10 +68,10 @@ describe("a module that is switched off", () => {
         const response = await middleware(new NextRequest(`http://localhost${path}`, { headers: { cookie } }));
         expect(response.status, path).toBe(403);
       } else {
-        const role = path.startsWith("/admin") ? "admin" : path.startsWith("/teachers") ? "teacher" : "student";
+        const role = path.startsWith("/admin") ? "admin" : path.startsWith("/teachers") ? "teacher" : path.startsWith("/parents") ? "parent" : "student";
         const token = await signToken({ userId: String(admin._id), role, sid: "s1" }, 60);
         const response = await middleware(new NextRequest(`http://localhost${path}`, { headers: { cookie: `token=${token}` } }));
-        const home = { admin: "/admin", teacher: "/teachers", student: "/student" }[role];
+        const home = { admin: "/admin", teacher: "/teachers", student: "/student", parent: "/parents" }[role];
         expect(response.headers.get("location"), path).toBe(`http://localhost${home}`);
       }
     }

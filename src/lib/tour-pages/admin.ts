@@ -142,7 +142,7 @@ export const ADMIN_PAGES: PageTour[] = [
       {
         element: tourTarget("student-tabs"),
         title: "Tabs",
-        description: "Marks = add or remove exam marks. Attendance = subject-wise attendance, and add a record by hand. Details = their login, personal, education, parent and guardian details, which you can edit. Permissions = every time they were let out of campus during the day.",
+        description: "Marks = add or remove exam marks. Attendance = subject-wise attendance, and add a record by hand. Details = their login, personal, education, parent and guardian details, which you can edit. Permissions = every time they were let out of campus during the day. Parents = logins for their parents.",
       },
       ...MARKS_STEPS,
     ],

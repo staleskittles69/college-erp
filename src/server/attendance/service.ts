@@ -4,6 +4,7 @@ import { IS_SCHOOL } from "@/shared/institution";
 import { isMentorOf } from "@/server/sectionMentors/repository";
 import { logAudit } from "@/server/audit/log";
 import { canMarkAttendance, findTeacher } from "@/server/teachers/access";
+import { alertParentsOfAbsence, alreadyAbsent } from "./alerts";
 import { badRequest, forbidden, notFound } from "@/server/http/errors";
 import {
   AttendanceFilter,
@@ -102,9 +103,13 @@ export async function markAttendance(actor: JwtPayload, request: MarkAttendanceI
     ? `the daily register on ${date.toDateString()}`
     : `${input.subject}, period ${input.period} on ${date.toDateString()}`;
 
+  // Read before saving, so saving the same register again doesn't alert parents twice.
+  const absentBefore = await alreadyAbsent(studentIds, slot);
+
   if (input.bulk) {
     await upsertAttendance(input.marks, slot, actor.userId);
     await logAudit(actor, "update", "Attendance", `Marked attendance for ${input.marks.length} student(s) in ${when}`);
+    await alertParentsOfAbsence(actor, input.marks, slot, absentBefore);
     return { success: true, count: input.marks.length };
   }
 
@@ -116,6 +121,7 @@ export async function markAttendance(actor: JwtPayload, request: MarkAttendanceI
     `Marked ${record.status} for student ${record.studentId.toString()} in ${when}`,
     record._id.toString()
   );
+  await alertParentsOfAbsence(actor, input.marks.slice(0, 1), slot, absentBefore);
   return serializeAttendance(record);
 }
 

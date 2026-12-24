@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import Parent from "@/models/Parent";
 import User from "@/models/User";
 import Student from "@/models/Student";
 import Teacher from "@/models/Teacher";
@@ -95,4 +96,12 @@ export async function createStudent(
   });
   const student = await Student.create({ userId: user._id, name, rollNo, branch, semester: year * 2 - 1, section });
   return { user, student };
+}
+
+/** A parent login linked to the given students' user ids. */
+export async function createParent(childIds: unknown[], name = "Test Parent") {
+  counter += 1;
+  const user = await User.create({ name, email: `parent${counter}@example.com`, password: hash, role: "parent" });
+  await Parent.create({ userId: user._id, children: childIds });
+  return user;
 }

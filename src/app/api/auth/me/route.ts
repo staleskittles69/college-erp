@@ -1,10 +1,11 @@
+import { ROLES } from "@/lib/authConfig";
 import { route } from "@/server/http/route";
 import { notFound } from "@/server/http/errors";
 import { findProfile } from "@/server/auth/repository";
 
 export const dynamic = "force-dynamic";
 
-export const GET = route({ allowPendingPasswordChange: true }, async ({ auth }) => {
+export const GET = route({ roles: ROLES, allowPendingPasswordChange: true }, async ({ auth }) => {
   const user = await findProfile(auth.userId);
   if (!user) throw notFound("User not found");
   return {

@@ -16,7 +16,7 @@ interface AuthEvent {
   _id: string;
   type: EventType;
   userName: string | null;
-  role: "admin" | "teacher" | "student" | null;
+  role: "admin" | "teacher" | "student" | "parent" | null;
   identifier: string | null;
   ip: string | null;
   userAgent: string | null;

@@ -19,7 +19,7 @@ export interface IAuthEvent {
   type: AuthEventType;
   userId?: mongoose.Types.ObjectId;
   userName?: string;
-  role?: "admin" | "student" | "teacher";
+  role?: "admin" | "student" | "teacher" | "parent";
   // What was typed in the login box — kept for failed attempts on unknown accounts.
   identifier?: string;
   ip?: string;
@@ -35,7 +35,7 @@ const AuthEventSchema = new Schema<IAuthEvent>(
     type: { type: String, enum: AUTH_EVENT_TYPES, required: true },
     userId: { type: Schema.Types.ObjectId, ref: "User" },
     userName: { type: String },
-    role: { type: String, enum: ["admin", "student", "teacher"] },
+    role: { type: String, enum: ["admin", "student", "teacher", "parent"] },
     identifier: { type: String },
     ip: { type: String },
     userAgent: { type: String },

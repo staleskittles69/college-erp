@@ -5,7 +5,7 @@
 
 export interface NotificationItem {
   _id: string;
-  type: "forum_mention" | "new_message" | "query_received" | "notice_posted" | "leave_decision" | "substitute_assigned" | "gate_pass_request" | "gate_pass_decision";
+  type: "forum_mention" | "new_message" | "query_received" | "notice_posted" | "leave_decision" | "substitute_assigned" | "gate_pass_request" | "gate_pass_decision" | "absence_marked";
   actorName: string;
   title?: string;
   link?: string;

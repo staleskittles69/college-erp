@@ -31,7 +31,7 @@ describe("findPageTour", () => {
 });
 
 describe("tour plans", () => {
-  it.each(["admin", "teacher", "student"] as const)("%s: every page tour has a unique route and the dashboard has one", (role) => {
+  it.each(["admin", "teacher", "student", "parent"] as const)("%s: every page tour has a unique route and the dashboard has one", (role) => {
     const plan = getTourPlan(role);
     const paths = plan.pages.map((page) => page.path);
     expect(new Set(paths).size).toBe(paths.length);

@@ -4,11 +4,12 @@
 // nothing breaks if a menu item or page element is renamed or removed.
 
 import { IS_SCHOOL, say } from "@/shared/institution";
+import { PARENT_PAGES } from "./tour-pages/parent";
 import { STUDENT_PAGES } from "./tour-pages/student";
 import { TEACHER_PAGES } from "./tour-pages/teacher";
 import { ADMIN_PAGES } from "./tour-pages/admin";
 
-export type TourRole = "admin" | "teacher" | "student";
+export type TourRole = "admin" | "teacher" | "student" | "parent";
 
 export interface TourStep {
   /** CSS selector of the thing to highlight. Leave out for a centered popup with no highlight. */
@@ -159,7 +160,24 @@ const ADMIN_PLAN: TourPlan = {
   pages: ADMIN_PAGES,
 };
 
+const PARENT_PLAN: TourPlan = {
+  home: "/parents",
+  welcome: { title: "Welcome to University ERP!", description: `Here's a quick tour of your parent portal. ${REPLAY_HINT}` },
+  sidebar: [
+    { element: navLink("/parents"), title: "Dashboard", description: "Your child's attendance, marks and notices at a glance." },
+    { element: navLink("/parents/attendance"), title: "Attendance", description: "When your child was present or absent. You also get an alert when they're marked absent." },
+    { element: navLink("/parents/grades"), title: "Grades", description: "Your child's marks in each subject." },
+    { element: navLink("/parents/timetable"), title: "Timetable", description: "Your child's weekly class schedule." },
+    { element: navLink("/parents/announcements"), title: "Announcements", description: "Notices from the college." },
+    { element: navLink("/parents/fees"), title: "Payment Due", description: "Hostel and transport fees for your child." },
+    { element: navLink("/parents/settings"), title: "Settings", description: "Change your password here." },
+  ],
+  navbar: [{ ...BELL_STEP, description: "Absence alerts and new announcements show up here." }, LOGOUT_STEP, HELP_STEP],
+  pages: PARENT_PAGES,
+};
+
 const PLANS: Record<TourRole, TourPlan> = {
+  parent: PARENT_PLAN,
   student: STUDENT_PLAN,
   teacher: TEACHER_PLAN,
   admin: ADMIN_PLAN,

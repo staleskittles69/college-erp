@@ -4,6 +4,7 @@ import { logAudit } from "@/server/audit/log";
 import { notifyUsers } from "@/server/notifications/notify";
 import { NOT_YOUR_CLASS, mayTargetClass } from "@/server/teachers/access";
 import { findUserPlacement, studentUserIdsFor } from "@/server/students/repository";
+import { parentIdsByStudent } from "@/server/parents/repository";
 import { userIdsWithRole, userName } from "@/server/users/repository";
 import { forbidden, notFound } from "@/server/http/errors";
 import { NoticeAudience, createNotice, deleteNotice, findNotice, findNotices, serializeNotice, updateNotice } from "./repository";
@@ -13,18 +14,20 @@ import { NoticeAudience, createNotice, deleteNotice, findNotice, findNotices, se
  * branch, their year, or both. Staff see every notice.
  */
 export async function listNotices(actor: JwtPayload, page: { skip: number; limit: number }) {
-  let filter: Record<string, unknown> = {};
-  if (actor.role === "student") {
-    const placement = await findUserPlacement(actor.userId);
-    filter = { audience: { $ne: "teachers" } };
-    if (placement?.branch && placement.year) {
-      filter.$or = [
-        { targetBranch: null, targetYear: null },
-        { targetBranch: placement.branch, targetYear: null },
-        { targetBranch: null, targetYear: placement.year },
-        { targetBranch: placement.branch, targetYear: placement.year },
-      ];
-    }
+  if (actor.role === "student") return noticesForClass(await findUserPlacement(actor.userId), page);
+  return findNotices({}, page);
+}
+
+/** What a student in this class (or their parent) sees. */
+export function noticesForClass(placement: { branch?: string; year?: number } | null, page: { skip: number; limit: number }) {
+  const filter: Record<string, unknown> = { audience: { $ne: "teachers" } };
+  if (placement?.branch && placement.year) {
+    filter.$or = [
+      { targetBranch: null, targetYear: null },
+      { targetBranch: placement.branch, targetYear: null },
+      { targetBranch: null, targetYear: placement.year },
+      { targetBranch: placement.branch, targetYear: placement.year },
+    ];
   }
   return findNotices(filter, page);
 }
@@ -65,15 +68,19 @@ export async function postNotice(
   }
   // Students hear about the notices they can see: the same branch/year targeting as listNotices.
   if (input.audience !== "teachers") {
-    await notifyUsers({
-      recipientUserIds: await studentUserIdsFor({ branch: notice.targetBranch, year: notice.targetYear }),
-      type: "notice_posted",
+    const studentIds = await studentUserIdsFor({ branch: notice.targetBranch, year: notice.targetYear });
+    const announcement = {
+      type: "notice_posted" as const,
       actorUserId: actor.userId,
       actorName,
       title: "New announcement",
       preview: notice.title,
-      link: "/student/announcements",
-    });
+    };
+    await notifyUsers({ ...announcement, recipientUserIds: studentIds, link: "/student/announcements" });
+    const parentIds = new Set([...(await parentIdsByStudent(studentIds)).values()].flat());
+    if (parentIds.size > 0) {
+      await notifyUsers({ ...announcement, recipientUserIds: [...parentIds], link: "/parents/announcements" });
+    }
   }
 
   const { createdBy: _createdBy, ...rest } = serializeNotice(notice);

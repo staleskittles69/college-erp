@@ -36,5 +36,8 @@ export const classFitsBranch = (branch?: string | null, year?: number | null) =>
 /** Route params with a single Mongo id, e.g. /api/notices/[id]. */
 export const idParams = z.object({ id: objectId() });
 
+/** Which child a parent is asking about: `?child=<student user id>`. */
+export const childQuery = z.object({ child: objectId("Pick a child") });
+
 /** Any JSON object, for bodies a route checks by hand (in a .transform) to keep its own messages. */
 export const jsonObject = z.record(z.string(), z.unknown());

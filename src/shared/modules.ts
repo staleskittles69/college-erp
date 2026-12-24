@@ -26,11 +26,17 @@ export const MODULES = {
       "/api/admin/marks",
       "/api/admin/at-risk/backlogs",
       "/api/students/me/marks",
+      "/parents/grades",
+      "/api/parents/me/marks",
     ],
   },
   queries: {
     label: "Queries",
     paths: ["/admin/queries", "/teachers/queries", "/student/queries", "/api/queries"],
+  },
+  parents: {
+    label: "Parent portal",
+    paths: ["/parents", "/api/parents", "/api/admin/parents"],
   },
   classwork: {
     label: "Assignments and resources",
@@ -79,10 +85,12 @@ const SHARED_PATHS: { path: string; anyOf: ModuleId[] }[] = [
   { path: "/student/fees", anyOf: ["hostel", "transport"] },
   { path: "/api/admin/fees", anyOf: ["hostel", "transport"] },
   { path: "/api/students/me/fees", anyOf: ["hostel", "transport"] },
+  { path: "/parents/fees", anyOf: ["hostel", "transport"] },
+  { path: "/api/parents/me/fees", anyOf: ["hostel", "transport"] },
 ];
 
 const BASIC: ModuleId[] = ["tests", "queries"];
-const STANDARD: ModuleId[] = [...BASIC, "classwork", "leave", "messages"];
+const STANDARD: ModuleId[] = [...BASIC, "parents", "classwork", "leave", "messages"];
 
 export const PLANS: Record<"basic" | "standard" | "premium", ModuleId[]> = {
   basic: BASIC,
@@ -117,9 +125,13 @@ const PATH_RULES = [
   ...SHARED_PATHS,
 ];
 
-/** False when a page or API belongs to a module that's switched off. Query strings are ignored. */
+/**
+ * False when a page or API belongs to a module that's switched off. Every rule that matches must pass:
+ * a parent's marks page needs both the parent portal and marks. Query strings are ignored.
+ */
 export function pathEnabled(href: string): boolean {
   const path = href.split(/[?#]/)[0];
-  const rule = PATH_RULES.find((entry) => path === entry.path || path.startsWith(`${entry.path}/`));
-  return !rule || rule.anyOf.some(moduleEnabled);
+  return PATH_RULES.filter((rule) => path === rule.path || path.startsWith(`${rule.path}/`)).every((rule) =>
+    rule.anyOf.some(moduleEnabled),
+  );
 }

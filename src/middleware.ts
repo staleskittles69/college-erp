@@ -19,7 +19,7 @@ interface TokenClaims {
 }
 
 // Each role's portal. A path belongs to a portal when it is the base or sits under it.
-const PORTAL_HOME: Record<Role, string> = { admin: "/admin", teacher: "/teachers", student: "/student" };
+const PORTAL_HOME: Record<Role, string> = { admin: "/admin", teacher: "/teachers", student: "/student", parent: "/parents" };
 
 function dashboardHome(role: Role): string {
   return PORTAL_HOME[role];
@@ -131,5 +131,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/change-password", "/admin/:path*", "/student/:path*", "/teachers/:path*", "/api/:path*"],
+  matcher: ["/", "/change-password", "/admin/:path*", "/student/:path*", "/teachers/:path*", "/parents/:path*", "/api/:path*"],
 };

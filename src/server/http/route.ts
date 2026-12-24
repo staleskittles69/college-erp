@@ -13,7 +13,7 @@ type Schema = z.ZodType;
 type Out<S> = S extends Schema ? z.output<S> : undefined;
 
 interface RouteOptions<B, Q, P> {
-  /** Roles allowed to call this. Omit to allow any logged-in user. */
+  /** Roles allowed to call this. Omit to allow everyone except parents, who must always be named. */
   roles?: readonly Role[];
   /** Users who still have to change their password may call this (change-password, logout, me). */
   allowPendingPasswordChange?: boolean;
@@ -72,7 +72,8 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
         if (requireSession) {
           auth = await getAuth(request, { allowPendingPasswordChange: options.allowPendingPasswordChange });
           if (!auth) return fail(401, "Unauthorized");
-          if (options.roles && !options.roles.includes(auth.role)) return fail(403, "Forbidden");
+          const allowed = options.roles ? options.roles.includes(auth.role) : auth.role !== "parent";
+          if (!allowed) return fail(403, "Forbidden");
         }
         if (!pathEnabled(request.nextUrl.pathname)) return fail(403, MODULE_OFF);
 

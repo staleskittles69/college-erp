@@ -7,6 +7,7 @@ import Breadcrumb from "@/components/shared/Breadcrumb";
 import MarksPanel from "@/components/admin/FeaturePanels/MarksPanel";
 import AttendancePanel from "@/components/admin/FeaturePanels/AttendancePanel";
 import StudentDetailsPanel from "@/components/admin/FeaturePanels/StudentDetailsPanel";
+import { ParentsPanel } from "@/components/admin/FeaturePanels/ParentsPanel";
 import GatePassHistoryPanel from "@/components/admin/FeaturePanels/GatePassHistoryPanel";
 import { User } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
@@ -18,7 +19,8 @@ const TABS = [
   { id: "attendance", label: "Attendance" },
   { id: "details", label: "Details" },
   { id: "gate-passes", label: "Gate Passes" },
-].filter((tab) => (tab.id === "marks" ? moduleEnabled("tests") : tab.id === "gate-passes" ? moduleEnabled("gatePasses") : true));
+  { id: "parents", label: "Parents" },
+].filter((tab) => (tab.id === "marks" ? moduleEnabled("tests") : tab.id === "gate-passes" ? moduleEnabled("gatePasses") : tab.id === "parents" ? moduleEnabled("parents") : true));
 
 interface StudentData {
   _id: string;
@@ -115,6 +117,7 @@ export default function StudentDetailPage() {
         {activeTab === "marks" && <MarksPanel studentId={studentId} context={context} branch={student?.branch} />}
         {activeTab === "attendance" && <AttendancePanel studentId={studentId} context={context} branch={student?.branch} />}
         {activeTab === "details" && <StudentDetailsPanel studentId={studentId} context={context} />}
+        {activeTab === "parents" && <ParentsPanel studentId={studentId} studentName={student?.name ?? "this student"} />}
         {activeTab === "gate-passes" && <GatePassHistoryPanel studentId={studentId} context={context} />}
       </div>
 

@@ -10,7 +10,7 @@ export interface IUser {
   section?: string;
   password: string;
   /** "former": a student who has left. Records stay, but they can't log in and are in no class list. */
-  role: "admin" | "student" | "teacher" | "former";
+  role: "admin" | "student" | "teacher" | "parent" | "former";
   /** Schools: start year of the academic year this student's class is for. Stops a second year-end move. */
   placedFor?: number;
   leftAt?: Date | null;
@@ -34,7 +34,7 @@ const UserSchema = new Schema<IUser>(
     year: { type: Number },
     section: { type: String },
     password: { type: String, required: true },
-    role: { type: String, enum: ["admin", "student", "teacher", "former"], required: true },
+    role: { type: String, enum: ["admin", "student", "teacher", "parent", "former"], required: true },
     placedFor: { type: Number },
     leftAt: { type: Date, default: undefined },
     failedLoginAttempts: { type: Number, default: 0 },

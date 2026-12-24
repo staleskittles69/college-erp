@@ -1,3 +1,4 @@
+import { ROLES } from "@/lib/authConfig";
 import { z } from "zod";
 import { route } from "@/server/http/route";
 import { bellFor } from "@/server/notifications/repository";
@@ -10,4 +11,4 @@ const Query = z.object({
   before: z.coerce.date().optional().catch(undefined),
 });
 
-export const GET = route({ query: Query }, ({ auth, query }) => bellFor(auth.userId, query));
+export const GET = route({ roles: ROLES, query: Query }, ({ auth, query }) => bellFor(auth.userId, query));

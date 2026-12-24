@@ -7,7 +7,7 @@ interface AuthEventInput {
   type: AuthEventType;
   userId?: string;
   userName?: string;
-  role?: "admin" | "student" | "teacher";
+  role?: "admin" | "student" | "teacher" | "parent";
   identifier?: string;
   detail?: string;
 }

@@ -27,7 +27,7 @@ import {
 import type { Role } from "@/lib/authConfig";
 import { pathEnabled } from "@/shared/modules";
 
-// The menu, page titles and look of each portal. Everything the three portals share lives in
+// The menu, page titles and look of each portal. Everything the portals share lives in
 // PortalShell; anything that differs between them belongs here.
 
 export interface NavItem {
@@ -121,7 +121,24 @@ const ADMIN_MENU: NavItem[] = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
+const PARENT_MENU: NavItem[] = [
+  { href: "/parents", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/parents/attendance", label: "Attendance", icon: CalendarCheck },
+  { href: "/parents/grades", label: "Grades", icon: GraduationCap },
+  { href: "/parents/timetable", label: "Timetable", icon: CalendarDays },
+  { href: "/parents/announcements", label: "Announcements", icon: Bell },
+  { href: "/parents/fees", label: "Payment Due", icon: Wallet },
+  { href: "/parents/settings", label: "Settings", icon: Settings },
+];
+
 export const PORTALS: Record<Role, PortalConfig> = {
+  parent: {
+    home: "/parents",
+    roleLabel: "Parent",
+    menu: enabledItems(PARENT_MENU),
+    titles: titlesFromMenu(PARENT_MENU),
+    defaultTitle: "Parent Portal",
+  },
   student: {
     home: "/student",
     roleLabel: "Student",

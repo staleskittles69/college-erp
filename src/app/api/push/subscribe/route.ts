@@ -1,3 +1,4 @@
+import { ROLES } from "@/lib/authConfig";
 import { z } from "zod";
 import { route } from "@/server/http/route";
 import { removeSubscription, saveSubscription } from "@/server/notifications/push";
@@ -12,12 +13,12 @@ const subscribeBody = z.object({
 });
 
 // Turns phone notifications on for this device (tied to the current login).
-export const POST = route({ body: subscribeBody, bodyError: "Invalid push subscription" }, async ({ auth, body }) => {
+export const POST = route({ roles: ROLES, body: subscribeBody, bodyError: "Invalid push subscription" }, async ({ auth, body }) => {
   await saveSubscription(auth, body);
   return { success: true };
 });
 
-export const DELETE = route({ body: z.object({ endpoint }) }, async ({ auth, body }) => {
+export const DELETE = route({ roles: ROLES, body: z.object({ endpoint }) }, async ({ auth, body }) => {
   await removeSubscription(auth.userId, body.endpoint);
   return { success: true };
 });
