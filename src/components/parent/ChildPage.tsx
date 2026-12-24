@@ -34,7 +34,7 @@ export function ChildPage({ children }: { children: (child: Child) => ReactNode 
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2" data-tour="child-picker">
+      <div className="flex flex-wrap items-center gap-2 print:hidden" data-tour="child-picker">
         {childList.length > 1 ? (
           childList.map((child) => (
             <button

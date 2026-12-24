@@ -3,6 +3,7 @@ import type { IUser } from "@/models/User";
 import User from "@/models/User";
 import Student from "@/models/Student";
 import { YEARS, isClassInBranch, yearLabel } from "@/lib/academics";
+import { yearName } from "@/lib/terms";
 import { collegeDateISO } from "@/lib/utils";
 import { SCHOOL_STAGES } from "@/shared/departments";
 import { IS_SCHOOL } from "@/shared/institution";
@@ -34,7 +35,6 @@ export function targetYear(today: Date = new Date()): number {
   return month >= 10 ? year + 1 : year;
 }
 
-const yearName = (start: number) => `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
 const waitingFor = (target: number) => ({ role: "student", $or: [{ placedFor: { $lt: target } }, { placedFor: null }] });
 
 /** Where this class can go: one stage normally, a choice of streams for Class 11, or leaving. */

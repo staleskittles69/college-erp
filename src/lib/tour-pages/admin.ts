@@ -1,4 +1,5 @@
 // Per-page tours for the admin panel. The data-tour="…" markers these point at live in each page's JSX.
+import { IS_SCHOOL } from "@/shared/institution";
 import type { PageTour, TourStep } from "../tour-steps";
 import { BREADCRUMB, tourTarget } from "./shared";
 
@@ -12,13 +13,15 @@ const MARKS_STEPS: TourStep[] = [
   {
     element: tourTarget("marks-add"),
     title: "+ Add Marks",
-    description: "Opens a small form: pick the subject and exam type (Mid Term, Final, Assignment, Quiz or Practical), enter the marks obtained and the maximum, then save.",
+    description: "Opens a small form: pick the subject and exam type, enter the marks obtained and the maximum, then save.",
     optional: true,
   },
   {
     element: tourTarget("marks-summary"),
     title: "Marks summary",
-    description: "Records = how many marks entries this student has. Subjects = how many different subjects. CGPA = their overall grade point out of 10.",
+    description: IS_SCHOOL
+      ? "Records = how many marks entries this student has this school year. Subjects = how many different subjects."
+      : "Records = how many marks entries this student has. Subjects = how many different subjects. CGPA = their overall grade point out of 10.",
     optional: true,
   },
   {

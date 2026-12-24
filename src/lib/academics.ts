@@ -6,7 +6,7 @@ import { IS_SCHOOL } from "../shared/institution";
 export const BRANCHES = DEFAULT_DEPARTMENTS.map((department) => department.name);
 // Years of study in a college. In a school these are the classes, Nursery (1) to Class 12 (15).
 export const YEARS = Array.from({ length: IS_SCHOOL ? 15 : 4 }, (_, index) => index + 1);
-export const BACKLOG_FAIL_THRESHOLD_PCT = 40;
+export const BACKLOG_FAIL_THRESHOLD_PCT = IS_SCHOOL ? 33 : 40;
 export const LOW_ATTENDANCE_THRESHOLD_PCT = 75;
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const PERIODS = IS_SCHOOL ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4, 5, 6];

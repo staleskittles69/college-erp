@@ -1,7 +1,7 @@
 "use client";
 
 import { GraduationCap } from "lucide-react";
-import { GRADE_COLORS, calcGrade } from "@/lib/grades";
+import { gradeColor, gradeFor } from "@/lib/grades";
 import { useFetch } from "@/hooks/useFetch";
 import type { RecordViewProps } from "./types";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -13,6 +13,8 @@ interface MarkRecord {
   examType: string;
   obtained: number;
   max: number;
+  /** Schools only. */
+  term?: 1 | 2;
 }
 
 export function GradesView({ url, subtitle, emptyText }: RecordViewProps) {
@@ -48,19 +50,19 @@ export function GradesView({ url, subtitle, emptyText }: RecordViewProps) {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {marks.map((row) => {
-                const grade = calcGrade(row.obtained, row.max);
+                const grade = gradeFor(row.obtained, row.max);
                 const pct = Math.round((row.obtained / row.max) * 100);
                 return (
                   <tr key={row.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-3.5 font-medium text-gray-800">{row.subject}</td>
-                    <td className="px-6 py-3.5 text-gray-500 text-xs">{row.examType}</td>
+                    <td className="px-6 py-3.5 text-gray-500 text-xs">{row.examType}{row.term ? `, Term ${row.term}` : ""}</td>
                     <td className="px-6 py-3.5">
                       <span className="text-gray-800 font-medium">{row.obtained}</span>
                       <span className="text-gray-400">/{row.max}</span>
                       <span className="text-gray-400 text-xs ml-1">({pct}%)</span>
                     </td>
                     <td className="px-6 py-3.5">
-                      <span className={`px-2.5 py-0.5 rounded text-xs font-semibold ${GRADE_COLORS[grade] ?? "bg-gray-100 text-gray-600"}`}>
+                      <span className={`px-2.5 py-0.5 rounded text-xs font-semibold ${gradeColor(grade)}`}>
                         {grade}
                       </span>
                     </td>

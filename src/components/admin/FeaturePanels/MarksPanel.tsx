@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { GRADE_COLORS, calcGrade, computeCGPA } from "@/lib/grades";
+import { TEST_TYPES } from "@/lib/academics";
+import { computeCGPA, gradeColor, gradeFor } from "@/lib/grades";
+import { currentTerm } from "@/lib/terms";
+import { IS_SCHOOL } from "@/shared/institution";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 
 interface MarkRecord {
@@ -10,6 +13,7 @@ interface MarkRecord {
   examType: string;
   obtained: number;
   max: number;
+  term?: 1 | 2;
 }
 
 interface MarksPanelProps {
@@ -18,7 +22,8 @@ interface MarksPanelProps {
   branch?: string;
 }
 
-const EMPTY_FORM = { subject: "", examType: "Mid Term", obtained: "", max: "100" };
+const EXAM_TYPES = IS_SCHOOL ? TEST_TYPES : ["Mid Term", "Final", "Assignment", "Quiz", "Practical"];
+const EMPTY_FORM = { subject: "", examType: EXAM_TYPES[0], obtained: "", max: "100", term: "" };
 
 export default function MarksPanel({ studentId = "", context, branch }: MarksPanelProps) {
   const [marks, setMarks] = useState<MarkRecord[]>([]);
@@ -59,6 +64,7 @@ export default function MarksPanel({ studentId = "", context, branch }: MarksPan
           examType: form.examType,
           obtained: Number(form.obtained),
           max: Number(form.max),
+          ...(IS_SCHOOL && { term: Number(form.term || currentTerm().term) }),
         }),
       });
       if (!response.ok) {
@@ -99,11 +105,11 @@ export default function MarksPanel({ studentId = "", context, branch }: MarksPan
 
       {/* Summary */}
       {marks.length > 0 && (
-        <div className="grid grid-cols-3 gap-4 px-6 py-4 border-b border-gray-100" data-tour="marks-summary">
+        <div className={`grid ${IS_SCHOOL ? "grid-cols-2" : "grid-cols-3"} gap-4 px-6 py-4 border-b border-gray-100`} data-tour="marks-summary">
           {[
             { label: "Records", value: marks.length, color: "text-orange-600 bg-orange-50" },
             { label: "Subjects", value: subjectCount, color: "text-orange-600 bg-orange-50" },
-            { label: "CGPA", value: cgpa != null ? cgpa.toFixed(2) : "—", color: "text-emerald-600 bg-emerald-50" },
+            ...(IS_SCHOOL ? [] : [{ label: "CGPA", value: cgpa != null ? cgpa.toFixed(2) : "—", color: "text-emerald-600 bg-emerald-50" }]),
           ].map((stat) => (
             <div key={stat.label} className={`rounded-lg px-4 py-3 ${stat.color}`}>
               <p className="text-xl font-bold">{stat.value}</p>
@@ -138,13 +144,22 @@ export default function MarksPanel({ studentId = "", context, branch }: MarksPan
                 onChange={(e) => setForm({ ...form, examType: e.target.value })}
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 text-gray-600"
               >
-                <option>Mid Term</option>
-                <option>Final</option>
-                <option>Assignment</option>
-                <option>Quiz</option>
-                <option>Practical</option>
+                {EXAM_TYPES.map((examType) => <option key={examType}>{examType}</option>)}
               </select>
             </div>
+            {IS_SCHOOL && (
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Term</label>
+                <select
+                  value={form.term || currentTerm().term}
+                  onChange={(e) => setForm({ ...form, term: e.target.value })}
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 text-gray-600"
+                >
+                  <option value={1}>Term 1</option>
+                  <option value={2}>Term 2</option>
+                </select>
+              </div>
+            )}
             <div className="flex gap-2">
               <div className="flex-1">
                 <label className="block text-xs font-medium text-gray-600 mb-1">Obtained</label>
@@ -206,17 +221,17 @@ export default function MarksPanel({ studentId = "", context, branch }: MarksPan
               <tr><td colSpan={5} className="px-6 py-8 text-center text-sm text-gray-400">No marks added yet.</td></tr>
             ) : (
               marks.map((row) => {
-                const grade = calcGrade(row.obtained, row.max);
+                const grade = gradeFor(row.obtained, row.max);
                 return (
                   <tr key={row.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-6 py-3.5 font-medium text-gray-800">{row.subject}</td>
-                    <td className="px-6 py-3.5 text-gray-500 text-xs">{row.examType}</td>
+                    <td className="px-6 py-3.5 text-gray-500 text-xs">{row.examType}{row.term ? `, Term ${row.term}` : ""}</td>
                     <td className="px-6 py-3.5">
                       <span className="text-gray-800 font-medium">{row.obtained}</span>
                       <span className="text-gray-400">/{row.max}</span>
                     </td>
                     <td className="px-6 py-3.5">
-                      <span className={`px-2.5 py-0.5 rounded text-xs font-semibold ${GRADE_COLORS[grade] ?? "bg-gray-100 text-gray-600"}`}>
+                      <span className={`px-2.5 py-0.5 rounded text-xs font-semibold ${gradeColor(grade)}`}>
                         {grade}
                       </span>
                     </td>

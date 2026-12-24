@@ -21,6 +21,8 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* "contents" leaves the layout alone; both bars disappear when a page is printed. */}
+      <div className="contents print:hidden">
       <PortalSidebar
         portal={portal}
         collapsed={collapsed}
@@ -30,7 +32,9 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
         name={name}
         email={user?.email ?? ""}
       />
-      <div className={`flex flex-col min-h-screen transition-all duration-300 ${collapsed ? "md:ml-20" : "md:ml-64"}`}>
+      </div>
+      <div className={`flex flex-col min-h-screen transition-all duration-300 print:!ml-0 ${collapsed ? "md:ml-20" : "md:ml-64"}`}>
+        <div className="contents print:hidden">
         <PortalNavbar
           portal={portal}
           name={name}
@@ -38,7 +42,8 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
           onLogout={logout}
           leading={role === "admin" ? <AdminStudentSearch /> : undefined}
         />
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        </div>
+        <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
       </div>
       <ProductTour role={role} />
     </div>

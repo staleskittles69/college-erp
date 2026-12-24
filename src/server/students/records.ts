@@ -6,6 +6,7 @@ import HostelBooking, { IHostelBooking } from "@/models/HostelBooking";
 import HostelRoom from "@/models/HostelRoom";
 import Marks from "@/models/Marks";
 import Notification from "@/models/Notification";
+import ReportCard from "@/models/ReportCard";
 import { unlinkChild } from "@/server/parents/repository";
 import TransportBooking, { ITransportBooking } from "@/models/TransportBooking";
 
@@ -14,7 +15,7 @@ import TransportBooking, { ITransportBooking } from "@/models/TransportBooking";
 /**
  * Removes everything that belongs only to this student (`userId` is their User id), for when an
  * admin deletes them: their hostel bed and bus seat are given back, and their fee dues, attendance,
- * marks, gate passes and notifications are deleted, along with parent logins that have no other child. Shared records — queries, messages, forum
+ * marks, report cards, gate passes and notifications are deleted, along with parent logins that have no other child. Shared records — queries, messages, forum
  * posts — and the audit and login history are kept.
  */
 export async function deleteStudentRecords(userId: string): Promise<void> {
@@ -31,6 +32,7 @@ export async function deleteStudentRecords(userId: string): Promise<void> {
     FeeDue.deleteMany({ userId }),
     Attendance.deleteMany({ studentId: userId }),
     Marks.deleteMany({ studentId: userId }),
+    ReportCard.deleteMany({ studentId: userId }),
     GatePass.deleteMany({ userId }),
     Notification.deleteMany({ recipientUserId: userId }),
     unlinkChild(userId),

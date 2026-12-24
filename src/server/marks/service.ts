@@ -1,12 +1,20 @@
 import type { JwtPayload } from "@/lib/jwt";
+import { currentTerm } from "@/lib/terms";
+import { IS_SCHOOL } from "@/shared/institution";
 import { logAudit } from "@/server/audit/log";
+import { conflict } from "@/server/http/errors";
 import { createMark, deleteMark } from "./repository";
 
 export async function addMark(
   actor: JwtPayload,
-  input: { studentId: string; subject: string; examType: string; obtained: number; max: number }
+  input: { studentId: string; subject: string; examType: string; obtained: number; max: number; term?: 1 | 2 }
 ) {
-  const mark = await createMark(input);
+  const { term, ...details } = input;
+  const now = currentTerm();
+  const mark = await createMark(IS_SCHOOL ? { ...details, academicYear: now.academicYear, term: term ?? now.term } : details).catch((error) => {
+    if (error?.code === 11000) throw conflict(`${input.examType} marks in ${input.subject} are already entered for this term. Delete them first to change them.`);
+    throw error;
+  });
   await logAudit(
     actor,
     "create",

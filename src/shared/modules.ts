@@ -7,8 +7,12 @@
 // notifications, audit log, settings) is always on.
 // Safe for the browser and the Edge middleware: no database or Node-only imports.
 
+import { IS_SCHOOL } from "./institution";
+
 interface ModuleInfo {
   label: string;
+  /** Only school copies have it, whatever the plan. */
+  schoolOnly?: boolean;
   /** Pages and APIs that belong to this module, including everything under them. */
   paths: string[];
 }
@@ -24,6 +28,8 @@ export const MODULES = {
       "/student/grades",
       "/api/tests",
       "/api/admin/marks",
+      "/teachers/marks",
+      "/api/teachers/marks",
       "/api/admin/at-risk/backlogs",
       "/api/students/me/marks",
       "/parents/grades",
@@ -37,6 +43,19 @@ export const MODULES = {
   parents: {
     label: "Parent portal",
     paths: ["/parents", "/api/parents", "/api/admin/parents"],
+  },
+  reportCards: {
+    label: "Report cards",
+    schoolOnly: true,
+    paths: [
+      "/admin/report-cards",
+      "/teachers/report-cards",
+      "/student/report-cards",
+      "/parents/report-cards",
+      "/api/report-cards",
+      "/api/students/me/report-cards",
+      "/api/parents/me/report-cards",
+    ],
   },
   classwork: {
     label: "Assignments and resources",
@@ -90,7 +109,7 @@ const SHARED_PATHS: { path: string; anyOf: ModuleId[] }[] = [
 ];
 
 const BASIC: ModuleId[] = ["tests", "queries"];
-const STANDARD: ModuleId[] = [...BASIC, "parents", "classwork", "leave", "messages"];
+const STANDARD: ModuleId[] = [...BASIC, "parents", "reportCards", "classwork", "leave", "messages"];
 
 export const PLANS: Record<"basic" | "standard" | "premium", ModuleId[]> = {
   basic: BASIC,
@@ -117,8 +136,13 @@ export function resolveModules(plan: string | undefined, extras: string | undefi
 const ENABLED = resolveModules(process.env.NEXT_PUBLIC_PLAN, process.env.NEXT_PUBLIC_EXTRA_MODULES);
 
 export function moduleEnabled(id: ModuleId): boolean {
-  return ENABLED.has(id);
+  const { schoolOnly }: ModuleInfo = MODULES[id];
+  return ENABLED.has(id) && (IS_SCHOOL || !schoolOnly);
 }
+
+// Parts of a module that only school copies have. In colleges only an admin enters marks.
+const SCHOOL_ONLY_PATHS = ["/teachers/marks", "/api/teachers/marks"];
+const isUnder = (path: string, parent: string) => path === parent || path.startsWith(`${parent}/`);
 
 const PATH_RULES = [
   ...MODULE_IDS.flatMap((id) => MODULES[id].paths.map((path) => ({ path: path as string, anyOf: [id] }))),
@@ -131,7 +155,8 @@ const PATH_RULES = [
  */
 export function pathEnabled(href: string): boolean {
   const path = href.split(/[?#]/)[0];
-  return PATH_RULES.filter((rule) => path === rule.path || path.startsWith(`${rule.path}/`)).every((rule) =>
+  if (!IS_SCHOOL && SCHOOL_ONLY_PATHS.some((parent) => isUnder(path, parent))) return false;
+  return PATH_RULES.filter((rule) => isUnder(path, rule.path)).every((rule) =>
     rule.anyOf.some(moduleEnabled),
   );
 }

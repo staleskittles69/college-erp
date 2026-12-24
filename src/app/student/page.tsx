@@ -6,6 +6,7 @@ import { TodayClasses } from "@/components/student/TodayClasses";
 import { UpcomingTests } from "@/components/student/UpcomingTests";
 import { NoticeBoard } from "@/components/student/NoticeBoard";
 import { PaymentDue } from "@/components/student/PaymentDue";
+import { IS_SCHOOL } from "@/shared/institution";
 import { moduleEnabled, pathEnabled } from "@/shared/modules";
 
 function SectionHeader({ title }: { title: string }) {
@@ -28,7 +29,7 @@ export default function StudentDashboardPage() {
           <div className="animate-slide-up" data-tour="attendance-card">
             <AttendanceSummary />
           </div>
-          {moduleEnabled("tests") && (
+          {moduleEnabled("tests") && !IS_SCHOOL && (
             <div className="animate-slide-up-1" data-tour="cgpa-card">
               <CGPA />
             </div>

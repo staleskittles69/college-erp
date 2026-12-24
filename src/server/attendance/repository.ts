@@ -1,3 +1,6 @@
+import { termDates } from "@/lib/terms";
+import { academicStartYear } from "@/lib/utils/rollNumber";
+import { IS_SCHOOL } from "@/shared/institution";
 import Attendance, { IAttendance } from "@/models/Attendance";
 import User from "@/models/User";
 import { LOW_ATTENDANCE_THRESHOLD_PCT } from "@/lib/academics";
@@ -97,8 +100,12 @@ export interface LowAttendanceRow {
 }
 
 /** Students whose overall attendance is below the threshold, worst first. */
+/** Schools start fresh each April, so totals only count this school year's registers. */
+const thisYear = () => (IS_SCHOOL ? { date: { $gte: termDates(academicStartYear(), 1).from } } : {});
+
 export function findLowAttendance() {
   return Attendance.aggregate<LowAttendanceRow>([
+    ...(IS_SCHOOL ? [{ $match: thisYear() }] : []),
     {
       $group: {
         _id: "$studentId",
@@ -133,5 +140,5 @@ export function findLowAttendance() {
 
 /** Subject + status of every record for one student, for summarizeAttendance(). */
 export function attendanceForProgress(studentUserId: string) {
-  return Attendance.find({ studentId: studentUserId }).select("subject status").lean<IAttendance[]>();
+  return Attendance.find({ studentId: studentUserId, ...thisYear() }).select("subject status").lean<IAttendance[]>();
 }

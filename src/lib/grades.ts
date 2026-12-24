@@ -1,3 +1,5 @@
+import { IS_SCHOOL } from "@/shared/institution";
+
 export const GRADE_COLORS: Record<string, string> = {
   "A+": "bg-emerald-100 text-emerald-700",
   A: "bg-green-100 text-green-700",
@@ -7,6 +9,28 @@ export const GRADE_COLORS: Record<string, string> = {
   C: "bg-orange-100 text-orange-700",
   D: "bg-red-100 text-red-700",
 };
+
+const SCHOOL_BANDS: [number, string][] = [[91, "A1"], [81, "A2"], [71, "B1"], [61, "B2"], [51, "C1"], [41, "C2"], [33, "D"]];
+const SCHOOL_COLORS: Record<string, string> = {
+  A1: "bg-emerald-100 text-emerald-700",
+  A2: "bg-green-100 text-green-700",
+  B1: "bg-blue-100 text-blue-700",
+  B2: "bg-blue-50 text-blue-600",
+  C1: "bg-yellow-100 text-yellow-700",
+  C2: "bg-orange-100 text-orange-700",
+  D: "bg-orange-100 text-orange-700",
+  E: "bg-red-100 text-red-700",
+};
+
+/** School grade, A1 (91 and up) to E (below 33, not passed). Uses the percentage to one decimal, as shown on screen. */
+export function schoolGrade(obtained: number, max: number): string {
+  const pct = Math.round((obtained / max) * 1000) / 10;
+  return SCHOOL_BANDS.find(([from]) => pct >= from)?.[1] ?? "E";
+}
+
+/** The grade this institution uses. */
+export const gradeFor = (obtained: number, max: number) => (IS_SCHOOL ? schoolGrade(obtained, max) : calcGrade(obtained, max));
+export const gradeColor = (grade: string) => (IS_SCHOOL ? SCHOOL_COLORS : GRADE_COLORS)[grade] ?? "bg-gray-100 text-gray-600";
 
 export function calcGrade(obtained: number, max: number): string {
   const pct = (obtained / max) * 100;

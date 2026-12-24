@@ -20,6 +20,8 @@ const MarkBody = z.object({
   examType: z.string().min(1),
   obtained: z.coerce.number().min(0),
   max: z.coerce.number().positive(),
+  // Schools only; the current term when left out.
+  term: z.union([z.literal(1), z.literal(2)]).optional(),
 });
 
 // POST /api/admin/marks
