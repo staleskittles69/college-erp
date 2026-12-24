@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { AlertTriangle, Phone, Mail } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { LOW_ATTENDANCE_THRESHOLD_PCT } from "@/lib/academics";
+import { moduleEnabled } from "@/shared/modules";
 
 function titleCase(slug: string) {
   return slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
@@ -191,39 +192,41 @@ export default function TeacherStudentProfilePage() {
         )}
       </SectionCard>
 
-      <SectionCard title="Marks">
-        {marks.subjects.length === 0 ? (
-          <p className="px-6 py-10 text-center text-sm text-gray-400">No marks have been recorded yet.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-100">
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Subject</th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Exams</th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">%</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {marks.subjects.map((row) => (
-                  <tr key={row.subject}>
-                    <td className="px-6 py-3 font-medium text-gray-800">{row.subject}</td>
-                    <td className="px-6 py-3 text-gray-500 text-xs">
-                      {row.exams.map((exam) => `${exam.examType}: ${exam.obtained}/${exam.max}`).join(" · ")}
-                    </td>
-                    <td className="px-6 py-3 text-right text-gray-500">{row.obtained}/{row.max}</td>
-                    <td className={`px-6 py-3 text-right font-semibold ${row.backlog ? "text-red-600" : "text-gray-800"}`}>
-                      {formatPct(row.pct)}
-                      {row.backlog && <span className="ml-2 text-[10px] font-semibold uppercase text-red-600">Backlog</span>}
-                    </td>
+      {moduleEnabled("tests") && (
+        <SectionCard title="Marks">
+          {marks.subjects.length === 0 ? (
+            <p className="px-6 py-10 text-center text-sm text-gray-400">No marks have been recorded yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-100">
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Subject</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Exams</th>
+                    <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</th>
+                    <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">%</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </SectionCard>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {marks.subjects.map((row) => (
+                    <tr key={row.subject}>
+                      <td className="px-6 py-3 font-medium text-gray-800">{row.subject}</td>
+                      <td className="px-6 py-3 text-gray-500 text-xs">
+                        {row.exams.map((exam) => `${exam.examType}: ${exam.obtained}/${exam.max}`).join(" · ")}
+                      </td>
+                      <td className="px-6 py-3 text-right text-gray-500">{row.obtained}/{row.max}</td>
+                      <td className={`px-6 py-3 text-right font-semibold ${row.backlog ? "text-red-600" : "text-gray-800"}`}>
+                        {formatPct(row.pct)}
+                        {row.backlog && <span className="ml-2 text-[10px] font-semibold uppercase text-red-600">Backlog</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </SectionCard>
+      )}
 
       <SectionCard title="Contact">
         {!hasAnyContact ? (

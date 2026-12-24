@@ -6,6 +6,7 @@ import type { JwtPayload } from "@/lib/jwt";
 import type { Role } from "@/lib/authConfig";
 import { limitWrites, WriteLimitName } from "@/server/http/rateLimit";
 import { reportError } from "@/lib/reportError";
+import { pathEnabled } from "@/shared/modules";
 import { HttpError } from "./errors";
 
 type Schema = z.ZodType;
@@ -39,6 +40,7 @@ export interface RouteContext<B, Q, P, A> {
 
 type Handler<B, Q, P, A> = (ctx: RouteContext<B, Q, P, A>) => Promise<Response | unknown>;
 
+const MODULE_OFF = "This feature isn't switched on for your institution";
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function fail(status: number, error: string, extra: Record<string, unknown> = {}, headers?: Record<string, string>) {
@@ -72,6 +74,7 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
           if (!auth) return fail(401, "Unauthorized");
           if (options.roles && !options.roles.includes(auth.role)) return fail(403, "Forbidden");
         }
+        if (!pathEnabled(request.nextUrl.pathname)) return fail(403, MODULE_OFF);
 
         await connectDB();
 
@@ -123,7 +126,7 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
 
 /**
  * Wraps an App Router handler with everything every API route needs, in this order:
- * session check (401) → role check (403) → database connection → write rate limit (429) →
+ * session check (401) → role check (403) → module switched on (403) → database connection → write rate limit (429) →
  * params / query / JSON body validation (400) → the handler → error mapping.
  *
  * The handler returns either a Response or plain data (sent as JSON with status 200), and can

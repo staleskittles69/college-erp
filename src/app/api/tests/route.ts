@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { route } from "@/server/http/route";
 import { jsonObject } from "@/server/http/schemas";
-import { HttpError } from "@/server/http/errors";
+import { ensure, forbidden, HttpError } from "@/server/http/errors";
 import { listTests, scheduleSeries, scheduleTest } from "@/server/tests/service";
+import { moduleEnabled } from "@/shared/modules";
 import { SeriesBody, TestBody } from "@/server/tests/schemas";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ function parse<T extends z.ZodType>(schema: T, body: unknown): z.output<T> {
 
 // { bulk: [...] } schedules a linked series; anything else is a single test.
 export const POST = route({ roles: ["admin", "teacher"], body: jsonObject }, ({ auth, body }) => {
+  // Teachers only set assignments, which come with the classwork module.
+  ensure(auth.role === "admin" || moduleEnabled("classwork"), forbidden());
   if (Array.isArray(body.bulk)) {
     const series = parse(SeriesBody, body);
     return scheduleSeries(auth, series.seriesLabel, series.testType, series.rows);

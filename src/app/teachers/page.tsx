@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Users, BookOpen, ClipboardList, Bell, CalendarDays, Clock, Inbox } from "lucide-react";
 import { PERIOD_TIMES, formatPeriodTime, isAttendanceWindowOpen, teacherAttendanceUrl } from "@/lib/academics";
 import { timeAgo } from "@/lib/format/date";
+import { moduleEnabled } from "@/shared/modules";
 
 interface TeacherStats {
   studentCount: number;
@@ -97,7 +98,9 @@ export default function TeacherDashboardPage() {
     { label: "Pending Assignments", value: stats ? String(stats.pendingAssignments) : "—", icon: ClipboardList, color: "bg-amber-50 text-amber-600", tour: "stat-pending" },
     { label: "Open Queries",       value: stats ? String(stats.openQueries) : "—",    icon: Inbox,         color: "bg-blue-50 text-blue-600",     tour: "stat-queries" },
     { label: "Active Notices",     value: noticeCount !== null ? String(noticeCount) : "—", icon: Bell,    color: "bg-purple-50 text-purple-600", tour: "stat-notices" },
-  ];
+  ].filter((card) =>
+    card.tour === "stat-pending" ? moduleEnabled("classwork") : card.tour === "stat-queries" ? moduleEnabled("queries") : true
+  );
 
   return (
     <div className="space-y-8">

@@ -10,13 +10,14 @@ import StudentDetailsPanel from "@/components/admin/FeaturePanels/StudentDetails
 import GatePassHistoryPanel from "@/components/admin/FeaturePanels/GatePassHistoryPanel";
 import { User } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
+import { moduleEnabled } from "@/shared/modules";
 
 const TABS = [
   { id: "marks", label: "Marks" },
   { id: "attendance", label: "Attendance" },
   { id: "details", label: "Details" },
   { id: "gate-passes", label: "Gate Passes" },
-];
+].filter((tab) => (tab.id === "marks" ? moduleEnabled("tests") : tab.id === "gate-passes" ? moduleEnabled("gatePasses") : true));
 
 interface StudentData {
   _id: string;
@@ -42,7 +43,7 @@ export default function StudentDetailPage() {
   const context = `${branchLabel} · ${yearLabel} · ${sectionLabel}`;
 
   const { data: student, loading } = useFetch<StudentData | null>(`/api/students/${studentId}`, null);
-  const [activeTab, setActiveTab] = useState("marks");
+  const [activeTab, setActiveTab] = useState(TABS[0].id);
 
   // Links can open a specific tab with ?tab=…, e.g. "View history" on the Gate Passes page.
   useEffect(() => {

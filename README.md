@@ -221,6 +221,9 @@ Set these in `.env.local` for local development, and in your hosting provider's 
 | `MONGODB_URI` | Yes | MongoDB connection string, e.g. `mongodb://localhost:27017/college-erp` or an Atlas URI |
 | `JWT_SECRET` | Yes | A long random string used to sign and verify JWTs (generate one with the command in `.env.example`). How long a login lasts is set per role in `src/lib/authConfig.ts` |
 | `NODE_ENV` | No | `development` / `production` |
+| `NEXT_PUBLIC_INSTITUTION_TYPE` | No | `college` (default) or `school` |
+| `NEXT_PUBLIC_PLAN` | No | Which modules are switched on: `basic`, `standard` or `premium` (default, everything). Plans are defined in `src/shared/modules.ts` |
+| `NEXT_PUBLIC_EXTRA_MODULES` | No | Modules to add to a smaller plan, separated by commas, e.g. `transport,hostel` |
 | `NEXT_PUBLIC_SENTRY_DSN` | No | Sends server and browser errors to Sentry. Without it, Sentry is left out of the build entirely |
 | `DEMO_OFFLINE` | No | `1` for an offline demo: uploads go to `public/uploads` instead of Vercel Blob, and Vercel Analytics is off. Never set in production |
 | `TRUSTED_PROXY_HOPS` | No | Self-hosting only. Number of proxies in front of the app (default `1`; `2` for Cloudflare → Caddy). Login limits take the visitor's address from that many entries from the right of `X-Forwarded-For`, so the proxy must set that header and the app's port must not be reachable except through the proxy |

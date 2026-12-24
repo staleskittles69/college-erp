@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
+import { moduleEnabled, pathEnabled } from "@/shared/modules";
 
 /** One branch's card on the dashboard (from /api/admin/stats). */
 interface BranchStats {
@@ -41,11 +42,11 @@ const QUICK_LINKS = [
   { label: "Post Announcement", href: "/admin/announcements", icon: Bell },
   { label: "Edit Timetable", href: "/admin/timetable", icon: Calendar },
   { label: "Add Student", href: "/admin/students", icon: Users },
-];
+].filter((link) => pathEnabled(link.href));
 
 export default function AdminDashboard() {
   const { data: stats } = useFetch<Stats | null>("/api/admin/stats", null);
-  const { data: tests, loading: testsLoading } = useFetch<unknown[]>("/api/tests", []);
+  const { data: tests, loading: testsLoading } = useFetch<unknown[]>(moduleEnabled("tests") ? "/api/tests" : null, []);
   const testCount = testsLoading ? null : tests.length;
 
   const statCards = [
@@ -53,7 +54,7 @@ export default function AdminDashboard() {
     { label: "Branches", value: stats ? String(stats.totalBranches) : "—", icon: Building2, color: "bg-orange-50 text-orange-600", tour: "stat-branches" },
     { label: "Active Notices", value: stats ? String(stats.noticeCount) : "—", icon: Bell, color: "bg-amber-50 text-amber-600", tour: "stat-notices" },
     { label: "Tests Scheduled", value: testCount !== null ? String(testCount) : "—", icon: ClipboardList, color: "bg-green-50 text-green-600", tour: "stat-tests" },
-  ];
+  ].filter((card) => card.tour !== "stat-tests" || moduleEnabled("tests"));
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">

@@ -1,0 +1,125 @@
+// The parts of the ERP an institution can have switched on or off, and the plans that bundle them.
+// Set per deployment with NEXT_PUBLIC_PLAN and NEXT_PUBLIC_EXTRA_MODULES (see .env.example); leaving
+// both out switches everything on. Changing them needs a redeploy. Switching a module off hides its
+// pages and refuses its APIs, but never deletes its data.
+//
+// Anything not listed here (students, teachers, classes, timetable, attendance, announcements,
+// notifications, audit log, settings) is always on.
+// Safe for the browser and the Edge middleware: no database or Node-only imports.
+
+interface ModuleInfo {
+  label: string;
+  /** Pages and APIs that belong to this module, including everything under them. */
+  paths: string[];
+}
+
+export const MODULES = {
+  tests: {
+    label: "Tests and marks",
+    paths: [
+      "/admin/tests",
+      "/admin/marks",
+      // Tests and assignments are the same records, so students see both on this page.
+      "/student/assignments",
+      "/student/grades",
+      "/api/tests",
+      "/api/admin/marks",
+      "/api/admin/at-risk/backlogs",
+      "/api/students/me/marks",
+    ],
+  },
+  queries: {
+    label: "Queries",
+    paths: ["/admin/queries", "/teachers/queries", "/student/queries", "/api/queries"],
+  },
+  classwork: {
+    label: "Assignments and resources",
+    paths: ["/teachers/assignments", "/teachers/resources", "/student/resources", "/api/resources", "/api/upload"],
+  },
+  leave: {
+    label: "Staff leave and cover",
+    paths: ["/admin/leave", "/teachers/leave", "/api/admin/leave", "/api/teachers/leave"],
+  },
+  messages: {
+    label: "Staff messages",
+    paths: ["/admin/messages", "/teachers/messages", "/api/messages", "/api/staff/directory"],
+  },
+  forums: {
+    label: "Forums",
+    paths: ["/admin/forums", "/teachers/forums", "/student/forums", "/api/forums"],
+  },
+  gatePasses: {
+    label: "Gate passes",
+    paths: [
+      "/admin/gate-passes",
+      "/teachers/gate-passes",
+      "/student/gate-pass",
+      "/api/gate-passes",
+      "/api/admin/gate-passes",
+      "/api/teachers/gate-passes",
+    ],
+  },
+  transport: {
+    label: "Transport",
+    paths: ["/admin/transport", "/student/transport", "/api/admin/transport", "/api/students/me/transport"],
+  },
+  hostel: {
+    label: "Hostel",
+    paths: ["/admin/hostel", "/student/hostel", "/api/admin/hostel", "/api/students/me/hostel"],
+  },
+} as const satisfies Record<string, ModuleInfo>;
+
+export type ModuleId = keyof typeof MODULES;
+export const MODULE_IDS = Object.keys(MODULES) as ModuleId[];
+
+/** Pages shared by several modules: open while any one of them is on. */
+const SHARED_PATHS: { path: string; anyOf: ModuleId[] }[] = [
+  // Fees are the hostel and transport dues.
+  { path: "/admin/fees", anyOf: ["hostel", "transport"] },
+  { path: "/student/fees", anyOf: ["hostel", "transport"] },
+  { path: "/api/admin/fees", anyOf: ["hostel", "transport"] },
+  { path: "/api/students/me/fees", anyOf: ["hostel", "transport"] },
+];
+
+const BASIC: ModuleId[] = ["tests", "queries"];
+const STANDARD: ModuleId[] = [...BASIC, "classwork", "leave", "messages"];
+
+export const PLANS: Record<"basic" | "standard" | "premium", ModuleId[]> = {
+  basic: BASIC,
+  standard: STANDARD,
+  premium: [...STANDARD, "forums", "gatePasses", "transport", "hostel"],
+};
+
+/** Turns the two settings into the modules that are on. Throws on a name it doesn't know, so a typo stops the build. */
+export function resolveModules(plan: string | undefined, extras: string | undefined): ReadonlySet<ModuleId> {
+  const planName = plan?.trim() || "premium";
+  if (!Object.keys(PLANS).includes(planName)) {
+    throw new Error(`NEXT_PUBLIC_PLAN must be one of ${Object.keys(PLANS).join(", ")}, not "${planName}"`);
+  }
+  const names = (extras ?? "").split(",").map((name) => name.trim()).filter(Boolean);
+  for (const name of names) {
+    if (!Object.keys(MODULES).includes(name)) {
+      throw new Error(`NEXT_PUBLIC_EXTRA_MODULES has an unknown module "${name}". Use: ${MODULE_IDS.join(", ")}`);
+    }
+  }
+  return new Set([...PLANS[planName as keyof typeof PLANS], ...(names as ModuleId[])]);
+}
+
+// Next only fills in NEXT_PUBLIC_ values in browser code when the full names are written out like this.
+const ENABLED = resolveModules(process.env.NEXT_PUBLIC_PLAN, process.env.NEXT_PUBLIC_EXTRA_MODULES);
+
+export function moduleEnabled(id: ModuleId): boolean {
+  return ENABLED.has(id);
+}
+
+const PATH_RULES = [
+  ...MODULE_IDS.flatMap((id) => MODULES[id].paths.map((path) => ({ path: path as string, anyOf: [id] }))),
+  ...SHARED_PATHS,
+];
+
+/** False when a page or API belongs to a module that's switched off. Query strings are ignored. */
+export function pathEnabled(href: string): boolean {
+  const path = href.split(/[?#]/)[0];
+  const rule = PATH_RULES.find((entry) => path === entry.path || path.startsWith(`${entry.path}/`));
+  return !rule || rule.anyOf.some(moduleEnabled);
+}

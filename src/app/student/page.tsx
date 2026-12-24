@@ -6,6 +6,7 @@ import { TodayClasses } from "@/components/student/TodayClasses";
 import { UpcomingTests } from "@/components/student/UpcomingTests";
 import { NoticeBoard } from "@/components/student/NoticeBoard";
 import { PaymentDue } from "@/components/student/PaymentDue";
+import { moduleEnabled, pathEnabled } from "@/shared/modules";
 
 function SectionHeader({ title }: { title: string }) {
   return (
@@ -27,16 +28,22 @@ export default function StudentDashboardPage() {
           <div className="animate-slide-up" data-tour="attendance-card">
             <AttendanceSummary />
           </div>
-          <div className="animate-slide-up-1" data-tour="cgpa-card">
-            <CGPA />
-          </div>
-          <div className="md:col-span-2 lg:col-span-1 animate-slide-up-2" data-tour="payment-due-card">
-            <PaymentDue />
-          </div>
+          {moduleEnabled("tests") && (
+            <div className="animate-slide-up-1" data-tour="cgpa-card">
+              <CGPA />
+            </div>
+          )}
+          {pathEnabled("/student/fees") && (
+            <div className="md:col-span-2 lg:col-span-1 animate-slide-up-2" data-tour="payment-due-card">
+              <PaymentDue />
+            </div>
+          )}
         </div>
-        <div className="mt-6 animate-slide-up-2" data-tour="upcoming-card">
-          <UpcomingTests />
-        </div>
+        {moduleEnabled("tests") && (
+          <div className="mt-6 animate-slide-up-2" data-tour="upcoming-card">
+            <UpcomingTests />
+          </div>
+        )}
       </div>
 
       {/* Timetable */}

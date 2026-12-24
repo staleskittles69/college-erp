@@ -6,6 +6,7 @@ import { Search, User } from "lucide-react";
 import { studentDetailUrl, yearLabel } from "@/lib/academics";
 import { BacklogsTable } from "@/components/admin/AtRisk/BacklogsTable";
 import { LowAttendanceTable } from "@/components/admin/AtRisk/LowAttendanceTable";
+import { moduleEnabled } from "@/shared/modules";
 import type { StudentSummary } from "@/shared/types";
 
 const TABS = [
@@ -52,7 +53,7 @@ export default function StudentDataPanel() {
     <div className="space-y-5">
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-gray-200" data-tour="student-panel-tabs">
-        {TABS.map((t) => (
+        {TABS.filter((t) => t.id !== "backlogs" || moduleEnabled("tests")).map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}

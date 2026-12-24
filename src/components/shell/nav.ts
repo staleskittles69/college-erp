@@ -23,6 +23,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { Role } from "@/lib/authConfig";
+import { pathEnabled } from "@/shared/modules";
 
 // The menu, page titles and look of each portal. Everything the three portals share lives in
 // PortalShell; anything that differs between them belongs here.
@@ -46,6 +47,9 @@ export interface PortalConfig {
   /** Where clicking the avatar goes, if anywhere. */
   profileHref?: string;
 }
+
+/** Drops menu items of modules this institution doesn't have. */
+const enabledItems = (menu: NavItem[]) => menu.filter((item) => pathEnabled(item.href));
 
 const titlesFromMenu = (menu: NavItem[], overrides: Record<string, string> = {}): [string, string][] => {
   const home = menu[0].href;
@@ -116,7 +120,7 @@ export const PORTALS: Record<Role, PortalConfig> = {
   student: {
     home: "/student",
     roleLabel: "Student",
-    menu: STUDENT_MENU,
+    menu: enabledItems(STUDENT_MENU),
     titles: titlesFromMenu(STUDENT_MENU, { "/student/forums": "Chat with other students. Teachers may drop in to help." }),
     defaultTitle: "Student Portal",
     profileHref: "/student/profile",
@@ -124,14 +128,14 @@ export const PORTALS: Record<Role, PortalConfig> = {
   teacher: {
     home: "/teachers",
     roleLabel: "Teacher",
-    menu: TEACHER_MENU,
+    menu: enabledItems(TEACHER_MENU),
     titles: titlesFromMenu(TEACHER_MENU),
     defaultTitle: "Teacher Portal",
   },
   admin: {
     home: "/admin",
     roleLabel: "Admin",
-    menu: ADMIN_MENU,
+    menu: enabledItems(ADMIN_MENU),
     titles: titlesFromMenu(ADMIN_MENU),
     defaultTitle: "Admin Panel",
   },
