@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { localDateISO } from "@/lib/utils";
-import { PERIODS, PERIOD_TIMES } from "@/lib/academics";
+import { PERIODS, PERIOD_TIMES, classLabel, DAILY_ATTENDANCE } from "@/lib/academics";
+import { IS_SCHOOL, TERMS } from "@/shared/institution";
 import type { StudentSummary } from "@/shared/types";
 
 interface Teaching { branch: string; year: number; sections: string[]; }
@@ -27,7 +28,8 @@ export default function AttendancePage() {
   const [year, setYear] = useState<number | "">("");
   const [section, setSection] = useState("");
   const [subject, setSubject] = useState("");
-  const [period, setPeriod] = useState<number | "">("");
+  // Schools take one register a day, so there is no period to pick.
+  const [period, setPeriod] = useState<number | "">(IS_SCHOOL ? DAILY_ATTENDANCE.period : "");
 
   const [students, setStudents] = useState<Student[]>([]);
   const [loadingStudents, setLoadingStudents] = useState(false);
@@ -178,7 +180,7 @@ export default function AttendancePage() {
         <p className="text-sm font-semibold text-gray-700 mb-4">Select Class</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
           <div>
-            <label className="text-xs text-gray-500 mb-1 block">Branch</label>
+            <label className="text-xs text-gray-500 mb-1 block">{TERMS.branch}</label>
             <select
               value={branch}
               onChange={(e) => handleBranchChange(e.target.value)}
@@ -189,7 +191,7 @@ export default function AttendancePage() {
             </select>
           </div>
           <div>
-            <label className="text-xs text-gray-500 mb-1 block">Year</label>
+            <label className="text-xs text-gray-500 mb-1 block">{TERMS.year}</label>
             <select
               value={year}
               onChange={(e) => handleYearChange(Number(e.target.value))}
@@ -197,7 +199,7 @@ export default function AttendancePage() {
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50"
             >
               <option value="">Select</option>
-              {yearsForBranch.map((yearOption) => <option key={yearOption} value={yearOption}>Year {yearOption}</option>)}
+              {yearsForBranch.map((yearOption) => <option key={yearOption} value={yearOption}>{classLabel(yearOption)}</option>)}
             </select>
           </div>
           <div>
@@ -212,7 +214,7 @@ export default function AttendancePage() {
               {sectionsForClass.map((sectionOption) => <option key={sectionOption} value={sectionOption}>{sectionOption}</option>)}
             </select>
           </div>
-          <div>
+          {!IS_SCHOOL && <div>
             <label className="text-xs text-gray-500 mb-1 block">Subject</label>
             <select
               value={subject}
@@ -223,8 +225,8 @@ export default function AttendancePage() {
               <option value="">Select</option>
               {subjects.map((subjectOption) => <option key={subjectOption} value={subjectOption}>{subjectOption}</option>)}
             </select>
-          </div>
-          <div>
+          </div>}
+          {!IS_SCHOOL && <div>
             <label className="text-xs text-gray-500 mb-1 block">Period</label>
             <select
               value={period}
@@ -236,7 +238,7 @@ export default function AttendancePage() {
                 <option key={periodOption} value={periodOption}>Period {periodOption} ({PERIOD_TIMES[periodOption]})</option>
               ))}
             </select>
-          </div>
+          </div>}
           <div>
             <label className="text-xs text-gray-500 mb-1 block">Date</label>
             <input
@@ -256,7 +258,7 @@ export default function AttendancePage() {
         {loadError && <p className="mt-3 text-xs text-red-500">{loadError}</p>}
         {!loadingStudents && alreadySaved && !submitted && students.length > 0 && (
           <p className="mt-3 text-xs text-amber-700">
-            Attendance was already taken for this period. It&apos;s shown below — saving again updates it.
+            Attendance was already taken for this {IS_SCHOOL ? "day" : "period"}. It&apos;s shown below — saving again updates it.
           </p>
         )}
       </div>
@@ -268,8 +270,8 @@ export default function AttendancePage() {
             <Users size={26} className="text-gray-400" />
           </div>
           <div>
-            <p className="font-semibold text-gray-600">No classes assigned</p>
-            <p className="text-sm text-gray-400 mt-1">Ask the admin to assign a class to your account.</p>
+            <p className="font-semibold text-gray-600">{IS_SCHOOL ? "You're not a class teacher" : "No classes assigned"}</p>
+            <p className="text-sm text-gray-400 mt-1">{IS_SCHOOL ? "Only a class teacher takes the daily register. Ask the admin to set you as one." : "Ask the admin to assign a class to your account."}</p>
           </div>
         </div>
       )}
@@ -322,7 +324,7 @@ export default function AttendancePage() {
           </div>
           <div className="px-5 py-4 border-t border-gray-100 flex items-center gap-3" data-tour="attendance-submit">
             <span className="flex-1 text-sm text-gray-700 font-medium px-1">
-              {subject} · Period {period}
+              {IS_SCHOOL ? subject : `${subject} · Period ${period}`}
             </span>
             {submitError && <p className="text-xs text-red-500 shrink-0">{submitError}</p>}
             {submitted ? (

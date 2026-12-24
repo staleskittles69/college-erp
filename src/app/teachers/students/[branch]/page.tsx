@@ -1,13 +1,8 @@
 import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { ArrowRight } from "lucide-react";
-
-const YEARS = [
-  { label: "1st Year", slug: "1st-year", subtitle: "Foundation courses — Semester 1 & 2" },
-  { label: "2nd Year", slug: "2nd-year", subtitle: "Core subjects — Semester 3 & 4" },
-  { label: "3rd Year", slug: "3rd-year", subtitle: "Specialisation begins — Semester 5 & 6" },
-  { label: "4th Year", slug: "4th-year", subtitle: "Final year & project — Semester 7 & 8" },
-];
+import { yearCards } from "@/lib/academics";
+import { TERMS } from "@/shared/institution";
 
 interface Props {
   params: { branch: string };
@@ -28,12 +23,12 @@ export default function YearSelectionPage({ params }: Props) {
       />
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">{branchLabel} — Select Year</h1>
-        <p className="text-sm text-gray-500 mt-1">Choose a year to view sections and students.</p>
+        <h1 className="text-2xl font-bold text-gray-900">{branchLabel} — Select {TERMS.year}</h1>
+        <p className="text-sm text-gray-500 mt-1">Choose a {TERMS.year.toLowerCase()} to view sections and students.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" data-tour="year-list">
-        {YEARS.map((year, yearIdx) => (
+        {yearCards(branchLabel).map((year, yearIdx) => (
           <Link
             key={year.slug}
             href={`/teachers/students/${branch}/${year.slug}`}

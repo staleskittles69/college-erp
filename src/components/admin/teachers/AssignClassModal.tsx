@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import Modal from "@/components/ui/Modal";
 import { useTeachers } from "@/contexts/TeachersContext";
 import { Assignment } from "@/contexts/TeachersContext";
-import { YEARS } from "@/lib/academics";
+import { classLabel, yearsOf } from "@/lib/academics";
+import { say, TERMS } from "@/shared/institution";
 import { useDepartments } from "@/hooks/useDepartments";
 
 interface Props {
@@ -16,7 +17,7 @@ export default function AssignClassModal({ teacherId, onClose }: Props) {
   const { teachers, addAssignment } = useTeachers();
   const { branches } = useDepartments();
   const [branch, setBranch] = useState<Assignment["branch"]>(branches[0]);
-  const [year, setYear] = useState<Assignment["year"]>(1);
+  const [year, setYear] = useState<Assignment["year"]>(yearsOf(branches[0])[0] ?? 1);
   const [selected, setSelected] = useState<string[]>([]);
   const [availableSections, setAvailableSections] = useState<string[]>([]);
   const [loadingSections, setLoadingSections] = useState(false);
@@ -69,15 +70,15 @@ export default function AssignClassModal({ teacherId, onClose }: Props) {
       <form onSubmit={handleSubmit} className="p-6 space-y-5">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Branch</label>
-            <select value={branch} onChange={(e) => { setBranch(e.target.value); setError(""); setSuccess(""); }} className={selectClass}>
+            <label className="text-xs font-medium text-gray-600 mb-1 block">{TERMS.branch}</label>
+            <select value={branch} onChange={(e) => { setBranch(e.target.value); if (!yearsOf(e.target.value).includes(year)) setYear(yearsOf(e.target.value)[0] ?? 1); setError(""); setSuccess(""); }} className={selectClass}>
               {branches.map((branchOption) => <option key={branchOption} value={branchOption}>{branchOption}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-600 mb-1 block">Year</label>
+            <label className="text-xs font-medium text-gray-600 mb-1 block">{TERMS.year}</label>
             <select value={year} onChange={(e) => { setYear(Number(e.target.value) as Assignment["year"]); setError(""); setSuccess(""); }} className={selectClass}>
-              {YEARS.map((yearOption) => <option key={yearOption} value={yearOption}>Year {yearOption}</option>)}
+              {yearsOf(branch).map((yearOption) => <option key={yearOption} value={yearOption}>{classLabel(yearOption)}</option>)}
             </select>
           </div>
         </div>
@@ -90,7 +91,7 @@ export default function AssignClassModal({ teacherId, onClose }: Props) {
           {loadingSections ? (
             <p className="text-xs text-gray-400 py-2">Loading sections…</p>
           ) : availableSections.filter((section) => !assignedSections.includes(section)).length === 0 ? (
-            <p className="text-xs text-gray-400 py-2">All sections already assigned for this branch / year.</p>
+            <p className="text-xs text-gray-400 py-2">{say("All sections already assigned for this branch / year.")}</p>
           ) : (
             <div className="grid grid-cols-5 gap-2">
               {availableSections.filter((section) => !assignedSections.includes(section)).map((section) => (

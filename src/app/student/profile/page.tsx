@@ -1,5 +1,7 @@
 "use client";
 
+import { yearLabel } from "@/lib/academics";
+import { say, IS_SCHOOL } from "@/shared/institution";
 import { useEffect, useState } from "react";
 import { User, Mail, BookOpen, Hash } from "lucide-react";
 
@@ -20,6 +22,8 @@ interface PersonalDetails {
   mobileNo?: string;
   bankAccountNo?: string;
   aadharNo?: string;
+  penNo?: string;
+  apaarId?: string;
   rationCardNo?: string;
   scholarship?: string;
 }
@@ -88,6 +92,12 @@ const PERSONAL_FIELDS: { key: keyof PersonalDetails; label: string }[] = [
   { key: "mobileNo", label: "Mobile No" },
   { key: "bankAccountNo", label: "Bank A/C No" },
   { key: "aadharNo", label: "Aadhar No" },
+  ...(IS_SCHOOL
+    ? ([
+        { key: "penNo", label: "PEN (optional)" },
+        { key: "apaarId", label: "APAAR ID (optional)" },
+      ] as const)
+    : []),
   { key: "rationCardNo", label: "Ration Card No" },
   { key: "scholarship", label: "Scholarship" },
 ];
@@ -189,7 +199,7 @@ export default function ProfilePage() {
               {loading ? "Loading..." : profile?.name ?? "Student"}
             </h1>
             <p className="text-white/80 text-sm mt-0.5">
-              {profile ? `${profile.branch} · Semester ${profile.semester} · Section ${profile.section}` : ""}
+              {profile ? `${profile.branch} · ${IS_SCHOOL ? yearLabel(Math.ceil(profile.semester / 2)) : `Semester ${profile.semester}`} · Section ${profile.section}` : ""}
             </p>
           </div>
         </div>
@@ -200,7 +210,7 @@ export default function ProfilePage() {
         {[
           { icon: <Hash size={18} className="text-orange-500" />, label: "Roll No", value: profile?.rollNo ?? "—", bg: "bg-orange-50" },
           { icon: <Mail size={18} className="text-orange-500" />, label: "Email", value: profile?.email ?? "—", bg: "bg-orange-50" },
-          { icon: <BookOpen size={18} className="text-green-500" />, label: "Branch", value: profile?.branch ?? "—", bg: "bg-green-50" },
+          { icon: <BookOpen size={18} className="text-green-500" />, label: say("Branch"), value: profile?.branch ?? "—", bg: "bg-green-50" },
           { icon: <User size={18} className="text-amber-500" />, label: "Section", value: profile?.section ?? "—", bg: "bg-amber-50" },
         ].map((item) => (
           <div key={item.label} className="rounded-xl border border-gray-200 bg-white shadow-sm p-5 flex items-center gap-4">

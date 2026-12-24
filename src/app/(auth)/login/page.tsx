@@ -1,5 +1,6 @@
 "use client";
 
+import { TERMS } from "@/shared/institution";
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -76,7 +77,7 @@ export default function LoginPage() {
 
           <div>
             <h1 className="text-3xl font-bold leading-tight mb-4">
-              Your college.<br />All in one place.
+              Your {TERMS.institution}.<br />All in one place.
             </h1>
             <p className="text-white/80 text-sm leading-relaxed">
               Access your dashboard, attendance, grades, timetable, and more — all from a single portal.

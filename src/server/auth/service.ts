@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { comparePassword, compareAgainstDummy, hashPassword, needsRehash, validatePasswordStrength } from "@/lib/auth";
 import { checkLoginRateLimit, clearLoginFailures, clientIp, loginBuckets, recordLoginFailure, Bucket } from "@/server/http/rateLimit";
 import { HttpError, badRequest, notFound } from "@/server/http/errors";
+import { LOGIN_EMAIL_DOMAIN, TERMS } from "@/shared/institution";
 import { refuseIfDemoEmail } from "./demo";
 import { logAuthEvent } from "./events";
 import { endAllSessions, endSession } from "./sessions";
@@ -9,12 +10,11 @@ import { findUserByEmail, findUserById } from "./repository";
 
 export const INVALID_CREDENTIALS = "Invalid roll number/email or password";
 // Students log in with a bare roll number (e.g. 25CSE00001); staff use their full email.
-const STUDENT_EMAIL_DOMAIN = "college.edu";
 
 /** What someone typed in the login box → the email the account is stored under. */
 export function loginEmail(identifier: string): string {
   const normalized = identifier.trim().toLowerCase();
-  return normalized.includes("@") ? normalized : `${normalized}@${STUDENT_EMAIL_DOMAIN}`;
+  return normalized.includes("@") ? normalized : `${normalized}@${LOGIN_EMAIL_DOMAIN}`;
 }
 
 async function throwIfRateLimited(buckets: Bucket[], onBlocked?: () => Promise<void>) {
@@ -55,6 +55,8 @@ export async function authenticate(request: NextRequest, identifier: string, pas
   }
 
   await clearLoginFailures(buckets);
+  // Only said after the right password, so it doesn't reveal which accounts exist.
+  if (user.role === "former") throw new HttpError(403, `This account is closed because you have left the ${TERMS.institution}.`);
   if (needsRehash(user.password)) {
     user.password = await hashPassword(password);
     await user.save();

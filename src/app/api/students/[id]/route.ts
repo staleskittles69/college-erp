@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { YEARS } from "@/lib/academics";
 import { route } from "@/server/http/route";
 import { idParams } from "@/server/http/schemas";
 import { editStudent, removeStudent, studentRecord } from "@/server/students/service";
@@ -15,7 +16,7 @@ const Body = z.object({
   name: z.string().trim().min(1).optional(),
   rollNo: z.string().trim().toUpperCase().min(1).optional(),
   branch: z.string().trim().min(1).optional(),
-  semester: z.coerce.number().int().min(1).max(8).optional(),
+  semester: z.coerce.number().int().min(1).max(YEARS.length * 2).optional(),
   section: z.coerce.string().trim().min(1).optional(),
   personalDetails: textFields.optional(),
   educationDetails: z.array(textFields.and(z.object({ qualification: z.string().min(1, "Each qualification needs a name") }))).optional(),

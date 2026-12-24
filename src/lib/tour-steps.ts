@@ -3,6 +3,7 @@
 // edit or delete entries freely; steps whose target isn't on the page are skipped automatically, so
 // nothing breaks if a menu item or page element is renamed or removed.
 
+import { IS_SCHOOL, say } from "@/shared/institution";
 import { STUDENT_PAGES } from "./tour-pages/student";
 import { TEACHER_PAGES } from "./tour-pages/teacher";
 import { ADMIN_PAGES } from "./tour-pages/admin";
@@ -165,7 +166,35 @@ const PLANS: Record<TourRole, TourPlan> = {
 };
 
 export function getTourPlan(role: TourRole): TourPlan {
-  return PLANS[role];
+  return IS_SCHOOL ? schoolPlan(PLANS[role]) : PLANS[role];
+}
+
+// Sentences where swapping single words isn't enough, because schools work differently there.
+const SCHOOL_PHRASES: [RegExp, string][] = [
+  [/1st to 4th year, with the semesters each one covers/g, "The classes in this stage"],
+  [/branches \(departments like CSE or ECE\)/g, "stages (like Primary or Science)"],
+  [/in the sections you mentor/g, "in the sections where you are class teacher"],
+  [/CSE Year 2 Section 1/g, "Class 5 Section 1"],
+  [/branch, year, section, subject, period and date/g, "stage, class, section and date"],
+  [/Branch, Year and Section, then the Subject and Period/g, "Stage, Class and Section"],
+];
+
+function schoolText(text: string): string {
+  return say(SCHOOL_PHRASES.reduce((result, [phrase, replacement]) => result.replace(phrase, replacement), text));
+}
+
+function schoolStep(step: TourStep): TourStep {
+  return { ...step, title: schoolText(step.title), description: schoolText(step.description) };
+}
+
+function schoolPlan(plan: TourPlan): TourPlan {
+  return {
+    ...plan,
+    welcome: schoolStep(plan.welcome),
+    sidebar: plan.sidebar.map(schoolStep),
+    navbar: plan.navbar.map(schoolStep),
+    pages: plan.pages.map((page) => ({ ...page, intro: schoolStep(page.intro), steps: page.steps.map(schoolStep) })),
+  };
 }
 
 /** How many path segments match exactly (so "/admin/teachers/[department]" beats "/admin/[branch]/[year]"), or -1. */

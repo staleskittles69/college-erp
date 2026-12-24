@@ -1,7 +1,8 @@
 "use client";
 
+import { say, TERMS } from "@/shared/institution";
 import { useEffect, useState } from "react";
-import { YEARS, yearLabel } from "@/lib/academics";
+import { YEARS, yearLabel, yearsOf } from "@/lib/academics";
 import { useDepartments } from "@/hooks/useDepartments";
 import { useFetch } from "@/hooks/useFetch";
 import { formatDate } from "@/lib/format/date";
@@ -138,25 +139,28 @@ export default function AnnouncementsPanel() {
               <label className="block text-xs font-medium text-gray-600 mb-1.5">Target students</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">Branch</label>
+                  <label className="block text-[11px] text-gray-400 mb-1">{TERMS.branch}</label>
                   <select
                     value={targetBranch}
-                    onChange={(e) => setTargetBranch(e.target.value)}
+                    onChange={(e) => {
+                      setTargetBranch(e.target.value);
+                      if (e.target.value && targetYear && !yearsOf(e.target.value).includes(Number(targetYear))) setTargetYear("");
+                    }}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
                   >
-                    <option value="">All Branches</option>
+                    <option value="">All {TERMS.branches}</option>
                     {branches.map((branchOption) => <option key={branchOption} value={branchOption}>{branchOption}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-gray-400 mb-1">Year</label>
+                  <label className="block text-[11px] text-gray-400 mb-1">{TERMS.year}</label>
                   <select
                     value={targetYear}
                     onChange={(e) => setTargetYear(e.target.value)}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
                   >
-                    <option value="">All Years</option>
-                    {YEARS.map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
+                    <option value="">{say("All Years")}</option>
+                    {(targetBranch ? yearsOf(targetBranch) : YEARS).map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
                   </select>
                 </div>
               </div>

@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { route } from "@/server/http/route";
-import { idParams } from "@/server/http/schemas";
+import { WRONG_STAGE, classFitsBranch, idParams, yearOfStudy } from "@/server/http/schemas";
 import { editTeacher, removeTeacher } from "@/server/teachers/service";
 
 export const dynamic = "force-dynamic";
 
 const Teaching = z.array(
-  z.object({ branch: z.string().min(1), year: z.coerce.number().int().min(1).max(4), sections: z.array(z.string().min(1)) })
+  z
+    .object({ branch: z.string().min(1), year: yearOfStudy(), sections: z.array(z.string().min(1)) })
+    .refine((item) => classFitsBranch(item.branch, item.year), { error: WRONG_STAGE })
 );
 
 const Body = z.object({

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isValidTestTime } from "@/lib/utils";
 import { isUploadUrl } from "@/lib/uploads";
+import { WRONG_STAGE, classFitsBranch } from "@/server/http/schemas";
 
 // Request shapes for /api/tests and /api/tests/[id].
 
@@ -35,6 +36,7 @@ export const TestBody = z
     attachmentUrl: z.string().nullish().refine((url) => url == null || isUploadUrl(url), { error: "Attachment must be an uploaded file" }),
     attachmentName: optionalText,
   })
+  .refine((body) => classFitsBranch(body.branch, body.semester), { error: WRONG_STAGE })
   .transform(({ attachmentUrl, attachmentName, date, ...fields }) => ({
     fields: { ...fields, date: new Date(date) },
     attachment: { url: attachmentUrl ?? null, name: attachmentName },
@@ -49,6 +51,7 @@ export const SeriesBody = z
     seriesLabel: z.string().nullish().transform((label) => label?.trim() || "Test Series"),
     bulk: z.array(z.record(z.string(), z.unknown())).min(1, "At least one test is required"),
   })
+  .refine((body) => classFitsBranch(body.branch, body.semester), { error: WRONG_STAGE })
   .transform((body, ctx) => {
     const rows = [];
     for (const [index, row] of body.bulk.entries()) {

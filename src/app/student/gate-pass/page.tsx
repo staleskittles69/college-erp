@@ -1,5 +1,6 @@
 "use client";
 
+import { say, TERMS } from "@/shared/institution";
 import { useState } from "react";
 import { AlertTriangle, Check, DoorOpen, QrCode, X } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
@@ -34,7 +35,7 @@ function Progress({ pass }: { pass: GatePassItem }) {
   const adminRejected = pass.adminDecision && !pass.adminDecision.approved;
   const steps = [
     { label: "Sent", state: "done" },
-    { label: pass.mentorName ? `Mentor (${pass.mentorName})` : "Mentor", state: mentorRejected ? "rejected" : mentorDone ? "done" : "waiting" },
+    { label: pass.mentorName ? `${TERMS.mentor} (${pass.mentorName})` : TERMS.mentor, state: mentorRejected ? "rejected" : mentorDone ? "done" : "waiting" },
     { label: "Admin", state: adminRejected ? "rejected" : adminDone ? "done" : "waiting" },
   ];
   return (
@@ -128,7 +129,7 @@ export default function StudentGatePassPage() {
         </div>
         <div>
           <h1 className="text-xl font-bold text-gray-900">Gate Pass</h1>
-          <p className="text-sm text-gray-500">Ask to leave campus. Your mentor calls your parent, then the admin approves.</p>
+          <p className="text-sm text-gray-500">{say("Ask to leave campus. Your mentor calls your parent, then the admin approves.")}</p>
         </div>
       </div>
 
@@ -153,7 +154,7 @@ export default function StudentGatePassPage() {
       <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4" data-tour="gate-pass-form">
         <div>
           <h2 className="text-sm font-semibold text-gray-800">Request a gate pass</h2>
-          {data.mentor && <p className="text-xs text-gray-500 mt-0.5">Goes to your mentor, {data.mentor.name}.</p>}
+          {data.mentor && <p className="text-xs text-gray-500 mt-0.5">{say("Goes to your mentor")}, {data.mentor.name}.</p>}
         </div>
 
         {noMentor && (
@@ -199,7 +200,7 @@ export default function StudentGatePassPage() {
             <p className="text-[11px] text-gray-400 text-right">{reason.length}/{GATE_PASS_REASON_MAX_LENGTH}</p>
           </div>
           {formError && <p className="text-xs text-red-500">{formError}</p>}
-          {sent && <p className="text-xs text-emerald-700">Sent. You&apos;ll get a notification when your mentor decides.</p>}
+          {sent && <p className="text-xs text-emerald-700">{say("Sent. You'll get a notification when your mentor decides.")}</p>}
           <div className="flex justify-end">
             <button
               onClick={handleSubmit}
@@ -242,7 +243,7 @@ export default function StudentGatePassPage() {
                       {pass.reason && <p className="text-sm text-gray-600 mt-1">{pass.reason}</p>}
                       {rejection?.note && (
                         <p className="text-xs text-red-600 mt-1">
-                          {rejection === pass.adminDecision ? "Admin" : "Mentor"}: {rejection.note}
+                          {rejection === pass.adminDecision ? "Admin" : TERMS.mentor}: {rejection.note}
                         </p>
                       )}
                     </div>

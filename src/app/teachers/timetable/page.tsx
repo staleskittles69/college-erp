@@ -1,7 +1,8 @@
 "use client";
 
+import { IS_SCHOOL } from "@/shared/institution";
 import { CalendarDays } from "lucide-react";
-import { DAYS as DAY_NAMES, PERIODS, PERIOD_TIMES } from "@/lib/academics";
+import { DAYS as DAY_NAMES, PERIODS, PERIOD_TIMES, classLabel } from "@/lib/academics";
 import { useFetch } from "@/hooks/useFetch";
 
 interface ClassEntry {
@@ -81,7 +82,7 @@ export default function TimetablePage() {
                           entries.map((cls, clsIdx) => (
                             <div key={clsIdx} className={clsIdx > 0 ? "mt-2 pt-2 border-t border-gray-100" : ""}>
                               <p className="font-semibold text-gray-800">{cls.subject}</p>
-                              <p className="text-xs text-gray-500 mt-0.5">{cls.branch} · Yr {cls.semester} · {cls.section}</p>
+                              <p className="text-xs text-gray-500 mt-0.5">{cls.branch} · {IS_SCHOOL ? classLabel(cls.semester) : `Yr ${cls.semester}`} · {cls.section}</p>
                               {cls.room && <p className="text-xs text-gray-400">{cls.room}</p>}
                             </div>
                           ))

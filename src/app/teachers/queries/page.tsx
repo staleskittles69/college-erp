@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_SCHOOL } from "@/shared/institution";
 import { useState } from "react";
 import { Inbox, Send, Check, RotateCcw, X } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
@@ -218,7 +219,7 @@ export default function TeacherQueriesPage() {
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="e.g. Timetable clash for CSE Year 2"
+            placeholder={IS_SCHOOL ? "e.g. Timetable clash for Class 5" : "e.g. Timetable clash for CSE Year 2"}
             required
             className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400"
           />

@@ -1,5 +1,6 @@
 "use client";
 
+import { say } from "@/shared/institution";
 import { Bell, Pin } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -19,7 +20,7 @@ export default function AnnouncementsPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <PageHeader title="Announcements" subtitle="Stay updated with college notices and announcements." />
+      <PageHeader title="Announcements" subtitle={say("Stay updated with college notices and announcements.")} />
 
       {loading ? (
         <div className="space-y-3">

@@ -1,5 +1,6 @@
 "use client";
 
+import { say, TERMS } from "@/shared/institution";
 import { useState } from "react";
 import { DoorOpen, Phone } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
@@ -159,7 +160,7 @@ export default function TeacherGatePassesPage() {
           <p className="text-sm text-gray-500">
             {data.sections.length > 0
               ? `Requests from ${data.sections.map((s) => `${s.branch} ${yearLabel(s.year)} ${s.section}`).join(", ")}`
-              : "Requests from students in the sections you mentor"}
+              : say("Requests from students in the sections you mentor")}
           </p>
         </div>
       </div>
@@ -214,7 +215,7 @@ export default function TeacherGatePassesPage() {
                       <p className="text-xs text-gray-500 mt-0.5">
                         {formatPassDate(pass.date)} · {formatLeaveTime(pass.leaveTime)}{pass.reason ? ` · ${pass.reason}` : ""}
                       </p>
-                      {pass.mentorDecision?.note && <p className="text-xs text-gray-400 mt-0.5">Mentor note: {pass.mentorDecision.note}</p>}
+                      {pass.mentorDecision?.note && <p className="text-xs text-gray-400 mt-0.5">{TERMS.mentor} note: {pass.mentorDecision.note}</p>}
                     </div>
                     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${GATE_PASS_STATUS_STYLE[pass.status]}`}>
                       {GATE_PASS_STATUS_LABEL[pass.status]}

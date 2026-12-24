@@ -1,4 +1,6 @@
+import { IS_SCHOOL, TERMS } from "@/shared/institution";
 import {
+  ArrowUpCircle,
   BedDouble,
   Bell,
   BookOpen,
@@ -34,6 +36,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Only highlight on this exact path (dashboards), not on every page under it. */
   exact?: boolean;
+  /** Left out of the menu in college copies. */
+  schoolOnly?: boolean;
 }
 
 export interface PortalConfig {
@@ -49,7 +53,7 @@ export interface PortalConfig {
 }
 
 /** Drops menu items of modules this institution doesn't have. */
-const enabledItems = (menu: NavItem[]) => menu.filter((item) => pathEnabled(item.href));
+const enabledItems = (menu: NavItem[]) => menu.filter((item) => pathEnabled(item.href) && (IS_SCHOOL || !item.schoolOnly));
 
 const titlesFromMenu = (menu: NavItem[], overrides: Record<string, string> = {}): [string, string][] => {
   const home = menu[0].href;
@@ -97,7 +101,7 @@ const TEACHER_MENU: NavItem[] = [
 
 const ADMIN_MENU: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/branches", label: "Branches", icon: Building2 },
+  { href: "/admin/branches", label: TERMS.branches, icon: Building2 },
   { href: "/admin/students", label: "Students", icon: Users },
   { href: "/admin/teachers", label: "Teachers", icon: GraduationCap },
   { href: "/admin/tests", label: "Schedule Tests", icon: ListChecks },
@@ -112,6 +116,7 @@ const ADMIN_MENU: NavItem[] = [
   { href: "/admin/fees", label: "Fees", icon: Wallet },
   { href: "/admin/forums", label: "Forums", icon: Hash },
   { href: "/admin/messages", label: "Messages", icon: MessageSquare },
+  { href: "/admin/year-end", label: "Year End", icon: ArrowUpCircle, schoolOnly: true },
   { href: "/admin/audit-logs", label: "Audit Logs", icon: ClipboardList },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];

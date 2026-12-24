@@ -1,5 +1,7 @@
 import type { JwtPayload } from "@/lib/jwt";
-import { PERIODS } from "@/lib/academics";
+import { DAILY_ATTENDANCE, PERIODS } from "@/lib/academics";
+import { IS_SCHOOL } from "@/shared/institution";
+import { isMentorOf } from "@/server/sectionMentors/repository";
 import { logAudit } from "@/server/audit/log";
 import { canMarkAttendance, findTeacher } from "@/server/teachers/access";
 import { badRequest, forbidden, notFound } from "@/server/http/errors";
@@ -67,8 +69,10 @@ export interface MarkAttendanceInput {
 /**
  * Records attendance for one or many students in one class period. Teachers may only mark their
  * own classes and subjects, or a class they're covering at that period; admins may mark any.
+ * Schools keep one register a day, taken by the class teacher.
  */
-export async function markAttendance(actor: JwtPayload, input: MarkAttendanceInput) {
+export async function markAttendance(actor: JwtPayload, request: MarkAttendanceInput) {
+  const input = IS_SCHOOL ? { ...request, ...DAILY_ATTENDANCE } : request;
   const date = new Date(input.date);
   const studentIds = [...new Set(input.marks.map((mark) => mark.studentId))];
   const students = await findStudentClasses(studentIds);
@@ -80,15 +84,23 @@ export async function markAttendance(actor: JwtPayload, input: MarkAttendanceInp
     const classes = new Map(students.map((student) => [`${student.branch}|${student.year}|${student.section}`, student]));
     for (const { branch, year, section } of classes.values()) {
       const allowed =
-        branch && year && section && (await canMarkAttendance(teacher, { branch, year, section }, input.subject, date, input.period));
+        branch &&
+        year &&
+        section &&
+        (IS_SCHOOL
+          ? await isMentorOf(actor.userId, { branch, year, section })
+          : await canMarkAttendance(teacher, { branch, year, section }, input.subject, date, input.period));
       if (!allowed) {
+        if (IS_SCHOOL) throw forbidden("Only the class teacher can take this class's attendance");
         throw forbidden("You can only take attendance for your own classes and subjects, or a class you're covering");
       }
     }
   }
 
   const slot = { subject: input.subject, date, period: input.period };
-  const when = `${input.subject}, period ${input.period} on ${date.toDateString()}`;
+  const when = IS_SCHOOL
+    ? `the daily register on ${date.toDateString()}`
+    : `${input.subject}, period ${input.period} on ${date.toDateString()}`;
 
   if (input.bulk) {
     await upsertAttendance(input.marks, slot, actor.userId);

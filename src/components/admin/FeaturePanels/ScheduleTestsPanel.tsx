@@ -1,7 +1,8 @@
 "use client";
 
+import { TERMS, say } from "@/shared/institution";
 import { useEffect, useState } from "react";
-import { BRANCHES, TEST_TYPES, YEARS, yearLabel } from "@/lib/academics";
+import { BRANCHES, TEST_TYPES, YEARS, yearLabel, yearsOf } from "@/lib/academics";
 import { useDepartments } from "@/hooks/useDepartments";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 import { isValidTestTime, localDateISO } from "@/lib/utils";
@@ -22,6 +23,12 @@ interface Test {
   notes: string | null;
   seriesId: string | null;
   seriesLabel: string | null;
+}
+
+/** Keeps the chosen year if the branch has it, otherwise the branch's first one. */
+function yearIn(branch: string, year: string): string {
+  const years = yearsOf(branch);
+  return years.includes(Number(year)) ? year : String(years[0] ?? "");
 }
 
 const EMPTY_FORM = {
@@ -188,6 +195,7 @@ export default function ScheduleTestsPanel() {
   // Another branch has other subjects, so picked ones (and the titles made from them) are cleared.
   function changeBulkBranch(nextBranch: string) {
     setBulkBranch(nextBranch);
+    setBulkSemester((current) => yearIn(nextBranch, current));
     setRows((prev) => prev.map((row) => (row.subject ? { ...row, subject: "", title: row.titleAuto ? "" : row.title } : row)));
   }
 
@@ -225,7 +233,7 @@ export default function ScheduleTestsPanel() {
   async function handleBulkSave() {
     setBulkError("");
     if (!bulkBranch || !bulkSemester || !bulkTestType) {
-      setBulkError("Branch, year and test type are required.");
+      setBulkError(say("Branch, year and test type are required."));
       return;
     }
     for (const row of rows) {
@@ -327,15 +335,15 @@ export default function ScheduleTestsPanel() {
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] text-gray-400 mb-1">Branch</label>
-                <select value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value, subject: "" })} className={selectClass}>
+                <label className="block text-[11px] text-gray-400 mb-1">{TERMS.branch}</label>
+                <select value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value, subject: "", semester: yearIn(e.target.value, form.semester) })} className={selectClass}>
                   {branches.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-gray-400 mb-1">Year</label>
+                <label className="block text-[11px] text-gray-400 mb-1">{TERMS.year}</label>
                 <select value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} className={selectClass}>
-                  {YEARS.map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
+                  {yearsOf(form.branch).map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
                 </select>
               </div>
               <div>
@@ -410,19 +418,19 @@ export default function ScheduleTestsPanel() {
         ) : (
           <div className="space-y-4">
             <p className="text-xs text-gray-400 -mt-1">
-              For tests scheduled together across a whole year (e.g. mid-exams) — no section, since these apply year-wide.
+              For tests scheduled together across a whole {TERMS.year.toLowerCase()} (e.g. mid-exams) — no section, since these apply {TERMS.year.toLowerCase()}-wide.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[11px] text-gray-400 mb-1">Branch</label>
+                <label className="block text-[11px] text-gray-400 mb-1">{TERMS.branch}</label>
                 <select value={bulkBranch} onChange={(e) => changeBulkBranch(e.target.value)} className={selectClass}>
                   {branches.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-gray-400 mb-1">Year</label>
+                <label className="block text-[11px] text-gray-400 mb-1">{TERMS.year}</label>
                 <select value={bulkSemester} onChange={(e) => setBulkSemester(e.target.value)} className={selectClass}>
-                  {YEARS.map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
+                  {yearsOf(bulkBranch).map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
                 </select>
               </div>
               <div>
@@ -557,8 +565,8 @@ export default function ScheduleTestsPanel() {
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
                   <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Title</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Branch</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Year</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{say("Branch")}</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">{say("Year")}</th>
                   <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Section</th>
                   <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Subject</th>
                   <th className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Date</th>

@@ -3,7 +3,7 @@ import connectDB from "@/lib/db";
 import Session from "@/models/Session";
 import User from "@/models/User";
 import { verifyToken, JwtPayload } from "@/lib/jwt";
-import { AUTH_COOKIE, Role } from "@/lib/authConfig";
+import { AUTH_COOKIE, ROLES, Role } from "@/lib/authConfig";
 import { reportError } from "@/lib/reportError";
 
 // lastSeenAt is only refreshed this often, so normal browsing doesn't write on every request.
@@ -57,6 +57,7 @@ export async function getAuth(
 
     const now = Date.now();
     if (!session || !user) return null;
+    if (!ROLES.includes(user.role)) return null; // a student who has left
     if (session.userId.toString() !== claims.userId) return null;
     if (session.expiresAt.getTime() <= now) return null;
     if (user.mustChangePassword && !options.allowPendingPasswordChange) return null;

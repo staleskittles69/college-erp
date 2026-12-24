@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_SCHOOL } from "@/shared/institution";
 import { useEffect, useState, useCallback } from "react";
 import { Pencil, Eye, EyeOff, Copy, Check } from "lucide-react";
 import { PASSWORD_RULES_HINT, validatePasswordStrength } from "@/lib/passwordRules";
@@ -21,6 +22,8 @@ interface PersonalDetails {
   mobileNo?: string;
   bankAccountNo?: string;
   aadharNo?: string;
+  penNo?: string;
+  apaarId?: string;
   rationCardNo?: string;
   scholarship?: string;
 }
@@ -93,6 +96,12 @@ const PERSONAL_FIELDS: { key: keyof PersonalDetails; label: string; type?: strin
   { key: "mobileNo", label: "Mobile No" },
   { key: "bankAccountNo", label: "Bank A/C No" },
   { key: "aadharNo", label: "Aadhar No" },
+  ...(IS_SCHOOL
+    ? ([
+        { key: "penNo", label: "PEN (optional)" },
+        { key: "apaarId", label: "APAAR ID (optional)" },
+      ] as const)
+    : []),
   { key: "rationCardNo", label: "Ration Card No" },
   { key: "scholarship", label: "Scholarship" },
 ];

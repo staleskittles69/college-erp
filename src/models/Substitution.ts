@@ -1,4 +1,5 @@
 import mongoose, { Schema, model, models } from "mongoose";
+import { PERIODS } from "@/lib/academics";
 
 // One class covered by another teacher while the usual teacher is on approved leave.
 // Timetable slots don't record a teacher, so covers are kept here instead.
@@ -23,7 +24,7 @@ const SubstitutionSchema = new Schema<ISubstitution>(
   {
     leaveRequestId: { type: Schema.Types.ObjectId, ref: "LeaveRequest", required: true },
     date: { type: Date, required: true },
-    period: { type: Number, required: true, min: 1, max: 6 },
+    period: { type: Number, required: true, min: 1, max: PERIODS.length },
     time: { type: String, default: "" },
     room: { type: String, default: "" },
     subject: { type: String, required: true },

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, X, RefreshCw } from "lucide-react";
 import { localDateISO } from "@/lib/utils";
-import { PERIODS, PERIOD_TIMES } from "@/lib/academics";
+import { classLabel, DAILY_ATTENDANCE, PERIODS, PERIOD_TIMES, yearsOf } from "@/lib/academics";
+import { IS_SCHOOL, say, TERMS } from "@/shared/institution";
 import type { DepartmentDTO, StudentSummary } from "@/shared/types";
 import { useDepartments } from "@/hooks/useDepartments";
 
@@ -19,9 +20,9 @@ export default function AdminAttendancePage() {
   const [section, setSection] = useState("");
   const [sections, setSections] = useState<string[]>([]);
   const [loadingSections, setLoadingSections] = useState(false);
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(IS_SCHOOL ? DAILY_ATTENDANCE.subject : "");
   const [subjectOptions, setSubjectOptions] = useState<string[]>([]);
-  const [period, setPeriod] = useState<number | "">("");
+  const [period, setPeriod] = useState<number | "">(IS_SCHOOL ? DAILY_ATTENDANCE.period : "");
   const [date, setDate] = useState(() => localDateISO());
 
   const [students, setStudents] = useState<Student[]>([]);
@@ -39,6 +40,7 @@ export default function AdminAttendancePage() {
 
   // Subjects come from the real Subject collection for this branch's department.
   useEffect(() => {
+    if (IS_SCHOOL) return; // One daily register, not one per subject.
     setSubject("");
     const department = branches.find((branchOption) => branchOption.name === branch)?.slug;
     if (!department) { setSubjectOptions([]); return; }
@@ -69,7 +71,11 @@ export default function AdminAttendancePage() {
     setLoadError("");
     setSubmitted(false);
   }
-  function handleBranchChange(value: string) { setBranch(value); clearList(); }
+  function handleBranchChange(value: string) {
+    setBranch(value);
+    if (year && !yearsOf(value).includes(year)) setYear("");
+    clearList();
+  }
   function handleYearChange(value: number | "") { setYear(value); clearList(); }
   function handleSectionChange(value: string) { setSection(value); clearList(); }
 
@@ -151,14 +157,14 @@ export default function AdminAttendancePage() {
     <div className="p-6 space-y-5 max-w-3xl">
       <div>
         <h1 className="text-xl font-bold text-gray-900">Mark Attendance</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Select a class, subject, period and date, then mark students.</p>
+        <p className="text-sm text-gray-500 mt-0.5">{IS_SCHOOL ? "Select a class and date, then mark students." : "Select a class, subject, period and date, then mark students."}</p>
       </div>
 
       {/* Filters */}
       <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4" data-tour="attendance-filters">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Branch</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1">{TERMS.branch}</label>
             <select
               value={branch}
               onChange={(e) => handleBranchChange(e.target.value)}
@@ -171,14 +177,14 @@ export default function AdminAttendancePage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Year</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1">{TERMS.year}</label>
             <select
               value={year}
               onChange={(e) => handleYearChange(e.target.value ? Number(e.target.value) : "")}
               className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500"
             >
               <option value="">Select</option>
-              {[1, 2, 3, 4].map((yearOption) => <option key={yearOption} value={yearOption}>Year {yearOption}</option>)}
+              {yearsOf(branch).map((yearOption) => <option key={yearOption} value={yearOption}>{classLabel(yearOption)}</option>)}
             </select>
           </div>
           <div>
@@ -190,7 +196,7 @@ export default function AdminAttendancePage() {
               className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:bg-gray-50"
             >
               <option value="">
-                {!branch || !year ? "Select branch & year first" : loadingSections ? "Loading…" : sections.length === 0 ? "No sections found" : "Select"}
+                {!branch || !year ? say("Select branch & year first") : loadingSections ? "Loading…" : sections.length === 0 ? "No sections found" : "Select"}
               </option>
               {sections.map((sectionOption) => (
                 <option key={sectionOption} value={sectionOption}>{sectionOption}</option>
@@ -210,7 +216,7 @@ export default function AdminAttendancePage() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <div>
+          {!IS_SCHOOL && <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Subject</label>
             <select
               value={subject}
@@ -225,8 +231,8 @@ export default function AdminAttendancePage() {
                 <option key={subjectOption} value={subjectOption}>{subjectOption}</option>
               ))}
             </select>
-          </div>
-          <div>
+          </div>}
+          {!IS_SCHOOL && <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Period</label>
             <select
               value={period}
@@ -238,7 +244,7 @@ export default function AdminAttendancePage() {
                 <option key={periodOption} value={periodOption}>Period {periodOption} ({PERIOD_TIMES[periodOption]})</option>
               ))}
             </select>
-          </div>
+          </div>}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Date</label>
             <input
@@ -252,7 +258,7 @@ export default function AdminAttendancePage() {
         {loadError && <p className="text-xs text-red-500">{loadError}</p>}
         {alreadySaved && !submitted && students.length > 0 && (
           <p className="text-xs text-amber-700">
-            Attendance was already taken for this period. It&apos;s shown below — saving again updates it.
+            Attendance was already taken for this {IS_SCHOOL ? "day" : "period"}. It&apos;s shown below — saving again updates it.
           </p>
         )}
       </div>

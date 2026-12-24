@@ -1,5 +1,6 @@
 "use client";
 
+import { say } from "@/shared/institution";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, ShieldCheck, WifiOff, X } from "lucide-react";
 import { formatLeaveTime, formatPassDate, GATE_PASS_QR_SLICE_SECONDS, GatePassItem, GatePassState } from "@/lib/gatePass";
@@ -200,7 +201,7 @@ export default function GatePassView({ pass: initialPass, onClose }: { pass: Gat
           </ul>
 
           <p className="px-5 pb-5 text-[11px] text-gray-400 text-center">
-            {verified ? "Checked live with the college server just now." : "Not verified. A screenshot of this pass is not valid."}
+            {verified ? say("Checked live with the college server just now.") : "Not verified. A screenshot of this pass is not valid."}
           </p>
         </div>
       </div>

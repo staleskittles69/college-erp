@@ -1,5 +1,6 @@
 "use client";
 
+import { say } from "@/shared/institution";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useTeachers } from "@/contexts/TeachersContext";
@@ -29,7 +30,7 @@ export default function TeachersPage() {
         <div className="rounded-xl border border-dashed border-gray-300 bg-white p-16 flex flex-col items-center justify-center text-center">
           <p className="font-semibold text-gray-600">No departments yet</p>
           <p className="text-sm text-gray-400 mt-1">
-            Departments follow your branches —{" "}
+            {say("Departments follow your branches —")}{" "}
             <Link href="/admin/branches" className="text-orange-600 hover:underline">
               add a branch
             </Link>{" "}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { X, Pencil, Check, Loader2 } from "lucide-react";
-import { DAYS, PERIODS, PERIOD_TIMES } from "@/lib/academics";
+import { DAYS, PERIODS, PERIOD_TIMES, classLabel } from "@/lib/academics";
 import Modal from "@/components/ui/Modal";
 
 interface Assignment { branch: string; year: number; sections: string[]; }
@@ -60,7 +60,7 @@ export default function TeacherTimetableModal({ teacherId, teacherName, onClose 
       branch: assignment.branch,
       semester: assignment.year,
       section,
-      label: `${assignment.branch} · Year ${assignment.year} · ${section}`,
+      label: `${assignment.branch} · ${classLabel(assignment.year)} · ${section}`,
     }))
   );
 

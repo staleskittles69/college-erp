@@ -17,6 +17,8 @@ export interface IPersonalDetails {
   mobileNo?: string;
   bankAccountNo?: string;
   aadharNo?: string;
+  penNo?: string;
+  apaarId?: string;
   rationCardNo?: string;
   scholarship?: string;
 }
@@ -89,6 +91,8 @@ const PersonalDetailsSchema = new Schema<IPersonalDetails>(
     mobileNo: String,
     bankAccountNo: String,
     aadharNo: String,
+    penNo: String,
+    apaarId: String,
     rationCardNo: String,
     scholarship: String,
   },

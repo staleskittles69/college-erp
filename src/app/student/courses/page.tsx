@@ -1,5 +1,6 @@
 "use client";
 
+import { say } from "@/shared/institution";
 import { useMemo } from "react";
 import { BookOpen } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
@@ -32,7 +33,7 @@ export default function CoursesPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <PageHeader title="Courses" subtitle="Your enrolled courses this semester." />
+      <PageHeader title="Courses" subtitle={say("Your enrolled courses this semester.")} />
 
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -62,7 +63,7 @@ export default function CoursesPage() {
                 <BookOpen size={18} />
               </div>
               <p className="font-semibold text-gray-800">{subject}</p>
-              <p className="text-xs text-gray-400 mt-1">This semester</p>
+              <p className="text-xs text-gray-400 mt-1">{say("This semester")}</p>
             </div>
           ))}
         </div>

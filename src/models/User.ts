@@ -9,7 +9,11 @@ export interface IUser {
   year?: number;
   section?: string;
   password: string;
-  role: "admin" | "student" | "teacher";
+  /** "former": a student who has left. Records stay, but they can't log in and are in no class list. */
+  role: "admin" | "student" | "teacher" | "former";
+  /** Schools: start year of the academic year this student's class is for. Stops a second year-end move. */
+  placedFor?: number;
+  leftAt?: Date | null;
   failedLoginAttempts: number;
   lockUntil?: Date | null;
   // When true the user must pick a new password before they can use the portal.
@@ -30,7 +34,9 @@ const UserSchema = new Schema<IUser>(
     year: { type: Number },
     section: { type: String },
     password: { type: String, required: true },
-    role: { type: String, enum: ["admin", "student", "teacher"], required: true },
+    role: { type: String, enum: ["admin", "student", "teacher", "former"], required: true },
+    placedFor: { type: Number },
+    leftAt: { type: Date, default: undefined },
     failedLoginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date, default: null },
     mustChangePassword: { type: Boolean, default: false },

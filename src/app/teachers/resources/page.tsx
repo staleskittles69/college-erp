@@ -1,5 +1,7 @@
 "use client";
 
+import { classLabel } from "@/lib/academics";
+import { say, TERMS } from "@/shared/institution";
 import { useEffect, useState, useRef } from "react";
 import { Library, Plus, Upload, FileText, Trash2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
@@ -52,7 +54,7 @@ export default function TeacherResourcesPage() {
 
   async function handleUpload() {
     if (!form.title.trim() || !form.subject.trim() || !form.branch || !form.year) {
-      setFormError("Title, subject, branch, and year are required.");
+      setFormError(say("Title, subject, branch, and year are required."));
       return;
     }
     if (!file) {
@@ -170,7 +172,7 @@ export default function TeacherResourcesPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-gray-800 truncate">{resource.title}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">{resource.subject} · {resource.branch} · Year {resource.year} · {formatDate(resource.createdAt)}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{resource.subject} · {resource.branch} · {classLabel(resource.year)} · {formatDate(resource.createdAt)}</p>
                 </div>
               </a>
               <button
@@ -220,26 +222,26 @@ export default function TeacherResourcesPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Branch <span className="text-red-400">*</span></label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">{TERMS.branch} <span className="text-red-400">*</span></label>
                 <select
                   value={form.branch}
                   onChange={(e) => handleBranchChange(e.target.value)}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
                 >
-                  <option value="">Select branch</option>
+                  <option value="">{say("Select branch")}</option>
                   {branches.map((branchOption) => <option key={branchOption} value={branchOption}>{branchOption}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Year <span className="text-red-400">*</span></label>
+                <label className="block text-xs font-medium text-gray-700 mb-1">{TERMS.year} <span className="text-red-400">*</span></label>
                 <select
                   value={form.year}
                   onChange={(e) => setForm((prev) => ({ ...prev, year: e.target.value }))}
                   disabled={!form.branch}
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:bg-gray-50"
                 >
-                  <option value="">{form.branch ? "Select year" : "Select branch first"}</option>
-                  {yearsForBranch.map((yearOption) => <option key={yearOption} value={yearOption}>Year {yearOption}</option>)}
+                  <option value="">{form.branch ? say("Select year") : say("Select branch first")}</option>
+                  {yearsForBranch.map((yearOption) => <option key={yearOption} value={yearOption}>{classLabel(yearOption)}</option>)}
                 </select>
               </div>
             </div>

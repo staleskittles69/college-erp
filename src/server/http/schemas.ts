@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { z } from "zod";
-import { PERIODS } from "@/lib/academics";
+import { PERIODS, YEARS, isClassInBranch } from "@/lib/academics";
+import { IS_SCHOOL } from "@/shared/institution";
 import { isISODate } from "@/lib/leave";
 
 // Building blocks for request schemas. Messages here are what the portal shows, so keep them readable.
@@ -25,7 +26,12 @@ export const optionalText = (max: number) =>
     .unknown()
     .transform((value) => (typeof value === "string" ? value.trim().slice(0, max) : ""));
 
-export const yearOfStudy = (message = "Year must be 1-4") => z.coerce.number().int().min(1, { error: message }).max(4, { error: message });
+export const yearOfStudy = (message = IS_SCHOOL ? "Pick a valid class" : "Year must be 1-4") =>
+  z.coerce.number().int().min(1, { error: message }).max(YEARS.length, { error: message });
+
+/** For the .refine() of a body with a branch and a year: refuses Class 11 in the Primary stage. */
+export const WRONG_STAGE = "That class isn't part of this stage";
+export const classFitsBranch = (branch?: string | null, year?: number | null) => !IS_SCHOOL || !branch || year == null || isClassInBranch(branch, year);
 
 /** Route params with a single Mongo id, e.g. /api/notices/[id]. */
 export const idParams = z.object({ id: objectId() });

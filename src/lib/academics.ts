@@ -1,18 +1,36 @@
-import { DEFAULT_DEPARTMENTS } from "../shared/departments";
+import { DEFAULT_DEPARTMENTS, SCHOOL_STAGES } from "../shared/departments";
+import { IS_SCHOOL } from "../shared/institution";
 
 // Default branch codes, for seed scripts and as a fallback before departments are seeded.
 // The portal reads the real list from the Department collection (useDepartments / server/departments).
 export const BRANCHES = DEFAULT_DEPARTMENTS.map((department) => department.name);
-export const YEARS = [1, 2, 3, 4];
+// Years of study in a college. In a school these are the classes, Nursery (1) to Class 12 (15).
+export const YEARS = Array.from({ length: IS_SCHOOL ? 15 : 4 }, (_, index) => index + 1);
 export const BACKLOG_FAIL_THRESHOLD_PCT = 40;
 export const LOW_ATTENDANCE_THRESHOLD_PCT = 75;
 export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export const PERIODS = [1, 2, 3, 4, 5, 6];
+export const PERIODS = IS_SCHOOL ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4, 5, 6];
 // Month (1-12) the academic year starts in. New first-years admitted from this month on get the new batch prefix.
-export const ACADEMIC_YEAR_START_MONTH = 7;
-export const TEST_TYPES = ["Unit Test", "Mid Term", "Semester", "Quiz", "Assignment Test"];
+export const ACADEMIC_YEAR_START_MONTH = IS_SCHOOL ? 4 : 7;
+export const TEST_TYPES = IS_SCHOOL
+  ? ["Unit Test", "Half Yearly", "Annual Exam", "Quiz", "Assignment Test"]
+  : ["Unit Test", "Mid Term", "Semester", "Quiz", "Assignment Test"];
 
-export const PERIOD_TIMES: Record<number, string> = {
+// Schools take one register a day. It is stored as period 1 under this subject.
+export const DAILY_ATTENDANCE = { subject: "Daily attendance", period: 1 };
+
+const SCHOOL_PERIOD_TIMES: Record<number, string> = {
+  1: "8:00 AM – 8:40 AM",
+  2: "8:40 AM – 9:20 AM",
+  3: "9:20 AM – 10:00 AM",
+  4: "10:00 AM – 10:40 AM",
+  5: "11:00 AM – 11:40 AM",
+  6: "11:40 AM – 12:20 PM",
+  7: "12:20 PM – 1:00 PM",
+  8: "1:00 PM – 1:40 PM",
+};
+
+const COLLEGE_PERIOD_TIMES: Record<number, string> = {
   1: "9:00 AM – 9:50 AM",
   2: "9:50 AM – 10:40 AM",
   3: "10:55 AM – 11:45 AM",
@@ -20,6 +38,8 @@ export const PERIOD_TIMES: Record<number, string> = {
   5: "1:20 PM – 2:10 PM",
   6: "2:10 PM – 3:00 PM",
 };
+
+export const PERIOD_TIMES = IS_SCHOOL ? SCHOOL_PERIOD_TIMES : COLLEGE_PERIOD_TIMES;
 
 /** How long after a period starts the teacher's "Take attendance" button stays available. */
 export const ATTENDANCE_WINDOW_MINUTES = 10;
@@ -68,23 +88,60 @@ export function isAttendanceWindowOpen(time: string, now: Date): boolean {
   return nowMinutes >= range.start && nowMinutes < range.start + ATTENDANCE_WINDOW_MINUTES;
 }
 
+const PRE_PRIMARY_CLASSES: Record<number, string> = { 1: "Nursery", 2: "LKG", 3: "UKG" };
 const YEAR_SUFFIXES: Record<number, string> = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th" };
 
 export function yearLabel(year: number | string): string {
   const numericYear = Number(year);
+  if (IS_SCHOOL) return PRE_PRIMARY_CLASSES[numericYear] ?? `Class ${numericYear - 3}`;
   return `${YEAR_SUFFIXES[numericYear] ?? `${numericYear}th`} Year`;
+}
+
+/** "Year 2" in a college, "Class 5" in a school. */
+export function classLabel(year: number | string): string {
+  return IS_SCHOOL ? yearLabel(year) : `Year ${year}`;
 }
 
 export function isAssignmentType(testType?: string | null): boolean {
   return !!testType && testType.toLowerCase().includes("assignment");
 }
 
-const YEAR_SLUGS: Record<number, string> = { 1: "1st-year", 2: "2nd-year", 3: "3rd-year", 4: "4th-year" };
+/** 1 → "1st-year" (or "class-5" in a school), as used in page addresses. */
+export function yearSlug(year: number): string {
+  return yearLabel(YEARS.includes(year) ? year : 1).toLowerCase().replace(/\s+/g, "-");
+}
 
 /** "1st-year" → 1; undefined for anything else. */
 export function yearFromSlug(slug: string): number | undefined {
-  const entry = Object.entries(YEAR_SLUGS).find(([, yearSlug]) => yearSlug === slug);
-  return entry ? Number(entry[0]) : undefined;
+  return YEARS.find((year) => yearSlug(year) === slug);
+}
+
+/** The years a branch has: all of them in a college, only the stage's own classes in a school. */
+export function yearsOf(branch: string): number[] {
+  if (!IS_SCHOOL) return YEARS;
+  return SCHOOL_STAGES.find((stage) => stage.name === branch)?.years ?? [];
+}
+
+/** False for a pair that can't exist, like Class 11 in the Primary stage. */
+export function isClassInBranch(branch: string, year: number): boolean {
+  return yearsOf(branch).includes(year);
+}
+
+const YEAR_SUBTITLES: Record<number, string> = {
+  1: "Foundation courses — Semester 1 & 2",
+  2: "Core subjects — Semester 3 & 4",
+  3: "Specialisation begins — Semester 5 & 6",
+  4: "Final year & project — Semester 7 & 8",
+};
+
+/** The year (or class) cards shown inside one branch (or stage). */
+export function yearCards(branch: string) {
+  return yearsOf(branch).map((year) => ({
+    year,
+    label: yearLabel(year),
+    slug: yearSlug(year),
+    subtitle: IS_SCHOOL ? "Sections and students" : YEAR_SUBTITLES[year],
+  }));
 }
 
 /** "Section 1" → "section-1" (the URL form used by the student-list pages). */
@@ -94,8 +151,7 @@ export function sectionSlug(section: string): string {
 
 export function studentDetailUrl(student: { _id: string; branch: string; year: number; section: string }): string {
   const branch = student.branch.toLowerCase();
-  const year = YEAR_SLUGS[student.year] ?? "1st-year";
-  return `/admin/${branch}/${year}/${sectionSlug(student.section)}/${student._id}`;
+  return `/admin/${branch}/${yearSlug(student.year)}/${sectionSlug(student.section)}/${student._id}`;
 }
 
 /** Link to the teacher Attendance page with this class and period already selected. */

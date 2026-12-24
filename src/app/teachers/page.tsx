@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_SCHOOL } from "@/shared/institution";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Users, BookOpen, ClipboardList, Bell, CalendarDays, Clock, Inbox } from "lucide-react";
@@ -145,7 +146,8 @@ export default function TeacherDashboardPage() {
             <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4 min-h-[200px] space-y-2">
               {classes.map((cls, idx) => {
                 const periodTime = cls.time || PERIOD_TIMES[cls.period] || "";
-                const attendanceOpen = cls.status !== "on_leave" && isAttendanceWindowOpen(periodTime, now);
+                // Schools take one daily register from the Attendance page instead.
+                const attendanceOpen = !IS_SCHOOL && cls.status !== "on_leave" && isAttendanceWindowOpen(periodTime, now);
                 return (
                   <div
                     key={idx}

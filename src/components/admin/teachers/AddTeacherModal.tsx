@@ -1,5 +1,6 @@
 "use client";
 
+import { TERMS } from "@/shared/institution";
 import { useState } from "react";
 import Modal from "@/components/ui/Modal";
 import { useTeachers } from "@/contexts/TeachersContext";
@@ -81,7 +82,7 @@ export default function AddTeacherModal({ departmentSlug, subjectId, onClose, on
           <label className="text-xs font-medium text-gray-600 mb-1 block">Email</label>
           <input
             type="email"
-            placeholder="teacher@college.edu"
+            placeholder={`teacher@${TERMS.emailDomain}`}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required

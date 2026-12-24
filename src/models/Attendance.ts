@@ -1,11 +1,12 @@
 import mongoose, { Schema, model, models } from "mongoose";
+import { PERIODS } from "@/lib/academics";
 
 export interface IAttendance {
   _id: mongoose.Types.ObjectId;
   studentId: mongoose.Types.ObjectId;
   subject: string;
   date: Date;
-  // Which period of the day (1–6). Records saved before periods were tracked don't have one.
+  // Which period of the day (1–6 in a college; schools keep one daily register as period 1). Records saved before periods were tracked don't have one.
   period?: number;
   status: "present" | "absent";
   markedBy: mongoose.Types.ObjectId;
@@ -19,7 +20,7 @@ const AttendanceSchema = new Schema<IAttendance>(
     studentId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     subject: { type: String, required: true },
     date: { type: Date, required: true },
-    period: { type: Number, min: 1, max: 6 },
+    period: { type: Number, min: 1, max: PERIODS.length },
     status: { type: String, enum: ["present", "absent"], required: true },
     markedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   },

@@ -1,8 +1,13 @@
 import type { JwtPayload } from "@/lib/jwt";
+import { yearLabel } from "@/lib/academics";
+import { IS_SCHOOL } from "@/shared/institution";
 import type { ITimetableSlot } from "@/models/Timetable";
 import { logAudit } from "@/server/audit/log";
 import { findUserPlacement } from "@/server/students/repository";
 import { TimetableDay, findTimetable, findTimetableDay, saveTimetableDay, serializeTimetable } from "./repository";
+
+/** "CSE sem 2" in a college, "PRIMARY Class 5" in a school. */
+const classOf = (day: TimetableDay) => `${day.branch} ${IS_SCHOOL ? yearLabel(day.semester) : `sem ${day.semester}`}`;
 
 /** Students always get their own class's week; staff can filter by branch / year / section. */
 export async function timetableFor(actor: JwtPayload, query: { branch?: string; semester?: number; section?: string }) {
@@ -27,7 +32,7 @@ export async function saveDay(actor: JwtPayload, day: TimetableDay, slots: ITime
     actor,
     existed ? "update" : "create",
     "Timetable",
-    `${existed ? "Updated" : "Created"} timetable for ${day.branch} sem ${day.semester} section ${day.section}, day ${day.dayOfWeek}`,
+    `${existed ? "Updated" : "Created"} timetable for ${classOf(day)} section ${day.section}, day ${day.dayOfWeek}`,
     row._id.toString()
   );
   return serializeTimetable(row);
@@ -48,7 +53,7 @@ export async function setPeriod(
     actor,
     slot.subject ? (existing ? "update" : "create") : "update",
     "Timetable",
-    `${slot.subject ? "Set" : "Cleared"} ${day.branch} sem ${day.semester} ${day.section} period ${slot.period} (${teacherName})`,
+    `${slot.subject ? "Set" : "Cleared"} ${classOf(day)} ${day.section} period ${slot.period} (${teacherName})`,
     row._id.toString()
   );
   return serializeTimetable(row);

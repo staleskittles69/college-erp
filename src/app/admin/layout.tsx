@@ -1,8 +1,9 @@
+import { say } from "@/shared/institution";
 import type { Metadata } from "next";
 import { PortalShell } from "@/components/shell/PortalShell";
 
 export const metadata: Metadata = {
-  title: "Admin Panel — College ERP",
+  title: say("Admin Panel — College ERP"),
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

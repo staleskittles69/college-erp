@@ -6,15 +6,13 @@ import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import SectionMentorCard from "@/components/admin/SectionMentorCard";
 import { ArrowRight, Search } from "lucide-react";
+import { yearFromSlug } from "@/lib/academics";
+import { TERMS } from "@/shared/institution";
 import type { StudentSummary } from "@/shared/types";
 
 type Student = StudentSummary;
 
 function urlToBranch(branchSlug: string) { return branchSlug.toUpperCase(); }
-function urlToYear(yearSlug: string) {
-  const map: Record<string, number> = { "1st-year": 1, "2nd-year": 2, "3rd-year": 3, "4th-year": 4 };
-  return map[yearSlug] ?? 1;
-}
 function urlToSection(sectionSlug: string) {
   return sectionSlug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
@@ -28,7 +26,7 @@ export default function StudentListPage() {
   const { branch, year, section } = params;
 
   const branchLabel = urlToBranch(branch);
-  const yearNum = urlToYear(year);
+  const yearNum = yearFromSlug(year) ?? 1;
   const sectionLabel = urlToSection(section);
   const yearLabel = fmt(year);
 
@@ -51,7 +49,7 @@ export default function StudentListPage() {
     <div className="max-w-5xl mx-auto">
       <Breadcrumb
         items={[
-          { label: "Branches", href: "/admin/branches" },
+          { label: TERMS.branches, href: "/admin/branches" },
           { label: branchLabel, href: `/admin/${branch}` },
           { label: yearLabel, href: `/admin/${branch}/${year}` },
           { label: sectionLabel },

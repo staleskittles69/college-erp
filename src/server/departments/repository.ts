@@ -2,6 +2,7 @@ import Department, { IDepartment } from "@/models/Department";
 import User from "@/models/User";
 import Notice from "@/models/Notice";
 import { DEFAULT_DEPARTMENTS } from "@/shared/departments";
+import { IS_SCHOOL } from "@/shared/institution";
 import type { DepartmentDTO } from "@/shared/types";
 
 export function serializeDepartment(department: Pick<IDepartment, "slug" | "name" | "label" | "color" | "rollCode">): DepartmentDTO {
@@ -16,7 +17,13 @@ export function serializeDepartment(department: Pick<IDepartment, "slug" | "name
 
 export async function listDepartments(): Promise<DepartmentDTO[]> {
   const departments = await Department.find().sort({ name: 1 }).lean<IDepartment[]>();
+  // Stages read youngest to oldest; branches read A to Z.
+  if (IS_SCHOOL) departments.sort((first, second) => stageOrder(first.slug) - stageOrder(second.slug));
   return departments.map(serializeDepartment);
+}
+
+function stageOrder(slug: string) {
+  return DEFAULT_DEPARTMENTS.findIndex((stage) => stage.slug === slug);
 }
 
 /**

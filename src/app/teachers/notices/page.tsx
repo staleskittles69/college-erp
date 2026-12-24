@@ -1,5 +1,7 @@
 "use client";
 
+import { classLabel } from "@/lib/academics";
+import { say } from "@/shared/institution";
 import { useState } from "react";
 import { Bell, Plus, Pencil, Trash2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
@@ -41,7 +43,7 @@ export default function TeacherNoticesPage() {
   const targets: { label: string; branch: string; year: number }[] = [];
   teaching.forEach((teachingItem) => {
     teachingItem.sections.length > 0
-      ? targets.push({ label: `${teachingItem.branch} · Year ${teachingItem.year}`, branch: teachingItem.branch, year: teachingItem.year })
+      ? targets.push({ label: `${teachingItem.branch} · ${classLabel(teachingItem.year)}`, branch: teachingItem.branch, year: teachingItem.year })
       : null;
   });
   // If no teaching assigned, fall back: nothing scoped (post as global)
@@ -128,7 +130,7 @@ export default function TeacherNoticesPage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900">Notices</h1>
-            <p className="text-sm text-gray-500">College-wide notices and announcements</p>
+            <p className="text-sm text-gray-500">{say("College-wide notices and announcements")}</p>
           </div>
         </div>
         <button
@@ -168,7 +170,7 @@ export default function TeacherNoticesPage() {
                   )}
                   {notice.targetBranch && (
                     <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">
-                      {notice.targetBranch}{notice.targetYear ? ` · Year ${notice.targetYear}` : ""}
+                      {notice.targetBranch}{notice.targetYear ? ` · ${classLabel(notice.targetYear)}` : ""}
                     </span>
                   )}
                   <p className="text-sm font-semibold text-gray-800">{notice.title}</p>
@@ -250,7 +252,7 @@ export default function TeacherNoticesPage() {
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Target Branch</label>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">{say("Target Branch")}</label>
                       <select
                         value={form.targetBranch}
                         onChange={(e) => handleBranchChange(e.target.value)}
@@ -263,19 +265,19 @@ export default function TeacherNoticesPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Target Year</label>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">{say("Target Year")}</label>
                       <select
                         value={form.targetYear}
                         onChange={(e) => setForm((prev) => ({ ...prev, targetYear: e.target.value }))}
                         disabled={!form.targetBranch}
                         className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:bg-gray-50"
                       >
-                        <option value="">{form.targetBranch ? "All years" : "Select branch first"}</option>
-                        {yearsForBranch.map((yearOption) => <option key={yearOption} value={yearOption}>Year {yearOption}</option>)}
+                        <option value="">{form.targetBranch ? say("All years") : say("Select branch first")}</option>
+                        {yearsForBranch.map((yearOption) => <option key={yearOption} value={yearOption}>{classLabel(yearOption)}</option>)}
                       </select>
                     </div>
                   </div>
-                  <p className="text-xs text-gray-400">Leave branch empty to post to all students.</p>
+                  <p className="text-xs text-gray-400">{say("Leave branch empty to post to all students.")}</p>
                 </>
               )}
               {formError && <p className="text-xs text-red-500">{formError}</p>}

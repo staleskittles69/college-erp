@@ -10,6 +10,7 @@ import StudentDetailsPanel from "@/components/admin/FeaturePanels/StudentDetails
 import GatePassHistoryPanel from "@/components/admin/FeaturePanels/GatePassHistoryPanel";
 import { User } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
+import { TERMS } from "@/shared/institution";
 import { moduleEnabled } from "@/shared/modules";
 
 const TABS = [
@@ -56,7 +57,7 @@ export default function StudentDetailPage() {
     <div className="max-w-6xl mx-auto">
       <Breadcrumb
         items={[
-          { label: "Branches", href: "/admin/branches" },
+          { label: TERMS.branches, href: "/admin/branches" },
           { label: branchLabel, href: `/admin/${branch}` },
           { label: yearLabel, href: `/admin/${branch}/${year}` },
           { label: sectionLabel, href: `/admin/${branch}/${year}/${section}` },

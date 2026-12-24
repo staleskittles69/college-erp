@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { PERIODS } from "@/lib/academics";
 import { route } from "@/server/http/route";
-import { objectId } from "@/server/http/schemas";
+import { WRONG_STAGE, classFitsBranch, objectId } from "@/server/http/schemas";
 import { notFound } from "@/server/http/errors";
 import { findTeacherById } from "@/server/teachers/repository";
 import { teacherTimetable } from "@/server/teachers/service";
@@ -17,11 +18,11 @@ const Body = z.object({
   semester: z.coerce.number().int(),
   section: z.string().min(1),
   dayOfWeek: z.coerce.number().int().min(0).max(6),
-  period: z.coerce.number().int().min(1).max(6),
+  period: z.coerce.number().int().min(1).max(PERIODS.length),
   subject: z.string().optional().transform((value) => value?.trim() ?? ""),
   time: z.string().nullish().transform((value) => value ?? ""),
   room: z.string().nullish().transform((value) => value ?? ""),
-});
+}).refine((body) => classFitsBranch(body.branch, body.semester), { error: WRONG_STAGE });
 
 // Sets (or, with no subject, clears) one period of a class's weekday from the teacher's timetable editor.
 export const POST = route(

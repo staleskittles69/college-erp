@@ -1,5 +1,6 @@
 "use client";
 
+import { classLabel } from "@/lib/academics";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { X, Calendar, Eye, EyeOff, Copy, Check, Trash2 } from "lucide-react";
@@ -248,7 +249,7 @@ export default function TeacherDetailsPage() {
               assignment.sections.map((section) => (
                 <div key={`${assignmentIdx}-${section}`} className="flex items-center justify-between py-3">
                   <p className="text-sm font-medium text-gray-800">
-                    {assignment.branch} — Year {assignment.year} —{" "}
+                    {assignment.branch} — {classLabel(assignment.year)} —{" "}
                     <span className="text-orange-600">{section}</span>
                   </p>
                   <button

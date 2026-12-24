@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { DAYS, PERIODS, PERIOD_TIMES, YEARS, yearLabel } from "@/lib/academics";
+import { DAYS, PERIODS, PERIOD_TIMES, YEARS, yearLabel, yearsOf } from "@/lib/academics";
 import { useDepartments } from "@/hooks/useDepartments";
 import { useSubjectOptions } from "@/hooks/useSubjectOptions";
 
@@ -170,13 +170,16 @@ export default function TimetablePanel({ context }: TimetablePanelProps) {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap" data-tour="timetable-class">
-            <select value={branch} onChange={(e) => setBranch(e.target.value)}
+            <select value={branch} onChange={(e) => {
+              setBranch(e.target.value);
+              if (!yearsOf(e.target.value).includes(Number(year))) setYear(String(yearsOf(e.target.value)[0]));
+            }}
               className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500/20">
               {branches.map((branchOption) => <option key={branchOption}>{branchOption}</option>)}
             </select>
             <select value={year} onChange={(e) => setYear(e.target.value)}
               className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600 focus:outline-none focus:ring-2 focus:ring-orange-500/20">
-              {YEARS.map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
+              {yearsOf(branch).map((yearOption) => <option key={yearOption} value={yearOption}>{yearLabel(yearOption)}</option>)}
             </select>
             <div className="flex items-center gap-1.5">
               <span className="text-sm text-gray-500">Section</span>

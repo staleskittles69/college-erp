@@ -4,7 +4,8 @@ import Student, { IStudent } from "@/models/Student";
 import Teacher from "@/models/Teacher";
 import type { TeachingAssignment } from "@/lib/studentStats";
 import { escapeRegex, toIdString } from "@/lib/utils";
-import { rollNoPrefix } from "@/lib/utils/rollNumber";
+import { IS_SCHOOL } from "@/shared/institution";
+import { academicStartYear, rollNoPrefix } from "@/lib/utils/rollNumber";
 import type { StudentSummary } from "@/shared/types";
 
 // A student is two documents (see models/User.ts and models/Student.ts):
@@ -125,6 +126,7 @@ export async function createStudentAccount(
     section: input.section,
     password: input.passwordHash,
     role: "student",
+    ...(IS_SCHOOL && { placedFor: academicStartYear() }),
     // The admin knows this password, so the student must replace it on first login.
     mustChangePassword: true,
   });
@@ -219,7 +221,7 @@ export interface StudentSyncIssue {
 /** Students whose User and Student documents disagree, for scripts/check-student-sync.ts. */
 export async function findSyncIssues(): Promise<StudentSyncIssue[]> {
   const [users, students] = await Promise.all([
-    User.find({ role: "student" }).select("name branch year section").lean<Array<{ _id: mongoose.Types.ObjectId; name: string; branch?: string; year?: number; section?: string }>>(),
+    User.find({ role: { $in: ["student", "former"] } }).select("name branch year section").lean<Array<{ _id: mongoose.Types.ObjectId; name: string; branch?: string; year?: number; section?: string }>>(),
     Student.find().select("userId name rollNo branch semester section").lean<IStudent[]>(),
   ]);
   const studentByUser = new Map(students.map((student) => [student.userId.toString(), student]));

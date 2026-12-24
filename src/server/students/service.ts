@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import type { JwtPayload } from "@/lib/jwt";
 import { hashPassword, validatePasswordStrength } from "@/lib/auth";
+import { YEARS, isClassInBranch, yearLabel } from "@/lib/academics";
+import { IS_SCHOOL } from "@/shared/institution";
+import { WRONG_STAGE } from "@/server/http/schemas";
 import { formatRollNo, rollNoToEmail } from "@/lib/utils/rollNumber";
 import { summarizeAttendance, summarizeMarks, teachesClass } from "@/lib/studentStats";
 import { logAudit } from "@/server/audit/log";
@@ -28,6 +31,9 @@ import {
   updateStudentPlacement,
 } from "./repository";
 
+/** "CSE sem 3" in a college, "PRIMARY Class 5" in a school. */
+const placeOf = (student: { branch: string; semester: number }) =>
+  IS_SCHOOL ? `${student.branch} ${yearLabel(Math.ceil(student.semester / 2))}` : `${student.branch} sem ${student.semester}`;
 const isDuplicateKey = (error: unknown) => (error as { code?: number }).code === 11000;
 const sectionLabel = (section: string) => (/^\d+$/.test(section) ? `Section ${section}` : section);
 
@@ -61,7 +67,7 @@ export async function addStudent(actor: JwtPayload, input: { name: string; passw
       actor,
       "create",
       "Student",
-      `Created student ${student.name} (${student.branch} sem ${student.semester}, roll ${student.rollNo})`,
+      `Created student ${student.name} (${placeOf(student)}, roll ${student.rollNo})`,
       student._id.toString()
     );
     return {
@@ -142,6 +148,9 @@ export async function editStudent(
     year: edit.semester != null ? Math.ceil(edit.semester / 2) : user.year ?? Math.ceil(student.semester / 2),
     section: section ?? user.section ?? student.section,
   };
+  if (IS_SCHOOL && (edit.branch != null || edit.semester != null) && YEARS.includes(next.year) && !isClassInBranch(next.branch, next.year)) {
+    throw badRequest(WRONG_STAGE);
+  }
   const movesClass = next.branch !== user.branch || next.year !== user.year || next.section !== user.section;
   const serial = movesClass ? await nextSectionSerial(next) : undefined;
 
@@ -165,7 +174,7 @@ export async function editStudent(
     actor,
     "update",
     "Student",
-    `Updated student ${updated.name} (${updated.branch} sem ${updated.semester}, roll ${updated.rollNo})${newPassword != null ? " (password reset)" : ""}`,
+    `Updated student ${updated.name} (${placeOf(updated)}, roll ${updated.rollNo})${newPassword != null ? " (password reset)" : ""}`,
     updated._id.toString()
   );
   return serializeProfile(updated);
@@ -186,7 +195,7 @@ export async function removeStudent(actor: JwtPayload, userId: string) {
     actor,
     "delete",
     "Student",
-    `Deleted student ${student.name} (${student.branch} sem ${student.semester}, roll ${student.rollNo}) with their attendance, marks, fees and bookings`,
+    `Deleted student ${student.name} (${placeOf(student)}, roll ${student.rollNo}) with their attendance, marks, fees and bookings`,
     student._id.toString()
   );
   return { success: true };

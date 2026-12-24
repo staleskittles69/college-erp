@@ -4,6 +4,8 @@ import Breadcrumb from "@/components/shared/Breadcrumb";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { yearFromSlug } from "@/lib/academics";
+import { TERMS } from "@/shared/institution";
 import type { StudentSummary } from "@/shared/types";
 
 function formatYear(yearSlug: string) {
@@ -14,13 +16,6 @@ function formatSection(sectionSlug: string) {
   return sectionSlug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
 
-const YEAR_TO_NUMBER: Record<string, number> = {
-  "1st-year": 1,
-  "2nd-year": 2,
-  "3rd-year": 3,
-  "4th-year": 4,
-};
-
 type Student = Pick<StudentSummary, "_id" | "rollNo" | "name">;
 
 export default function StudentListPage() {
@@ -30,7 +25,7 @@ export default function StudentListPage() {
   const branchLabel = branch.toUpperCase();
   const yearLabel = formatYear(year);
   const sectionLabel = formatSection(section);
-  const yearNumber: number | undefined = YEAR_TO_NUMBER[year];
+  const yearNumber = yearFromSlug(year);
 
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +33,7 @@ export default function StudentListPage() {
 
   useEffect(() => {
     if (yearNumber === undefined) {
-      setError(`"${year}" isn't a valid year.`);
+      setError(`"${year}" isn't a valid ${TERMS.year.toLowerCase()}.`);
       setLoading(false);
       return;
     }

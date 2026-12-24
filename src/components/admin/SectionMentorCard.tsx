@@ -1,5 +1,6 @@
 "use client";
 
+import { say, IS_SCHOOL } from "@/shared/institution";
 import { useEffect, useMemo, useState } from "react";
 import { UserCheck } from "lucide-react";
 
@@ -89,15 +90,15 @@ export default function SectionMentorCard({ branch, year, section }: SectionMent
             <UserCheck size={18} className="text-orange-600" />
           </div>
           <div>
-            <p className="text-xs font-medium text-gray-500">Mentor (class teacher)</p>
+            <p className="text-xs font-medium text-gray-500">{IS_SCHOOL ? "Class teacher" : "Mentor (class teacher)"}</p>
             <p className="font-semibold text-gray-900">
-              {loading ? "Loading…" : mentor ? mentor.name : <span className="text-amber-600">Not set: students can&apos;t request gate passes</span>}
+              {loading ? "Loading…" : mentor ? mentor.name : <span className="text-amber-600">{IS_SCHOOL ? "Not set: nobody can take the daily register" : "Not set: students can't request gate passes"}</span>}
             </p>
           </div>
         </div>
         {!editing && !loading && (
           <button onClick={startEditing} className="text-sm font-medium text-orange-600 hover:text-orange-800">
-            {mentor ? "Change" : "Assign mentor"}
+            {mentor ? "Change" : say("Assign mentor")}
           </button>
         )}
       </div>
@@ -129,7 +130,7 @@ export default function SectionMentorCard({ branch, year, section }: SectionMent
           </button>
           {mentor && (
             <button
-              onClick={() => { if (confirm("Remove this section's mentor? Students won't be able to request gate passes.")) save(null); }}
+              onClick={() => { if (confirm(IS_SCHOOL ? "Remove this section's class teacher? Nobody but the office can take its register until you set another." : "Remove this section's mentor? Students won't be able to request gate passes.")) save(null); }}
               disabled={saving}
               className="px-4 py-2 text-sm font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50"
             >

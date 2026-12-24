@@ -1,5 +1,6 @@
 "use client";
 
+import { say } from "@/shared/institution";
 import { useState } from "react";
 import { Bus, MapPin, Clock } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
@@ -77,7 +78,7 @@ export default function TransportPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <PageHeader title="Transport" subtitle="Pick your college bus route and stop. You can change or cancel any time." />
+      <PageHeader title="Transport" subtitle={say("Pick your college bus route and stop. You can change or cancel any time.")} />
 
       {error && <p className="rounded-lg bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-600">{error}</p>}
       {message && <p className="rounded-lg bg-green-50 border border-green-100 px-4 py-3 text-sm text-green-700">{message}</p>}
@@ -125,7 +126,7 @@ export default function TransportPage() {
               icon={<Bus size={30} />}
               iconClassName="bg-orange-50 text-orange-500"
               title="No bus routes yet"
-              subtitle="The college hasn't added any routes. Check back soon."
+              subtitle={say("The college hasn't added any routes. Check back soon.")}
             />
           ) : (
             <div className="space-y-3">

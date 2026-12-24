@@ -1,5 +1,6 @@
 "use client";
 
+import { say } from "@/shared/institution";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useDepartments } from "@/hooks/useDepartments";
@@ -19,7 +20,7 @@ export default function TeacherStudentsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold text-gray-900">Students</h1>
-        <p className="text-sm text-gray-500 mt-1">Select a branch to view students</p>
+        <p className="text-sm text-gray-500 mt-1">{say("Select a branch to view students")}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-tour="branch-list">

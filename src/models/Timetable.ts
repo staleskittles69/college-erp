@@ -1,4 +1,5 @@
 import mongoose, { Schema, model, models } from "mongoose";
+import { PERIODS } from "@/lib/academics";
 
 export interface ITimetableSlot {
   subject: string;
@@ -21,7 +22,7 @@ export interface ITimetable {
 const TimetableSlotSchema = new Schema<ITimetableSlot>(
   {
     subject: { type: String, required: true },
-    period: { type: Number, required: true, min: 1, max: 6 },
+    period: { type: Number, required: true, min: 1, max: PERIODS.length },
     time: { type: String, default: "" },
     room: { type: String, default: "" },
   },

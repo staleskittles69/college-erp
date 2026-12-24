@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { PERIODS } from "@/lib/academics";
 import { route } from "@/server/http/route";
+import { WRONG_STAGE, classFitsBranch } from "@/server/http/schemas";
 import { saveDay, timetableFor } from "@/server/timetable/service";
 
 export const dynamic = "force-dynamic";
@@ -21,12 +23,12 @@ const Body = z.object({
   slots: z.array(
     z.object({
       subject: z.string().trim().min(1),
-      period: z.coerce.number().int().min(1).max(6),
+      period: z.coerce.number().int().min(1).max(PERIODS.length),
       time: z.string().optional().default(""),
       room: z.string().optional().default(""),
     })
   ),
-});
+}).refine((body) => classFitsBranch(body.branch, body.semester), { error: WRONG_STAGE });
 
 export const POST = route({ roles: ["admin"], body: Body, bodyError: MISSING }, ({ auth, body }) => {
   const { slots, ...day } = body;

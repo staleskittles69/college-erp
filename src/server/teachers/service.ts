@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import type { JwtPayload } from "@/lib/jwt";
 import { generateRandomPassword, hashPassword, validatePasswordStrength } from "@/lib/auth";
+import { DAILY_ATTENDANCE } from "@/lib/academics";
+import { IS_SCHOOL } from "@/shared/institution";
 import { collegeDateISO } from "@/lib/utils";
 import { weekdayIndex } from "@/lib/leave";
 import type { ITeacher } from "@/models/Teacher";
@@ -10,7 +12,7 @@ import { refuseIfDemoUser } from "@/server/auth/demo";
 import { logAuthEvent } from "@/server/auth/events";
 import { endAllSessions } from "@/server/auth/sessions";
 import { addUserToGroupConversation, removeUserFromGroupConversation } from "@/server/messaging/repository";
-import { removeMentorships } from "@/server/sectionMentors/repository";
+import { removeMentorships, sectionsMentoredBy } from "@/server/sectionMentors/repository";
 import { isOnApprovedLeave } from "@/server/leave/repository";
 import { countOpenQueriesFor } from "@/server/queries/repository";
 import { countUpcomingTestsBy } from "@/server/tests/repository";
@@ -113,6 +115,16 @@ export async function removeTeacher(actor: JwtPayload, id: string) {
   return { success: true };
 }
 
+async function classTeacherClasses(userId: string) {
+  const teaching: { branch: string; year: number; sections: string[] }[] = [];
+  for (const { branch, year, section } of await sectionsMentoredBy(userId)) {
+    const existing = teaching.find((item) => item.branch === branch && item.year === year);
+    if (existing) existing.sections.push(section);
+    else teaching.push({ branch, year, sections: [section] });
+  }
+  return teaching;
+}
+
 /**
  * The teacher's classes and subjects. With `includeCovering`, today's covered classes are added —
  * the Attendance page needs those; other pages (notices, assignments, resources) shouldn't offer them.
@@ -120,6 +132,9 @@ export async function removeTeacher(actor: JwtPayload, id: string) {
 export async function myClasses(userId: string, includeCovering: boolean) {
   const teacher = await findTeacherByUserId(userId);
   if (!teacher) return { teaching: [], subjects: [] };
+
+  // In a school the Attendance page is the daily register, which belongs to the class teacher.
+  if (IS_SCHOOL && includeCovering) return { teaching: await classTeacherClasses(userId), subjects: [DAILY_ATTENDANCE.subject] };
 
   const teaching = teacher.teaching.map((assignment) => ({ branch: assignment.branch, year: assignment.year, sections: [...assignment.sections] }));
   const subjects = await subjectNamesFor(teacher);

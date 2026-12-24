@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { ArrowRight, Users } from "lucide-react";
-import { sectionSlug, yearFromSlug } from "@/lib/academics";
+import { sectionSlug, yearFromSlug, yearLabel as labelOfYear } from "@/lib/academics";
+import { TERMS } from "@/shared/institution";
 
 interface SectionCount {
   section: string;
@@ -15,13 +16,6 @@ function formatBranch(branchSlug: string) {
   return branchSlug.toUpperCase();
 }
 
-function formatYear(yearSlug: string) {
-  return yearSlug
-    .split("-")
-    .map((word, wordIdx) => (wordIdx === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)))
-    .join(" ");
-}
-
 interface Props {
   params: { branch: string; year: string };
 }
@@ -29,8 +23,8 @@ interface Props {
 export default function SectionSelectionPage({ params }: Props) {
   const { branch, year } = params;
   const branchLabel = formatBranch(branch);
-  const yearLabel = formatYear(year);
   const yearNumber = yearFromSlug(year);
+  const yearLabel = yearNumber === undefined ? year : labelOfYear(yearNumber);
 
   const [sections, setSections] = useState<SectionCount[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +32,7 @@ export default function SectionSelectionPage({ params }: Props) {
 
   useEffect(() => {
     if (yearNumber === undefined) {
-      setError(`"${year}" isn't a valid year.`);
+      setError(`"${year}" isn't a valid ${TERMS.year.toLowerCase()}.`);
       setLoading(false);
       return;
     }
@@ -53,7 +47,7 @@ export default function SectionSelectionPage({ params }: Props) {
     <div className="max-w-3xl mx-auto">
       <Breadcrumb
         items={[
-          { label: "Branches", href: "/admin/branches" },
+          { label: TERMS.branches, href: "/admin/branches" },
           { label: branchLabel, href: `/admin/${branch}` },
           { label: yearLabel },
         ]}

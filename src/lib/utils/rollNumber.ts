@@ -1,6 +1,7 @@
 import { ACADEMIC_YEAR_START_MONTH } from "../academics";
 import { collegeDateISO } from "../utils";
 import { DEFAULT_DEPARTMENTS } from "../../shared/departments";
+import { IS_SCHOOL, LOGIN_EMAIL_DOMAIN } from "../../shared/institution";
 
 // Academic roll number (Student.rollNo, what students log in with):
 // {2-digit admission batch}{3-letter branch code}{5-digit sequence}
@@ -28,10 +29,11 @@ export function academicStartYear(today: Date = new Date()): number {
 /**
  * Two-digit admission batch of a student currently in `year` (1-4) of study: first-years joined
  * this academic year, second-years the one before, and so on. Existing roll numbers are never
- * recomputed — this only decides the prefix for new ones.
+ * recomputed — this only decides the prefix for new ones. Schools admit into any class, so there
+ * the batch is simply the year the student joined.
  */
 export function currentBatchYear(year: number, today: Date = new Date()): number {
-  return (academicStartYear(today) - (year - 1)) % 100;
+  return (academicStartYear(today) - (IS_SCHOOL ? 0 : year - 1)) % 100;
 }
 
 /** Everything before the 5-digit sequence, e.g. "25CSE". */
@@ -50,5 +52,5 @@ export function formatRollNo(
 }
 
 export function rollNoToEmail(rollNo: string): string {
-  return `${rollNo.toLowerCase()}@college.edu`;
+  return `${rollNo.toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { classLabel } from "@/lib/academics";
+import { say } from "@/shared/institution";
 import { useEffect, useState, useRef } from "react";
 import { ClipboardList, Plus, Upload, Paperclip, Pencil, Trash2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
@@ -229,7 +231,7 @@ export default function AssignmentsPage() {
                   <p className="text-xs text-gray-500 mt-0.5">
                     {test.subject}
                     {test.branch ? ` · ${test.branch}` : ""}
-                    {test.semester ? ` · Year ${test.semester}` : ""}
+                    {test.semester ? ` · ${classLabel(test.semester)}` : ""}
                   </p>
                   {test.attachmentUrl && (
                     <a href={test.attachmentUrl} target="_blank" rel="noopener noreferrer"
@@ -334,26 +336,26 @@ export default function AssignmentsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Branch</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">{say("Branch")}</label>
                   <select
                     value={form.branch}
                     onChange={(e) => handleBranchChange(e.target.value)}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
                   >
-                    <option value="">All branches</option>
+                    <option value="">{say("All branches")}</option>
                     {branchOptions.map((branchOption) => <option key={branchOption} value={branchOption}>{branchOption}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Year</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">{say("Year")}</label>
                   <select
                     value={form.semester}
                     onChange={(e) => setForm((prev) => ({ ...prev, semester: e.target.value }))}
                     disabled={!form.branch}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:bg-gray-50"
                   >
-                    <option value="">{form.branch ? "All years" : "Select branch first"}</option>
-                    {form.branch && yearOptions.map((yearOption) => <option key={yearOption} value={yearOption}>Year {yearOption}</option>)}
+                    <option value="">{form.branch ? say("All years") : say("Select branch first")}</option>
+                    {form.branch && yearOptions.map((yearOption) => <option key={yearOption} value={yearOption}>{classLabel(yearOption)}</option>)}
                   </select>
                 </div>
               </div>

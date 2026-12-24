@@ -1,5 +1,6 @@
 "use client";
 
+import { say, TERMS } from "@/shared/institution";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, DoorOpen, Phone, Search, User } from "lucide-react";
@@ -33,7 +34,7 @@ function DecisionCard({ pass, skipsMentor, onDecided }: { pass: GatePassReviewIt
       setError("Write a short reason for the student before rejecting.");
       return;
     }
-    if (action === "approve" && skipsMentor && !confirm(`Approve without waiting for ${pass.mentorName ?? "the mentor"}?`)) return;
+    if (action === "approve" && skipsMentor && !confirm(`Approve without waiting for ${pass.mentorName ?? say("the mentor")}?`)) return;
     setSaving(action);
     setError("");
     try {
@@ -86,7 +87,7 @@ function DecisionCard({ pass, skipsMentor, onDecided }: { pass: GatePassReviewIt
           </span>
         </p>
       ) : (
-        <p className="text-xs text-amber-700 mt-3">Waiting for mentor {pass.mentorName ?? ""}. The parent hasn&apos;t been called yet.</p>
+        <p className="text-xs text-amber-700 mt-3">{say("Waiting for mentor")} {pass.mentorName ?? ""}. The parent hasn&apos;t been called yet.</p>
       )}
 
       {pass.contacts.length > 0 && (
@@ -329,7 +330,7 @@ export default function AdminGatePassesPage() {
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "waiting", label: "Waiting for you", count: data.waitingCount },
-    { id: "mentor", label: "Waiting for mentor", count: data.mentorCount },
+    { id: "mentor", label: say("Waiting for mentor"), count: data.mentorCount },
     { id: "today", label: "Today's passes" },
     { id: "emergency", label: "Emergency pass" },
   ];
@@ -340,7 +341,7 @@ export default function AdminGatePassesPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Gate Passes</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Students ask to leave campus, their mentor calls the parent and approves, then you give the final approval.
+          {say("Students ask to leave campus, their mentor calls the parent and approves, then you give the final approval.")}
         </p>
       </div>
 
@@ -393,7 +394,7 @@ export default function AdminGatePassesPage() {
                       {pass.reason ? `${pass.reason} · ` : ""}
                       {pass.source === "admin_direct"
                         ? `Emergency pass by ${pass.adminDecision?.name ?? "Admin"}`
-                        : `Mentor ${pass.mentorDecision?.name ?? "skipped"} → ${pass.adminDecision?.name ?? "Admin"}`}
+                        : `${TERMS.mentor} ${pass.mentorDecision?.name ?? "skipped"} → ${pass.adminDecision?.name ?? "Admin"}`}
                     </p>
                   </div>
                   <button
@@ -410,7 +411,7 @@ export default function AdminGatePassesPage() {
         </div>
       ) : data.passes.length === 0 ? (
         <div className="bg-white rounded-xl border border-dashed border-gray-300 p-10 text-center text-sm text-gray-400" data-tour="gate-pass-requests">
-          {tab === "waiting" ? "Nothing waiting for your approval." : "No requests waiting for a mentor."}
+          {tab === "waiting" ? "Nothing waiting for your approval." : say("No requests waiting for a mentor.")}
         </div>
       ) : (
         <div className="space-y-3" data-tour="gate-pass-requests">

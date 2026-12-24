@@ -1,5 +1,6 @@
 "use client";
 
+import { TERMS } from "@/shared/institution";
 import Link from "next/link";
 import {
   Users,
@@ -51,7 +52,7 @@ export default function AdminDashboard() {
 
   const statCards = [
     { label: "Total Students", value: stats ? stats.totalStudents.toLocaleString() : "—", icon: Users, color: "bg-orange-50 text-orange-600", tour: "stat-students" },
-    { label: "Branches", value: stats ? String(stats.totalBranches) : "—", icon: Building2, color: "bg-orange-50 text-orange-600", tour: "stat-branches" },
+    { label: TERMS.branches, value: stats ? String(stats.totalBranches) : "—", icon: Building2, color: "bg-orange-50 text-orange-600", tour: "stat-branches" },
     { label: "Active Notices", value: stats ? String(stats.noticeCount) : "—", icon: Bell, color: "bg-amber-50 text-amber-600", tour: "stat-notices" },
     { label: "Tests Scheduled", value: testCount !== null ? String(testCount) : "—", icon: ClipboardList, color: "bg-green-50 text-green-600", tour: "stat-tests" },
   ].filter((card) => card.tour !== "stat-tests" || moduleEnabled("tests"));
@@ -61,7 +62,7 @@ export default function AdminDashboard() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Here&apos;s an overview of the college.
+          Here&apos;s an overview of the {TERMS.institution}.
         </p>
       </div>
 

@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { ArrowRight, Users, Plus, X, RefreshCw, Trash2 } from "lucide-react";
+import { DEFAULT_DEPARTMENTS } from "@/shared/departments";
+import { IS_SCHOOL, say, TERMS } from "@/shared/institution";
 import type { DepartmentDTO } from "@/shared/types";
 
 const COLORS = [
@@ -29,7 +31,7 @@ export default function BranchesPage() {
   const [seeding, setSeeding] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
-  const STANDARD_SLUGS = ["cse", "ece", "me", "ce", "eee"];
+  const STANDARD_SLUGS = DEFAULT_DEPARTMENTS.map((department) => department.slug);
   const missingDefaults = STANDARD_SLUGS.some((slug) => !branches.find((branch) => branch.slug === slug));
 
   async function handleDelete(slug: string, name: string) {
@@ -106,12 +108,12 @@ export default function BranchesPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <Breadcrumb items={[{ label: "Branches" }]} />
+      <Breadcrumb items={[{ label: TERMS.branches }]} />
 
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Branches</h1>
-          <p className="text-sm text-gray-500 mt-1">Select a branch to view years, sections, and students.</p>
+          <h1 className="text-2xl font-bold text-gray-900">{TERMS.branches}</h1>
+          <p className="text-sm text-gray-500 mt-1">{say("Select a branch to view years, sections, and students.")}</p>
         </div>
         <div className="flex items-center gap-2">
           {!loading && !loadError && missingDefaults && (
@@ -121,16 +123,17 @@ export default function BranchesPage() {
               className="flex items-center gap-2 border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium px-4 py-2 rounded-lg transition-colors disabled:opacity-60"
             >
               <RefreshCw size={14} className={seeding ? "animate-spin" : ""} />
-              {seeding ? "Adding…" : "Add Default Branches"}
+              {seeding ? "Adding…" : say("Add Default Branches")}
             </button>
           )}
-          <button
+          {/* A school's stages are fixed, because each one decides which classes it holds. */}
+          {!IS_SCHOOL && <button
             onClick={() => { setOpen(true); setError(""); }}
             data-tour="add-branch"
             className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
             <Plus size={16} /> Add Branch
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -146,13 +149,13 @@ export default function BranchesPage() {
         </div>
       ) : loadError ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-600">
-          Couldn&apos;t load branches.{" "}
+          {say("Couldn't load branches.")}{" "}
           <button onClick={() => { setLoading(true); fetchBranches(); }} className="underline hover:text-red-800">Try again</button>
         </div>
       ) : branches.length === 0 ? (
         <div className="rounded-xl border border-dashed border-gray-300 bg-white p-16 flex flex-col items-center justify-center text-center">
-          <p className="font-semibold text-gray-600">No branches yet</p>
-          <p className="text-sm text-gray-400 mt-1">Click &quot;Add Branch&quot; to create your first branch.</p>
+          <p className="font-semibold text-gray-600">{say("No branches yet")}</p>
+          <p className="text-sm text-gray-400 mt-1">{IS_SCHOOL ? "Click \"Add Default Stages\" to set them up." : "Click \"Add Branch\" to create your first branch."}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5" data-tour="branch-list">
@@ -182,13 +185,13 @@ export default function BranchesPage() {
                     </span>
                   </div>
                 </Link>
-                <button
+                {!IS_SCHOOL && <button
                   onClick={() => handleDelete(branch.slug, branch.name)}
                   className="absolute top-3 right-3 p-1.5 rounded-lg bg-white border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 opacity-0 group-hover/card:opacity-100 transition-all shadow-sm"
                   title="Delete branch"
                 >
                   <Trash2 size={14} />
-                </button>
+                </button>}
               </div>
             );
           })}

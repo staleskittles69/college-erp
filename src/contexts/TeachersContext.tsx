@@ -8,7 +8,7 @@ export type Department = DepartmentDTO;
 export interface Assignment {
   /** Branch code, one of the departments' names. */
   branch: string;
-  year: 1 | 2 | 3 | 4;
+  year: number;
   sections: string[];
 }
 
