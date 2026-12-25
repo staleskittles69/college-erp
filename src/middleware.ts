@@ -82,6 +82,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // The control panel has no user login here. platformRoute() checks its signature instead.
+  if (pathname.startsWith("/api/platform/")) {
+    return NextResponse.next();
+  }
+
   // Redirect logged-in users away from root only; /login always stays accessible so users can switch accounts
   if (pathname === "/") {
     const claims = await readToken(request);

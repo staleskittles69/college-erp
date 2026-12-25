@@ -6,7 +6,7 @@ import { ClipboardList, RefreshCw } from "lucide-react";
 interface AuditLog {
   _id: string;
   actorName: string;
-  actorRole: "admin" | "teacher";
+  actorRole: "admin" | "teacher" | "platform";
   action: "create" | "update" | "delete";
   entityType: string;
   description: string;
@@ -121,7 +121,7 @@ export default function AuditLogPanel() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-gray-800">{log.description}</p>
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {log.actorName} <span className="capitalize">({log.actorRole})</span> · {formatTimestamp(log.createdAt)}
+                    {log.actorName}{log.actorRole !== "platform" && <span className="capitalize"> ({log.actorRole})</span>} · {formatTimestamp(log.createdAt)}
                   </p>
                 </div>
               </li>
