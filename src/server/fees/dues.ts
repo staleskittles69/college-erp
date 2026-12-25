@@ -12,9 +12,8 @@ import HostelRoom, { IHostelRoom } from "@/models/HostelRoom";
 // two first-ever requests raced and each created one.
 export async function getFeeSettings(): Promise<IFeeSettings> {
   const existing = await FeeSettings.findOne().sort({ createdAt: 1, _id: 1 }).lean<IFeeSettings>();
-  if (existing) return existing;
-  const created = await FeeSettings.create({});
-  return created.toObject() as IFeeSettings;
+  // Nothing saved yet: use the defaults without storing them, so reading never writes.
+  return existing ?? (new FeeSettings().toObject() as IFeeSettings);
 }
 
 // Brings a student's dues for one fee type in line with what they've currently booked.

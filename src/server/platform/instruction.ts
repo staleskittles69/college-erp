@@ -15,7 +15,7 @@ const CLOCK_TOLERANCE_SECONDS = 10;
 /** Longer than any instruction can stay valid. */
 const NONCE_KEPT_MS = 5 * 60 * 1000;
 
-export type PlatformAction = "status" | "config";
+export type PlatformAction = "status" | "config" | "support";
 
 export const hashBody = (body: string) => createHash("sha256").update(body, "utf8").digest("hex");
 
@@ -51,8 +51,8 @@ async function verifySignature(token: string, audience: string): Promise<JWTPayl
   throw refused();
 }
 
-/** Throws 401 unless `token` is a fresh, unused instruction for this copy, this action and this body. Needs connectDB(). */
-export async function verifyInstruction(token: string, action: PlatformAction, body: string): Promise<void> {
+/** Throws 401 unless `token` is a fresh, unused instruction for this copy, this action and this body. Returns its claims. Needs connectDB(). */
+export async function verifyInstruction(token: string, action: PlatformAction, body: string): Promise<JWTPayload> {
   const claims = await verifySignature(token, process.env.PLATFORM_INSTITUTION_ID!);
   if (claims.act !== action || claims.bodyHash !== hashBody(body)) throw refused();
   if (!claims.jti || claims.jti.length > 100) throw refused();
@@ -63,4 +63,5 @@ export async function verifyInstruction(token: string, action: PlatformAction, b
     if ((error as { code?: number }).code === 11000) throw refused("This instruction was already used");
     throw error;
   }
+  return claims;
 }

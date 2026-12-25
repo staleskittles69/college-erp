@@ -19,10 +19,12 @@ export function pauseMessage({ status, message }: Pick<SiteSettings, "status" | 
 }
 
 // Writes that still work in view only: logging in, picking a new password when the account has to,
-// and turning off phone notifications. (Logout isn't wrapped in route(), so it always works.)
+// withdrawing support access and turning off phone notifications. (Logout isn't wrapped in route(), so it always works.)
 function allowedInViewOnly(method: string, path: string, auth: JwtPayload | null): boolean {
   if (path === "/api/auth/login") return true;
   if (path === "/api/auth/change-password") return auth?.pwc === true;
+  // An institution can always take back its permission for support visits.
+  if (path === "/api/admin/support-access") return method === "DELETE";
   return path === "/api/push/subscribe" && method === "DELETE";
 }
 

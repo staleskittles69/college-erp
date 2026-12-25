@@ -117,7 +117,7 @@ export async function updateFeeSettings(
   if (Object.keys(update).length === 0) throw badRequest("Nothing to update");
 
   const current = await getFeeSettings();
-  const saved = await FeeSettings.findByIdAndUpdate(current._id, { $set: update }, { new: true }).lean<IFeeSettings>();
+  const saved = await FeeSettings.findByIdAndUpdate(current._id, { $set: update }, { new: true, upsert: true, setDefaultsOnInsert: true }).lean<IFeeSettings>();
   await logAudit(actor, "update", "FeeSettings", `Updated ${changes.hostelFees ? "hostel fees" : "due dates"}`);
   return serializeSettings(saved ?? current);
 }

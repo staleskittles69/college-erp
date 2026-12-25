@@ -4,6 +4,7 @@ import { useState } from "react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import PushSettingsCard from "@/components/shared/PushSettingsCard";
 import SignOutEverywhereCard from "@/components/shared/SignOutEverywhereCard";
+import SupportAccessCard from "@/components/admin/SupportAccessCard";
 import { Lock, CheckCircle, XCircle } from "lucide-react";
 
 function PasswordSection() {
@@ -112,6 +113,7 @@ export default function SettingsPage() {
       <PasswordSection />
       <PushSettingsCard className="mt-6" />
       <SignOutEverywhereCard className="mt-6" />
+      <SupportAccessCard className="mt-6" />
     </div>
   );
 }

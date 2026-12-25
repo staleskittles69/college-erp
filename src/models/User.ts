@@ -9,8 +9,11 @@ export interface IUser {
   year?: number;
   section?: string;
   password: string;
-  /** "former": a student who has left. Records stay, but they can't log in and are in no class list. */
-  role: "admin" | "student" | "teacher" | "parent" | "former";
+  /**
+   * "former": a student who has left. Records stay, but they can't log in and are in no class list.
+   * "support": the one account support visits use (server/platform/support.ts). It can't log in either.
+   */
+  role: "admin" | "student" | "teacher" | "parent" | "former" | "support";
   /** Schools: start year of the academic year this student's class is for. Stops a second year-end move. */
   placedFor?: number;
   /** Schools: admitted early for this school year, so left out of class lists until it starts. */
@@ -36,7 +39,7 @@ const UserSchema = new Schema<IUser>(
     year: { type: Number },
     section: { type: String },
     password: { type: String, required: true },
-    role: { type: String, enum: ["admin", "student", "teacher", "parent", "former"], required: true },
+    role: { type: String, enum: ["admin", "student", "teacher", "parent", "former", "support"], required: true },
     placedFor: { type: Number },
     startsFrom: { type: Number },
     leftAt: { type: Date, default: undefined },

@@ -7,6 +7,7 @@ import { badRequest, HttpError } from "@/server/http/errors";
 import { INSTITUTION_TYPE } from "@/shared/institution";
 import { BUILD_MODULES, EnabledModules, MODULE_IDS, MODULES, ModuleId, modulesFor, PLAN_NAMES, PlanName, PLANS } from "@/shared/modules";
 import { forgetSettings } from "./settings";
+import { currentConsent } from "./support";
 
 /** Goes up when the panel would need to talk to this copy differently. */
 export const PLATFORM_API_VERSION = 1;
@@ -51,7 +52,7 @@ function describe(config: IPlatformConfig | null) {
 }
 
 export async function siteStatus() {
-  const [config, counts] = await Promise.all([readConfig(), totals()]);
+  const [config, counts, consent] = await Promise.all([readConfig(), totals(), currentConsent()]);
   return {
     apiVersion: PLATFORM_API_VERSION,
     appVersion: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
@@ -68,6 +69,7 @@ export async function siteStatus() {
     },
     settings: describe(config),
     totals: counts,
+    support: { allowedUntil: consent?.allowedUntil.toISOString() ?? null },
   };
 }
 

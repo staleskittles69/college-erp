@@ -4,6 +4,7 @@ import { verifyToken } from "@/lib/jwt";
 import { getToken } from "@/server/auth/request";
 import { clearAuthCookie, endSession } from "@/server/auth/sessions";
 import { logAuthEvent } from "@/server/auth/events";
+import { logVisitEnd } from "@/server/platform/support";
 import { reportError } from "@/lib/reportError";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +21,9 @@ export async function POST(request: NextRequest) {
   if (claims) {
     try {
       await connectDB();
-      await endSession(claims.sid);
-      await logAuthEvent(request, { type: "logout", userId: claims.userId, role: claims.role });
+      const session = await endSession(claims.sid);
+      if (session?.support) await logVisitEnd();
+      else await logAuthEvent(request, { type: "logout", userId: claims.userId, role: claims.role });
     } catch (error) {
       reportError("Logout session cleanup failed", error);
     }

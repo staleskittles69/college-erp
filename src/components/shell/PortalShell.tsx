@@ -10,6 +10,7 @@ import { AdminStudentSearch } from "./AdminStudentSearch";
 import { PortalNavbar } from "./PortalNavbar";
 import { PortalSidebar } from "./PortalSidebar";
 import { ModuleOffNotice } from "./ModuleOffNotice";
+import { SupportBanner } from "./SupportBanner";
 import { enabledItems, PORTALS } from "./nav";
 
 // The frame around every page of a portal (student, teacher, admin): sidebar, top bar and the
@@ -48,6 +49,7 @@ export function PortalShell({ role, notice, children }: { role: Role; /** Shown 
           leading={role === "admin" ? <AdminStudentSearch /> : undefined}
         />
         </div>
+        {user?.supportEndsAt && <SupportBanner endsAt={user.supportEndsAt} onEnd={logout} />}
         {notice && (
           <p role="status" className="whitespace-pre-line border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 sm:px-6 print:hidden">
             {notice}

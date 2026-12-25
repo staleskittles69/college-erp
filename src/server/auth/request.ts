@@ -5,9 +5,12 @@ import User from "@/models/User";
 import { verifyToken, JwtPayload } from "@/lib/jwt";
 import { AUTH_COOKIE, ROLES, Role } from "@/lib/authConfig";
 import { reportError } from "@/lib/reportError";
+import { currentConsent } from "@/server/platform/support";
 
 // lastSeenAt is only refreshed this often, so normal browsing doesn't write on every request.
 const LAST_SEEN_REFRESH_MS = 5 * 60 * 1000;
+
+const isRole = (role: string): role is Role => (ROLES as readonly string[]).includes(role);
 
 export function getToken(request: NextRequest): string | null {
   const tokenCookie = request.cookies.get(AUTH_COOKIE);
@@ -20,12 +23,20 @@ export function getToken(request: NextRequest): string | null {
 interface SessionDoc {
   _id: string;
   userId: { toString(): string };
+  support?: boolean;
+  createdAt: Date;
   expiresAt: Date;
   lastSeenAt: Date;
 }
 
+/** Who is making a request. */
+export interface Auth extends JwtPayload {
+  /** Set during a support visit: `role` is "admin", but route() refuses every change. */
+  supportEndsAt?: Date;
+}
+
 interface UserDoc {
-  role: Role;
+  role: Role | "former" | "support";
   mustChangePassword?: boolean;
 }
 
@@ -42,7 +53,7 @@ interface UserDoc {
 export async function getAuth(
   request: NextRequest,
   options: { allowPendingPasswordChange?: boolean } = {}
-): Promise<JwtPayload | null> {
+): Promise<Auth | null> {
   const token = getToken(request);
   if (!token) return null;
   const claims = await verifyToken(token);
@@ -57,16 +68,26 @@ export async function getAuth(
 
     const now = Date.now();
     if (!session || !user) return null;
-    if (!ROLES.includes(user.role)) return null; // a student who has left
     if (session.userId.toString() !== claims.userId) return null;
     if (session.expiresAt.getTime() <= now) return null;
+    let role: Role;
+    if (session.support) {
+      // Only the support account, and only under the permission the visit started with.
+      const consent = user.role === "support" ? await currentConsent() : null;
+      if (!consent || session.createdAt < consent.allowedFrom) return null;
+      role = "admin";
+    } else {
+      if (!isRole(user.role)) return null; // e.g. a student who has left
+      role = user.role;
+    }
     if (user.mustChangePassword && !options.allowPendingPasswordChange) return null;
 
     if (now - session.lastSeenAt.getTime() > LAST_SEEN_REFRESH_MS) {
       Session.updateOne({ _id: claims.sid }, { lastSeenAt: new Date(now) }).catch(() => {});
     }
 
-    const result: JwtPayload = { userId: claims.userId, role: user.role, sid: claims.sid };
+    const result: Auth = { userId: claims.userId, role, sid: claims.sid };
+    if (session.support) result.supportEndsAt = session.expiresAt;
     if (user.mustChangePassword) result.pwc = true;
     return result;
   } catch (error) {

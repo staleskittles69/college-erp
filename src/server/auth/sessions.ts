@@ -2,7 +2,7 @@
 // which is what makes a copied cookie stop working (getAuth checks the session on every request).
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import Session from "@/models/Session";
+import Session, { ISession } from "@/models/Session";
 import { signToken } from "@/lib/jwt";
 import { AUTH_COOKIE, Role, SESSION_TTL_SECONDS, authCookieOptions } from "@/lib/authConfig";
 import { clientIp } from "@/server/http/rateLimit";
@@ -19,9 +19,10 @@ interface SessionUser {
 export async function startSession(
   user: SessionUser,
   request: NextRequest,
-  response: NextResponse
+  response: NextResponse,
+  options: { ttlSeconds?: number; support?: boolean } = {}
 ): Promise<string> {
-  const ttl = SESSION_TTL_SECONDS[user.role];
+  const ttl = options.ttlSeconds ?? SESSION_TTL_SECONDS[user.role];
   const sid = crypto.randomBytes(32).toString("base64url");
   const now = new Date();
 
@@ -29,6 +30,7 @@ export async function startSession(
     _id: sid,
     userId: user._id,
     role: user.role,
+    ...(options.support ? { support: true } : {}),
     expiresAt: new Date(now.getTime() + ttl * 1000),
     lastSeenAt: now,
     ip: clientIp(request),
@@ -49,8 +51,9 @@ export function clearAuthCookie(response: NextResponse): void {
   if (AUTH_COOKIE !== "token") response.cookies.set("token", "", { path: "/", maxAge: 0, expires: new Date(0) });
 }
 
-export async function endSession(sid: string): Promise<void> {
-  await Session.deleteOne({ _id: sid });
+/** Returns the session it ended, or null if it was already gone. */
+export async function endSession(sid: string): Promise<ISession | null> {
+  return Session.findOneAndDelete({ _id: sid }).lean<ISession | null>();
 }
 
 /** Logs a user out everywhere, optionally keeping one session (the one making the request). */

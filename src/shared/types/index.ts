@@ -38,4 +38,6 @@ export interface CurrentUser {
   role: "admin" | "teacher" | "student";
   name: string;
   mustChangePassword: boolean;
+  /** When the support visit ends. Only set during one. */
+  supportEndsAt?: string;
 }

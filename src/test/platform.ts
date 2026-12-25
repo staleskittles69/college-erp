@@ -20,11 +20,11 @@ export function connectPlatform(key: TestKey) {
 /** Signs an instruction the way the control panel does. Overrides make bad ones. */
 export function signInstruction(
   key: TestKey,
-  { act, body = "", aud = INSTITUTION_ID, issuedAt = Math.floor(Date.now() / 1000), jti = randomUUID(), typ = PLATFORM_TOKEN_TYPE }: {
-    act: string; body?: string; aud?: string; issuedAt?: number; jti?: string; typ?: string;
+  { claims = {}, act, body = "", aud = INSTITUTION_ID, issuedAt = Math.floor(Date.now() / 1000), jti = randomUUID(), typ = PLATFORM_TOKEN_TYPE }: {
+    claims?: Record<string, string>; act: string; body?: string; aud?: string; issuedAt?: number; jti?: string; typ?: string;
   }
 ) {
-  return new SignJWT({ act, bodyHash: hashBody(body) })
+  return new SignJWT({ ...claims, act, bodyHash: hashBody(body) })
     .setProtectedHeader({ alg: "EdDSA", typ })
     .setIssuer(PLATFORM_ISSUER)
     .setAudience(aud)

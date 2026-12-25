@@ -3,6 +3,7 @@ import Conversation, { IConversation, IConversationParticipant } from "@/models/
 import Message, { IMessage } from "@/models/Message";
 import Notification from "@/models/Notification";
 import type { JwtPayload } from "@/lib/jwt";
+import type { Auth } from "@/server/auth/request";
 import { containsBannedWords } from "@/lib/forumContentFilter";
 import { reportError } from "@/lib/reportError";
 import { findUserBasics, userName } from "@/server/users/repository";
@@ -51,8 +52,9 @@ function serializeMessage(message: IMessage) {
 }
 
 /** The staff group first, then direct messages by latest activity. */
-export async function listConversations(actor: JwtPayload) {
-  await getOrCreateStaffGroupConversation();
+export async function listConversations(actor: Auth) {
+  // This can add missing staff to the group, and a support visit must not change anything.
+  if (!actor.supportEndsAt) await getOrCreateStaffGroupConversation();
   const conversations = await Conversation.find({ "participants.userId": actor.userId }).lean<IConversation[]>();
   return conversations
     .map((conversation) => serializeConversation(conversation, actor.userId))

@@ -11,8 +11,9 @@ export const GET = route({ roles: ROLES, allowPendingPasswordChange: true }, asy
   return {
     id: user._id.toString(),
     email: user.email ?? "",
-    role: user.role,
+    role: auth.role,
     name: user.name,
     mustChangePassword: Boolean(user.mustChangePassword),
+    supportEndsAt: auth.supportEndsAt?.toISOString(),
   };
 });

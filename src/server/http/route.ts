@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import connectDB from "@/lib/db";
-import { getAuth } from "@/server/auth/request";
-import type { JwtPayload } from "@/lib/jwt";
+import { Auth, getAuth } from "@/server/auth/request";
 import type { Role } from "@/lib/authConfig";
 import { limitWrites, WriteLimitName } from "@/server/http/rateLimit";
 import { reportError } from "@/lib/reportError";
@@ -62,19 +61,20 @@ async function readJson(request: NextRequest): Promise<{ ok: true; value: unknow
   }
 }
 
-function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
+function makeRoute<A extends Auth | null>(requireSession: boolean) {
   return function <B extends Schema | undefined = undefined, Q extends Schema | undefined = undefined, P extends Schema | undefined = undefined>(
     options: RouteOptions<B, Q, P>,
     handler: Handler<Out<B>, Out<Q>, Out<P>, A>
   ) {
     return async (request: NextRequest, context?: { params?: Record<string, string | string[]> }) => {
       try {
-        let auth: JwtPayload | null = null;
+        let auth: Auth | null = null;
         if (requireSession) {
           auth = await getAuth(request, { allowPendingPasswordChange: options.allowPendingPasswordChange });
           if (!auth) return fail(401, "Unauthorized");
           const allowed = options.roles ? options.roles.includes(auth.role) : auth.role !== "parent";
           if (!allowed) return fail(403, "Forbidden");
+          if (auth.supportEndsAt && isWrite(request.method)) return fail(403, "Support visits are view only");
         }
 
         await connectDB();
@@ -132,14 +132,14 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
 
 /**
  * Wraps an App Router handler with everything every API route needs, in this order:
- * session check (401) → role check (403) → database connection → site not paused (403) → module switched on (403) → write rate limit (429) →
+ * session check (401) → role check (403) → no changes during a support visit (403) → database connection → site not paused (403) → module switched on (403) → write rate limit (429) →
  * params / query / JSON body validation (400) → the handler → error mapping.
  *
  * The handler returns either a Response or plain data (sent as JSON with status 200), and can
  * throw HttpError (see ./errors) for any other status. Unexpected errors are reported and become
  * `{ error: "Internal server error" }` with status 500.
  */
-export const route = makeRoute<JwtPayload>(true);
+export const route = makeRoute<Auth>(true);
 
 /** route() without the session check, for the login endpoint. `auth` is always null. */
 export const publicRoute = makeRoute<null>(false);

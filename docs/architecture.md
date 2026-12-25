@@ -148,6 +148,17 @@ The panel can also pause a site (`src/server/platform/pause.ts`). **View only** 
 and out, a required password change and turning notifications off. **Suspended** refuses everything and replaces
 the portals with a message. The two APIs above keep working, so a pause can always be undone.
 
+**Support visits** (`src/server/platform/support.ts`) let the owner of the ERP see a site as its admin does:
+
+1. An admin allows it in Settings. That lasts 24 hours and can be withdrawn at any time, which ends the visit.
+2. The panel opens `/support#<ticket>`. The page removes the ticket from the address and exchanges it at
+   `POST /api/platform/support` for a session of 30 minutes at most, using a separate "ERP Support" account.
+3. `getAuth()` checks the permission on every request, and `route()` refuses every write. GET handlers must
+   therefore never change data; `src/test/flows/supportReads.test.ts` calls all of them to check.
+
+The start (with the reason), an early end and a withdrawal are in the audit log. A visit that simply runs out
+has no entry of its own.
+
 ## Tests
 
 - Rules: unit tests next to the file (`src/lib/*.test.ts`, `src/server/**/*.test.ts`).
