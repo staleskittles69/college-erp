@@ -6,7 +6,7 @@ import { Search, User } from "lucide-react";
 import { studentDetailUrl, yearLabel } from "@/lib/academics";
 import { BacklogsTable } from "@/components/admin/AtRisk/BacklogsTable";
 import { LowAttendanceTable } from "@/components/admin/AtRisk/LowAttendanceTable";
-import { moduleEnabled } from "@/shared/modules";
+import { useModules } from "@/contexts/ModulesContext";
 import type { StudentSummary } from "@/shared/types";
 
 const TABS = [
@@ -18,6 +18,7 @@ const TABS = [
 type Student = StudentSummary;
 
 export default function StudentDataPanel() {
+  const { moduleEnabled } = useModules();
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("search");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Student[]>([]);

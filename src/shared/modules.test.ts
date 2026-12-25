@@ -1,11 +1,10 @@
 import { existsSync } from "fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
 import { setupTestDatabase } from "@/test/db";
 import { call, cookieFor, createAdmin } from "@/test/api";
-import { signToken } from "@/lib/jwt";
+import { enabledItems, PORTALS } from "@/components/shell/nav";
 import { parseInstitutionType } from "./institution";
-import { MODULE_IDS, MODULES, ModuleId, resolveModules } from "./modules";
+import { isPathEnabled, MODULE_IDS, MODULES, ModuleId, modulesFor, resolveModules } from "./modules";
 
 setupTestDatabase();
 
@@ -55,37 +54,47 @@ describe("a module that is switched off", () => {
     extras: MODULE_IDS.filter((other) => other !== id).join(","),
   }));
 
-  it.each(cases)("$id: its APIs refuse and its pages go to the dashboard", async ({ id, extras }) => {
-    const { middleware } = await withPlan("basic", extras, () => import("@/middleware"));
-    const { route } = await import("@/server/http/route");
-    const admin = await createAdmin();
-    const cookie = await cookieFor(admin);
+  it.each(cases)("$id: its APIs refuse and its pages are off", async ({ id, extras }) => {
+    const { route } = await withPlan("basic", extras, () => import("@/server/http/route"));
+    const { BUILD_MODULES, isPathEnabled } = await import("./modules");
+    const cookie = await cookieFor(await createAdmin());
     const handler = route({}, async () => ({ ok: true }));
 
     for (const path of MODULES[id as ModuleId].paths) {
+      expect(isPathEnabled(BUILD_MODULES, path), path).toBe(false);
       if (path.startsWith("/api/")) {
         expect((await call(handler, { url: `${path}/anything`, cookie })).status, path).toBe(403);
-        const response = await middleware(new NextRequest(`http://localhost${path}`, { headers: { cookie } }));
-        expect(response.status, path).toBe(403);
-      } else {
-        const role = path.startsWith("/admin") ? "admin" : path.startsWith("/teachers") ? "teacher" : path.startsWith("/parents") ? "parent" : "student";
-        const token = await signToken({ userId: String(admin._id), role, sid: "s1" }, 60);
-        const response = await middleware(new NextRequest(`http://localhost${path}`, { headers: { cookie: `token=${token}` } }));
-        const home = { admin: "/admin", teacher: "/teachers", student: "/student", parent: "/parents" }[role];
-        expect(response.headers.get("location"), path).toBe(`http://localhost${home}`);
       }
     }
     expect((await call(handler, { url: "/api/notices", cookie })).status).toBe(200);
   });
 
-  it("drops out of the menu, and Fees goes only when hostel and transport are both off", async () => {
-    const basic = await withPlan("basic", "", () => import("@/components/shell/nav"));
-    const links = basic.PORTALS.admin.menu.map((item) => item.href);
-    expect(links).toContain("/admin/tests");
-    expect(links).not.toContain("/admin/forums");
-    expect(links).not.toContain("/admin/fees");
+  it("drops out of the menu, and Fees goes only when hostel and transport are both off", () => {
+    const adminLinks = (plan: string, added: string[]) => {
+      const enabled = modulesFor({ plan, added, removed: [] });
+      return enabledItems(PORTALS.admin.menu, (href) => isPathEnabled(enabled, href)).map((item) => item.href);
+    };
+    const basic = adminLinks("basic", []);
+    expect(basic).toContain("/admin/tests");
+    expect(basic).not.toContain("/admin/forums");
+    expect(basic).not.toContain("/admin/fees");
+    expect(adminLinks("basic", ["transport"])).toContain("/admin/fees");
+  });
+});
 
-    const withBus = await withPlan("basic", "transport", () => import("@/components/shell/nav"));
-    expect(withBus.PORTALS.admin.menu.map((item) => item.href)).toContain("/admin/fees");
+describe("modulesFor", () => {
+  it("is the plan, plus added, minus removed", () => {
+    expect([...modulesFor({ plan: "basic", added: ["transport", "forums"], removed: ["queries", "forums"] })].sort()).toEqual(["tests", "transport"]);
+  });
+
+  it("never switches on school-only modules in a college", () => {
+    const enabled = modulesFor({ plan: "premium", added: ["diary"], removed: [] });
+    expect([...enabled].filter((id) => ["diary", "reportCards", "admissions"].includes(id))).toEqual([]);
+    expect(enabled.has("hostel")).toBe(true);
+  });
+
+  it("ignores names it doesn't know instead of switching things on", () => {
+    expect(modulesFor({ plan: "gold", added: ["teleport"], removed: [] }).size).toBe(0);
+    expect(modulesFor({ plan: "toString", added: [], removed: [] }).size).toBe(0);
   });
 });

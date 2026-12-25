@@ -29,7 +29,6 @@ import {
   Wallet,
 } from "lucide-react";
 import type { Role } from "@/lib/authConfig";
-import { pathEnabled } from "@/shared/modules";
 
 // The menu, page titles and look of each portal. Everything the portals share lives in
 // PortalShell; anything that differs between them belongs here.
@@ -48,6 +47,7 @@ export interface PortalConfig {
   home: string;
   /** Shown in the sidebar footer and as the fallback name. */
   roleLabel: string;
+  /** Every item; PortalShell drops the ones that are switched off. */
   menu: NavItem[];
   /** Header titles by path prefix, most specific first. Pages not listed fall back to `defaultTitle`. */
   titles: [prefix: string, title: string][];
@@ -56,8 +56,9 @@ export interface PortalConfig {
   profileHref?: string;
 }
 
-/** Drops menu items of modules this institution doesn't have. */
-const enabledItems = (menu: NavItem[]) => menu.filter((item) => pathEnabled(item.href) && (IS_SCHOOL || !item.schoolOnly));
+/** Drops menu items of modules this institution doesn't have. `pathEnabled` comes from useModules(). */
+export const enabledItems = (menu: NavItem[], pathEnabled: (href: string) => boolean) =>
+  menu.filter((item) => pathEnabled(item.href) && (IS_SCHOOL || !item.schoolOnly));
 
 const titlesFromMenu = (menu: NavItem[], overrides: Record<string, string> = {}): [string, string][] => {
   const home = menu[0].href;
@@ -148,14 +149,14 @@ export const PORTALS: Record<Role, PortalConfig> = {
   parent: {
     home: "/parents",
     roleLabel: "Parent",
-    menu: enabledItems(PARENT_MENU),
+    menu: PARENT_MENU,
     titles: titlesFromMenu(PARENT_MENU),
     defaultTitle: "Parent Portal",
   },
   student: {
     home: "/student",
     roleLabel: "Student",
-    menu: enabledItems(STUDENT_MENU),
+    menu: STUDENT_MENU,
     titles: titlesFromMenu(STUDENT_MENU, { "/student/forums": "Chat with other students. Teachers may drop in to help." }),
     defaultTitle: "Student Portal",
     profileHref: "/student/profile",
@@ -163,14 +164,14 @@ export const PORTALS: Record<Role, PortalConfig> = {
   teacher: {
     home: "/teachers",
     roleLabel: "Teacher",
-    menu: enabledItems(TEACHER_MENU),
+    menu: TEACHER_MENU,
     titles: titlesFromMenu(TEACHER_MENU),
     defaultTitle: "Teacher Portal",
   },
   admin: {
     home: "/admin",
     roleLabel: "Admin",
-    menu: enabledItems(ADMIN_MENU),
+    menu: ADMIN_MENU,
     titles: titlesFromMenu(ADMIN_MENU),
     defaultTitle: "Admin Panel",
   },

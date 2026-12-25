@@ -3,8 +3,8 @@ import Notification from "@/models/Notification";
 import Parent from "@/models/Parent";
 import PushSubscription from "@/models/PushSubscription";
 import User from "@/models/User";
-import { moduleEnabled } from "@/shared/modules";
 import { endAllSessions } from "@/server/auth/sessions";
+import { moduleEnabled } from "@/server/platform/settings";
 import { rollNumbersFor } from "@/server/students/repository";
 
 // A parent is a User (role "parent") plus a Parent document listing the children they may see.
@@ -62,7 +62,7 @@ export async function parentsOfStudent(studentUserId: string): Promise<ParentSum
 /** Student user id -> the logins of that student's parents. Empty when the parent portal is switched off. */
 export async function parentIdsByStudent(studentUserIds: string[]): Promise<Map<string, string[]>> {
   const result = new Map<string, string[]>();
-  if (!moduleEnabled("parents") || studentUserIds.length === 0) return result;
+  if (studentUserIds.length === 0 || !(await moduleEnabled("parents"))) return result;
   const wanted = new Set(studentUserIds);
   const parents = await Parent.find({ children: { $in: studentUserIds } }).select("userId children").lean();
   for (const parent of parents) {

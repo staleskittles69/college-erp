@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
@@ -12,15 +12,17 @@ import GatePassHistoryPanel from "@/components/admin/FeaturePanels/GatePassHisto
 import { User } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { TERMS } from "@/shared/institution";
-import { moduleEnabled } from "@/shared/modules";
+import { useModules } from "@/contexts/ModulesContext";
+import type { ModuleId } from "@/shared/modules";
 
-const TABS = [
-  { id: "marks", label: "Marks" },
+/** Tabs with a `module` only show while it is switched on. */
+const TABS: { id: string; label: string; module?: ModuleId }[] = [
+  { id: "marks", label: "Marks", module: "tests" },
   { id: "attendance", label: "Attendance" },
   { id: "details", label: "Details" },
-  { id: "gate-passes", label: "Gate Passes" },
-  { id: "parents", label: "Parents" },
-].filter((tab) => (tab.id === "marks" ? moduleEnabled("tests") : tab.id === "gate-passes" ? moduleEnabled("gatePasses") : tab.id === "parents" ? moduleEnabled("parents") : true));
+  { id: "gate-passes", label: "Gate Passes", module: "gatePasses" },
+  { id: "parents", label: "Parents", module: "parents" },
+];
 
 interface StudentData {
   _id: string;
@@ -39,6 +41,8 @@ function fmt(slug: string) {
 export default function StudentDetailPage() {
   const params = useParams<{ branch: string; year: string; section: string; studentId: string }>();
   const { branch, year, section, studentId } = params;
+  const { moduleEnabled } = useModules();
+  const tabs = useMemo(() => TABS.filter((tab) => !tab.module || moduleEnabled(tab.module)), [moduleEnabled]);
 
   const branchLabel = branch.toUpperCase();
   const yearLabel = fmt(year);
@@ -46,13 +50,13 @@ export default function StudentDetailPage() {
   const context = `${branchLabel} · ${yearLabel} · ${sectionLabel}`;
 
   const { data: student, loading } = useFetch<StudentData | null>(`/api/students/${studentId}`, null);
-  const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const [activeTab, setActiveTab] = useState(tabs[0].id);
 
   // Links can open a specific tab with ?tab=…, e.g. "View history" on the Gate Passes page.
   useEffect(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    if (TABS.some((t) => t.id === tab)) setActiveTab(tab as string);
-  }, []);
+    if (tabs.some((t) => t.id === tab)) setActiveTab(tab as string);
+  }, [tabs]);
 
 
   return (
@@ -97,7 +101,7 @@ export default function StudentDetailPage() {
 
       {/* Tabs */}
       <div className="flex items-center gap-1 mb-5 bg-white rounded-xl border border-gray-200 p-1.5" data-tour="student-tabs">
-        {TABS.map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}

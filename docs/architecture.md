@@ -40,7 +40,8 @@ export const PATCH = route(
 );
 ```
 
-`route()` does, in order: session check (401) → role check (403) → database connection → write rate
+`route()` does, in order: session check (401) → role check (403) → database connection → module
+switched on (403) → write rate
 limit (429) → params / query / body validation (400, including malformed JSON) → your handler. The
 handler returns data (sent as JSON) or a `Response`; throw `badRequest()`, `forbidden()`,
 `notFound()`, `conflict()` or `new HttpError(status, message)` for anything else. Unexpected errors
@@ -117,6 +118,20 @@ Forums (`server/forums`) are a third, public space: students create them; teache
 - API: shared resources at `/api/<resource>` with role checks inside (`/api/attendance`,
   `/api/tests`, `/api/notices`); the logged-in student's own data under `/api/students/me/*`;
   admin-only management under `/api/admin/*`; a teacher's own data under `/api/teachers/me/*`.
+
+## Modules and live settings
+
+`src/shared/modules.ts` holds the rules: which modules exist, what each plan includes, and which pages
+and APIs belong to them. `getSettings()` (`src/server/platform/settings.ts`) says what is on right now:
+
+- **Not connected to a control panel:** the `NEXT_PUBLIC_PLAN` and `NEXT_PUBLIC_EXTRA_MODULES` build settings.
+- **Connected** (`PLATFORM_INSTITUTION_ID` and `PLATFORM_PUBLIC_KEY` are set): the `PlatformConfig`
+  document in this copy's own database, cached for 30 seconds per server. If it can't be read, the last
+  known settings stay in force.
+
+`route()` refuses the APIs of switched-off modules. Each portal's `layout.tsx` renders `PortalFrame`,
+which passes the settings to the menu and pages; pages ask with `useModules()`. Middleware can't check
+modules because it has no database.
 
 ## Tests
 

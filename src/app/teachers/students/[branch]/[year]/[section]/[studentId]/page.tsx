@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { AlertTriangle, Phone, Mail } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
 import { LOW_ATTENDANCE_THRESHOLD_PCT } from "@/lib/academics";
-import { moduleEnabled } from "@/shared/modules";
+import { useModules } from "@/contexts/ModulesContext";
 
 function titleCase(slug: string) {
   return slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
@@ -74,6 +74,7 @@ function ContactRow({ label, person }: { label: string; person: ContactPerson })
 }
 
 export default function TeacherStudentProfilePage() {
+  const { moduleEnabled } = useModules();
   const params = useParams<{ branch: string; year: string; section: string; studentId: string }>();
   const { branch, year, section, studentId } = params;
 

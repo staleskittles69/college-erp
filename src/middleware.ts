@@ -8,7 +8,6 @@ import {
   ROLES,
   Role,
 } from "@/lib/authConfig";
-import { pathEnabled } from "@/shared/modules";
 
 const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -36,6 +35,7 @@ function portalOf(pathname: string): Role | null {
 // Middleware runs on the Edge, where the database isn't available, so this only checks
 // the token's signature/expiry. Every API route additionally checks the session in the
 // database via getAuth(), which is what makes logout and password changes take effect.
+// Switched-off modules are refused by route() and hidden by PortalFrame for the same reason.
 async function verifyTokenEdge(token: string): Promise<TokenClaims | null> {
   const claims = await verifyToken(token);
   return claims ? { userId: claims.userId, role: claims.role, mustChangePassword: claims.pwc === true } : null;
@@ -64,8 +64,6 @@ function protectPortal(claims: TokenClaims | null, request: NextRequest, role: R
   if (!claims) return NextResponse.redirect(new URL("/login", request.url));
   if (claims.mustChangePassword) return NextResponse.redirect(new URL(CHANGE_PASSWORD_PATH, request.url));
   if (claims.role !== role) return NextResponse.redirect(new URL(dashboardHome(claims.role), request.url));
-  // Pages of modules this institution doesn't have (see shared/modules.ts).
-  if (!pathEnabled(request.nextUrl.pathname)) return NextResponse.redirect(new URL(dashboardHome(role), request.url));
   return NextResponse.next();
 }
 
@@ -120,9 +118,6 @@ export async function middleware(request: NextRequest) {
         { error: "You must change your password first", mustChangePassword: true },
         { status: 403 }
       );
-    }
-    if (!pathEnabled(pathname)) {
-      return NextResponse.json({ error: "This feature isn't switched on for your institution" }, { status: 403 });
     }
     return NextResponse.next();
   }

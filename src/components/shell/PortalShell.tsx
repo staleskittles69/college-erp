@@ -1,19 +1,24 @@
 "use client";
 
 import { ReactNode, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/authConfig";
 import { ProductTour } from "@/components/ui/ProductTour";
+import { useModules } from "@/contexts/ModulesContext";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { AdminStudentSearch } from "./AdminStudentSearch";
 import { PortalNavbar } from "./PortalNavbar";
 import { PortalSidebar } from "./PortalSidebar";
-import { PORTALS } from "./nav";
+import { ModuleOffNotice } from "./ModuleOffNotice";
+import { enabledItems, PORTALS } from "./nav";
 
 // The frame around every page of a portal (student, teacher, admin): sidebar, top bar and the
-// product tour. Each portal's layout.tsx renders <PortalShell role="…">; per-portal differences
+// product tour. Each portal's layout.tsx renders it through <PortalFrame role="…">; per-portal differences
 // (menu, titles, avatar link) are in ./nav.ts.
 export function PortalShell({ role, children }: { role: Role; children: ReactNode }) {
-  const portal = PORTALS[role];
+  const { pathEnabled } = useModules();
+  const portal = { ...PORTALS[role], menu: enabledItems(PORTALS[role].menu, pathEnabled) };
+  const pageEnabled = pathEnabled(usePathname() ?? portal.home);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, logout } = useCurrentUser();
@@ -43,9 +48,11 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
           leading={role === "admin" ? <AdminStudentSearch /> : undefined}
         />
         </div>
-        <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 print:p-0">
+          {pageEnabled ? children : <ModuleOffNotice home={pathEnabled(portal.home) ? portal.home : null} />}
+        </main>
       </div>
-      <ProductTour role={role} />
+      {pageEnabled && <ProductTour role={role} />}
     </div>
   );
 }

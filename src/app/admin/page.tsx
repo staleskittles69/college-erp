@@ -12,7 +12,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useFetch } from "@/hooks/useFetch";
-import { moduleEnabled, pathEnabled } from "@/shared/modules";
+import { useModules } from "@/contexts/ModulesContext";
 
 /** One branch's card on the dashboard (from /api/admin/stats). */
 interface BranchStats {
@@ -43,9 +43,10 @@ const QUICK_LINKS = [
   { label: "Post Announcement", href: "/admin/announcements", icon: Bell },
   { label: "Edit Timetable", href: "/admin/timetable", icon: Calendar },
   { label: "Add Student", href: "/admin/students", icon: Users },
-].filter((link) => pathEnabled(link.href));
+];
 
 export default function AdminDashboard() {
+  const { moduleEnabled, pathEnabled } = useModules();
   const { data: stats } = useFetch<Stats | null>("/api/admin/stats", null);
   const { data: tests, loading: testsLoading } = useFetch<unknown[]>(moduleEnabled("tests") ? "/api/tests" : null, []);
   const testCount = testsLoading ? null : tests.length;
@@ -127,7 +128,7 @@ export default function AdminDashboard() {
       <div data-tour="quick-actions">
         <h2 className="text-base font-semibold text-gray-800 mb-4">Quick Actions</h2>
         <div className="flex flex-wrap gap-3">
-          {QUICK_LINKS.map((link) => (
+          {QUICK_LINKS.filter((link) => pathEnabled(link.href)).map((link) => (
             <Link
               key={link.href}
               href={link.href}

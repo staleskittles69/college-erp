@@ -7,7 +7,7 @@ import { UpcomingTests } from "@/components/student/UpcomingTests";
 import { NoticeBoard } from "@/components/student/NoticeBoard";
 import { PaymentDue } from "@/components/student/PaymentDue";
 import { IS_SCHOOL } from "@/shared/institution";
-import { moduleEnabled, pathEnabled } from "@/shared/modules";
+import { useModules } from "@/contexts/ModulesContext";
 
 function SectionHeader({ title }: { title: string }) {
   return (
@@ -19,6 +19,7 @@ function SectionHeader({ title }: { title: string }) {
 }
 
 export default function StudentDashboardPage() {
+  const { moduleEnabled, pathEnabled } = useModules();
   return (
     <div className="space-y-8 animate-fade-in">
 

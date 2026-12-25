@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Users, BookOpen, ClipboardList, Bell, CalendarDays, Clock, Inbox } from "lucide-react";
 import { PERIOD_TIMES, classLabel, formatPeriodTime, isAttendanceWindowOpen, teacherAttendanceUrl } from "@/lib/academics";
 import { timeAgo } from "@/lib/format/date";
-import { moduleEnabled } from "@/shared/modules";
+import { useModules } from "@/contexts/ModulesContext";
 
 interface TeacherStats {
   studentCount: number;
@@ -55,6 +55,7 @@ function SectionHeader({ title }: { title: string }) {
 }
 
 export default function TeacherDashboardPage() {
+  const { moduleEnabled } = useModules();
   const [stats, setStats] = useState<TeacherStats | null>(null);
   const [noticeCount, setNoticeCount] = useState<number | null>(null);
   const [classes, setClasses] = useState<ScheduledClass[] | null>(null);

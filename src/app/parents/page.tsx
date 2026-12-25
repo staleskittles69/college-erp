@@ -10,7 +10,7 @@ import { LOW_ATTENDANCE_THRESHOLD_PCT } from "@/lib/academics";
 import { formatDate } from "@/lib/format/date";
 import { formatRupees } from "@/lib/hostelTransport";
 import { IS_SCHOOL } from "@/shared/institution";
-import { moduleEnabled, pathEnabled } from "@/shared/modules";
+import { useModules } from "@/contexts/ModulesContext";
 
 interface AttendanceRecord { status: "present" | "absent" }
 interface MarkRecord { id: string; subject: string; examType: string; obtained: number; max: number }
@@ -36,6 +36,7 @@ function Panel({ title, href, tour, loading, error, children }: { title: string;
 }
 
 function ChildOverview({ child }: { child: Child }) {
+  const { moduleEnabled, pathEnabled } = useModules();
   const showMarks = moduleEnabled("tests");
   const showFees = pathEnabled("/parents/fees");
   const query = `?child=${child.id}`;

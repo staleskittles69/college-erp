@@ -1,5 +1,5 @@
-import { PortalShell } from "@/components/shell/PortalShell";
+import { PortalFrame } from "@/components/shell/PortalFrame";
 
 export default function TeacherLayout({ children }: { children: React.ReactNode }) {
-  return <PortalShell role="teacher">{children}</PortalShell>;
+  return <PortalFrame role="teacher">{children}</PortalFrame>;
 }

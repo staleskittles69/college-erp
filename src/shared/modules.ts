@@ -1,11 +1,15 @@
 // The parts of the ERP an institution can have switched on or off, and the plans that bundle them.
-// Set per deployment with NEXT_PUBLIC_PLAN and NEXT_PUBLIC_EXTRA_MODULES (see .env.example); leaving
-// both out switches everything on. Changing them needs a redeploy. Switching a module off hides its
-// pages and refuses its APIs, but never deletes its data.
+// Two places can choose them:
+//   - NEXT_PUBLIC_PLAN and NEXT_PUBLIC_EXTRA_MODULES (see .env.example), fixed when the site is built.
+//     Leaving both out switches everything on.
+//   - the control panel, for copies connected to it. Those settings live in the database, win over the
+//     two above, and apply without a redeploy (see server/platform/settings.ts).
+// Switching a module off hides its pages and refuses its APIs, but never deletes its data.
 //
 // Anything not listed here (students, teachers, classes, timetable, attendance, announcements,
 // notifications, audit log, settings) is always on.
-// Safe for the browser and the Edge middleware: no database or Node-only imports.
+// Safe for the browser: no database or Node-only imports. These are only the rules; to ask whether a
+// module is on, pages use useModules() and server code uses moduleEnabled() from server/platform/settings.ts.
 
 import { IS_SCHOOL } from "./institution";
 
@@ -127,8 +131,14 @@ export const PLANS: Record<"basic" | "standard" | "premium", ModuleId[]> = {
   premium: [...STANDARD, "admissions", "forums", "gatePasses", "transport", "hostel"],
 };
 
-/** Turns the two settings into the modules that are on. Throws on a name it doesn't know, so a typo stops the build. */
-export function resolveModules(plan: string | undefined, extras: string | undefined): ReadonlySet<ModuleId> {
+export type PlanName = keyof typeof PLANS;
+export const PLAN_NAMES = Object.keys(PLANS) as PlanName[];
+
+/** The modules a site has switched on. */
+export type EnabledModules = ReadonlySet<ModuleId>;
+
+/** Turns the two build settings into the modules they name. Throws on a name it doesn't know, so a typo stops the build. */
+export function resolveModules(plan: string | undefined, extras: string | undefined): EnabledModules {
   const planName = plan?.trim() || "premium";
   if (!Object.keys(PLANS).includes(planName)) {
     throw new Error(`NEXT_PUBLIC_PLAN must be one of ${Object.keys(PLANS).join(", ")}, not "${planName}"`);
@@ -139,15 +149,26 @@ export function resolveModules(plan: string | undefined, extras: string | undefi
       throw new Error(`NEXT_PUBLIC_EXTRA_MODULES has an unknown module "${name}". Use: ${MODULE_IDS.join(", ")}`);
     }
   }
-  return new Set([...PLANS[planName as keyof typeof PLANS], ...(names as ModuleId[])]);
+  return new Set([...PLANS[planName as PlanName], ...(names as ModuleId[])]);
 }
 
-// Next only fills in NEXT_PUBLIC_ values in browser code when the full names are written out like this.
-const ENABLED = resolveModules(process.env.NEXT_PUBLIC_PLAN, process.env.NEXT_PUBLIC_EXTRA_MODULES);
+/** Leaves out school-only modules in college copies, whatever the plan says. */
+function allowedHere(ids: Iterable<ModuleId>): EnabledModules {
+  return new Set([...ids].filter((id) => IS_SCHOOL || !(MODULES[id] as ModuleInfo).schoolOnly));
+}
 
-export function moduleEnabled(id: ModuleId): boolean {
-  const { schoolOnly }: ModuleInfo = MODULES[id];
-  return ENABLED.has(id) && (IS_SCHOOL || !schoolOnly);
+/** What the build settings switch on. Next only fills in NEXT_PUBLIC_ values when the full names are written out like this. */
+export const BUILD_MODULES = allowedHere(resolveModules(process.env.NEXT_PUBLIC_PLAN, process.env.NEXT_PUBLIC_EXTRA_MODULES));
+
+/**
+ * What the control panel's settings switch on: the plan, plus added modules, minus removed ones.
+ * Names this version doesn't know are skipped, so they can never switch something on by accident.
+ */
+export function modulesFor(settings: { plan: string; added: readonly string[]; removed: readonly string[] }): EnabledModules {
+  const inPlan: readonly string[] = PLAN_NAMES.includes(settings.plan as PlanName) ? PLANS[settings.plan as PlanName] : [];
+  return allowedHere(
+    MODULE_IDS.filter((id) => (inPlan.includes(id) || settings.added.includes(id)) && !settings.removed.includes(id)),
+  );
 }
 
 // Parts of a module that only school copies have. In colleges only an admin enters marks.
@@ -160,13 +181,11 @@ const PATH_RULES = [
 ];
 
 /**
- * False when a page or API belongs to a module that's switched off. Every rule that matches must pass:
+ * False when a page or API belongs to a module that isn't in `enabled`. Every rule that matches must pass:
  * a parent's marks page needs both the parent portal and marks. Query strings are ignored.
  */
-export function pathEnabled(href: string): boolean {
+export function isPathEnabled(enabled: EnabledModules, href: string): boolean {
   const path = href.split(/[?#]/)[0];
   if (!IS_SCHOOL && SCHOOL_ONLY_PATHS.some((parent) => isUnder(path, parent))) return false;
-  return PATH_RULES.filter((rule) => isUnder(path, rule.path)).every((rule) =>
-    rule.anyOf.some(moduleEnabled),
-  );
+  return PATH_RULES.filter((rule) => isUnder(path, rule.path)).every((rule) => rule.anyOf.some((id) => enabled.has(id)));
 }

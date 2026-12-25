@@ -1,13 +1,13 @@
 import { Suspense } from "react";
-import { PortalShell } from "@/components/shell/PortalShell";
+import { PortalFrame } from "@/components/shell/PortalFrame";
 import { ChildProvider } from "@/contexts/ChildContext";
 
 export default function ParentLayout({ children }: { children: React.ReactNode }) {
   return (
-    <PortalShell role="parent">
+    <PortalFrame role="parent">
       <Suspense>
         <ChildProvider>{children}</ChildProvider>
       </Suspense>
-    </PortalShell>
+    </PortalFrame>
   );
 }

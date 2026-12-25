@@ -6,7 +6,8 @@ import type { JwtPayload } from "@/lib/jwt";
 import type { Role } from "@/lib/authConfig";
 import { limitWrites, WriteLimitName } from "@/server/http/rateLimit";
 import { reportError } from "@/lib/reportError";
-import { pathEnabled } from "@/shared/modules";
+import { getSettings } from "@/server/platform/settings";
+import { isPathEnabled } from "@/shared/modules";
 import { HttpError } from "./errors";
 
 type Schema = z.ZodType;
@@ -75,9 +76,10 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
           const allowed = options.roles ? options.roles.includes(auth.role) : auth.role !== "parent";
           if (!allowed) return fail(403, "Forbidden");
         }
-        if (!pathEnabled(request.nextUrl.pathname)) return fail(403, MODULE_OFF);
 
         await connectDB();
+        const settings = await getSettings();
+        if (!isPathEnabled(settings.modules, request.nextUrl.pathname)) return fail(403, MODULE_OFF);
 
         if (auth && WRITE_METHODS.has(request.method)) {
           const limited =
@@ -127,7 +129,7 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
 
 /**
  * Wraps an App Router handler with everything every API route needs, in this order:
- * session check (401) → role check (403) → module switched on (403) → database connection → write rate limit (429) →
+ * session check (401) → role check (403) → database connection → module switched on (403) → write rate limit (429) →
  * params / query / JSON body validation (400) → the handler → error mapping.
  *
  * The handler returns either a Response or plain data (sent as JSON with status 200), and can
