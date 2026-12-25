@@ -6,6 +6,7 @@ import type { JwtPayload } from "@/lib/jwt";
 import type { Role } from "@/lib/authConfig";
 import { limitWrites, WriteLimitName } from "@/server/http/rateLimit";
 import { reportError } from "@/lib/reportError";
+import { isWrite, refusedByPause } from "@/server/platform/pause";
 import { getSettings } from "@/server/platform/settings";
 import { isPathEnabled } from "@/shared/modules";
 import { HttpError } from "./errors";
@@ -42,7 +43,6 @@ export interface RouteContext<B, Q, P, A> {
 type Handler<B, Q, P, A> = (ctx: RouteContext<B, Q, P, A>) => Promise<Response | unknown>;
 
 const MODULE_OFF = "This feature isn't switched on for your institution";
-const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function fail(status: number, error: string, extra: Record<string, unknown> = {}, headers?: Record<string, string>) {
   return NextResponse.json({ error, ...extra }, { status, headers });
@@ -79,9 +79,12 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
 
         await connectDB();
         const settings = await getSettings();
-        if (!isPathEnabled(settings.modules, request.nextUrl.pathname)) return fail(403, MODULE_OFF);
+        const path = request.nextUrl.pathname;
+        const paused = refusedByPause(settings, request.method, path, auth);
+        if (paused) return fail(403, paused);
+        if (!isPathEnabled(settings.modules, path)) return fail(403, MODULE_OFF);
 
-        if (auth && WRITE_METHODS.has(request.method)) {
+        if (auth && isWrite(request.method)) {
           const limited =
             (options.limit && (await limitWrites(options.limit, auth.userId))) || (await limitWrites("write", auth.userId));
           if (limited) return limited;
@@ -129,7 +132,7 @@ function makeRoute<A extends JwtPayload | null>(requireSession: boolean) {
 
 /**
  * Wraps an App Router handler with everything every API route needs, in this order:
- * session check (401) → role check (403) → database connection → module switched on (403) → write rate limit (429) →
+ * session check (401) → role check (403) → database connection → site not paused (403) → module switched on (403) → write rate limit (429) →
  * params / query / JSON body validation (400) → the handler → error mapping.
  *
  * The handler returns either a Response or plain data (sent as JSON with status 200), and can

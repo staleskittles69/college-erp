@@ -40,8 +40,8 @@ export const PATCH = route(
 );
 ```
 
-`route()` does, in order: session check (401) → role check (403) → database connection → module
-switched on (403) → write rate
+`route()` does, in order: session check (401) → role check (403) → database connection → site
+not paused (403) → module switched on (403) → write rate
 limit (429) → params / query / body validation (400, including malformed JSON) → your handler. The
 handler returns data (sent as JSON) or a `Response`; throw `badRequest()`, `forbidden()`,
 `notFound()`, `conflict()` or `new HttpError(status, message)` for anything else. Unexpected errors
@@ -132,6 +132,21 @@ and APIs belong to them. `getSettings()` (`src/server/platform/settings.ts`) say
 `route()` refuses the APIs of switched-off modules. Each portal's `layout.tsx` renders `PortalFrame`,
 which passes the settings to the menu and pages; pages ask with `useModules()`. Middleware can't check
 modules because it has no database.
+
+### The control panel
+
+A connected copy answers two APIs, both wrapped in `platformRoute()` instead of `route()`:
+
+- `GET /api/platform/status`: totals (never names or records), the module list and the current settings.
+- `PUT /api/platform/config`: saves a new plan, modules, status and message, and writes to the audit log.
+
+Every request carries a token signed with the panel's private Ed25519 key (`src/server/platform/instruction.ts`).
+It is tied to one institution, one action and the exact body, lasts a minute and works once. Settings have a
+version number, and only a higher one is accepted.
+
+The panel can also pause a site (`src/server/platform/pause.ts`). **View only** refuses writes, except logging in
+and out, a required password change and turning notifications off. **Suspended** refuses everything and replaces
+the portals with a message. The two APIs above keep working, so a pause can always be undone.
 
 ## Tests
 

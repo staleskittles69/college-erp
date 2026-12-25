@@ -15,7 +15,7 @@ import { enabledItems, PORTALS } from "./nav";
 // The frame around every page of a portal (student, teacher, admin): sidebar, top bar and the
 // product tour. Each portal's layout.tsx renders it through <PortalFrame role="…">; per-portal differences
 // (menu, titles, avatar link) are in ./nav.ts.
-export function PortalShell({ role, children }: { role: Role; children: ReactNode }) {
+export function PortalShell({ role, notice, children }: { role: Role; /** Shown above every page, e.g. while the site is view only. */ notice?: string | null; children: ReactNode }) {
   const { pathEnabled } = useModules();
   const portal = { ...PORTALS[role], menu: enabledItems(PORTALS[role].menu, pathEnabled) };
   const pageEnabled = pathEnabled(usePathname() ?? portal.home);
@@ -48,6 +48,11 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
           leading={role === "admin" ? <AdminStudentSearch /> : undefined}
         />
         </div>
+        {notice && (
+          <p role="status" className="whitespace-pre-line border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 sm:px-6 print:hidden">
+            {notice}
+          </p>
+        )}
         <main className="flex-1 p-4 sm:p-6 print:p-0">
           {pageEnabled ? children : <ModuleOffNotice home={pathEnabled(portal.home) ? portal.home : null} />}
         </main>
