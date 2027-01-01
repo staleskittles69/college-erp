@@ -3,12 +3,13 @@ import { setupTestDatabase } from "@/test/db";
 import { call, cookieFor, createAdmin, createParent, createStudent, createTeacher } from "@/test/api";
 import { GET as openResource } from "@/app/api/resources/[id]/file/route";
 import { GET as listResources, POST as addResource } from "@/app/api/resources/route";
+import { POST as startUpload, PUT as putOffline } from "@/app/api/upload/route";
 import { GET as openTest } from "@/app/api/tests/[id]/file/route";
 import { GET as listTests, POST as addTest } from "@/app/api/tests/route";
 
 // Uploaded files are private: the only way to one is through the ERP, which checks who is asking.
 
-const store = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), del: vi.fn() }));
+const store = vi.hoisted(() => ({ get: vi.fn(), del: vi.fn(), issueSignedToken: vi.fn(), presignUrl: vi.fn() }));
 vi.mock("@vercel/blob", () => store);
 
 setupTestDatabase();
@@ -40,6 +41,37 @@ async function share(teacher: Parameters<typeof cookieFor>[0], name?: string) {
   expect(status).toBe(200);
   return json as { _id: string; fileUrl: string };
 }
+
+describe("uploading", () => {
+  const start = async (user: Parameters<typeof cookieFor>[0], body: unknown) =>
+    call(startUpload, { method: "POST", url: "/api/upload", cookie: await cookieFor(user), body });
+
+  it("gives a teacher a link for one file in their own folder, capped at 10MB", async () => {
+    store.issueSignedToken.mockResolvedValue({});
+    store.presignUrl.mockResolvedValue({ presignedUrl: "https://store.example/put" });
+    const { teacher, student } = await people();
+    const size = 10 * 1024 * 1024;
+
+    const { status, json } = await start(teacher, { name: "../Unit 1.pdf", size });
+    expect([status, json]).toEqual([200, { uploadUrl: "https://store.example/put" }]);
+    const limits = { pathname: expect.stringMatching(new RegExp(`^uploads/${teacher._id}/\\d+-\\.\\._Unit_1\\.pdf$`)), maximumSizeInBytes: size };
+    expect(store.issueSignedToken).toHaveBeenCalledWith(expect.objectContaining({ ...limits, operations: ["put"] }));
+    expect(store.presignUrl).toHaveBeenCalledWith({}, expect.objectContaining({ ...limits, operation: "put", access: "private", allowOverwrite: false }));
+
+    store.issueSignedToken.mockClear();
+    expect((await start(teacher, { name: "big.pdf", size: size + 1 })).json.error).toBe("File exceeds the 10MB limit");
+    expect((await start(teacher, { name: "page.html", size: 5 })).json.error).toBe("File type not allowed");
+    expect((await start(teacher, { name: "empty.pdf", size: 0 })).json.error).toBe("This file is empty");
+    expect((await start(student, { name: "a.pdf", size: 5 })).status).toBe(403);
+    expect(store.issueSignedToken).not.toHaveBeenCalled();
+  });
+
+  it("only takes files itself in the offline demo", async () => {
+    const { teacher } = await people();
+    const sent = await call(putOffline, { method: "PUT", url: "/api/upload?filename=1-a.pdf", cookie: await cookieFor(teacher), rawBody: "x" });
+    expect(sent.status).toBe(404);
+  });
+});
 
 describe("resource files", () => {
   it("open for the class, the uploader and admins, and nobody else", async () => {
