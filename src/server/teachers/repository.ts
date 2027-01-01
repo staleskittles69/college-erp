@@ -70,7 +70,7 @@ export async function updateTeacher(
   id: string,
   changes: { name?: string; department?: string; teaching?: ITeacher["teaching"] }
 ) {
-  const teacher = await Teacher.findByIdAndUpdate(id, changes, { new: true }).lean<ITeacher>();
+  const teacher = await Teacher.findByIdAndUpdate(id, changes, { returnDocument: "after" }).lean<ITeacher>();
   if (teacher && changes.name) await User.updateOne({ _id: teacher.userId }, { name: changes.name });
   return teacher;
 }

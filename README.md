@@ -83,7 +83,7 @@ A university's administration, teaching staff, and students typically work off d
 | Auth | JWT via [`jose`](https://github.com/panva/jose) + a Session per login | One library for `proxy.ts` and the API; sessions make logout and password changes take effect at once |
 | Validation | [Zod](https://zod.dev/) | Every API request body, query and route param |
 | Passwords | `bcryptjs` | Salted hashing, cost 12 |
-| File storage | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) | Teacher-uploaded resources and assignment attachments |
+| File storage | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) | Teacher-uploaded resources and assignment attachments, in a private store: files open only through the ERP, after checking who is asking |
 | Testing | [Vitest](https://vitest.dev/) + real MongoDB | Unit tests for the rules, integration tests that call the API routes against a throwaway database |
 | Notifications | Web Push (`web-push`) + a service worker | Phone notifications; the site installs as an app |
 | Hosting | [Vercel](https://vercel.com/) + MongoDB Atlas | Live demo, auto-deploys from `main` |
@@ -243,7 +243,7 @@ Set these in `.env.local` for local development, and in your hosting provider's 
 | `NEXT_PUBLIC_SENTRY_DSN` | No | Sends server and browser errors to Sentry. Without it, Sentry is left out of the build entirely |
 | `DEMO_OFFLINE` | No | `1` for an offline demo: uploads go to `public/uploads` instead of Vercel Blob, and Vercel Analytics is off. Never set in production |
 | `TRUSTED_PROXY_HOPS` | No | Self-hosting only. Number of proxies in front of the app (default `1`; `2` for Cloudflare → Caddy). Login limits take the visitor's address from that many entries from the right of `X-Forwarded-For`, so the proxy must set that header and the app's port must not be reachable except through the proxy |
-| `BLOB_READ_WRITE_TOKEN` | For uploads | Vercel Blob token, needed for teacher-uploaded resources and assignment attachments. Auto-injected on Vercel once a Blob store is connected (Storage tab); for local dev, copy it from that store's `.env.local` tab in the Vercel dashboard |
+| `BLOB_READ_WRITE_TOKEN` | For uploads | Vercel Blob token, needed for teacher-uploaded resources and assignment attachments. Not needed on Vercel, where connecting a **private** Blob store (Storage tab) is enough; for local dev, copy it from that store's `.env.local` tab in the Vercel dashboard |
 
 Optional overrides for the base seed script (`npm run seed`):
 
@@ -345,7 +345,7 @@ The live demo runs on Vercel with MongoDB Atlas and redeploys on every push to `
 
 1. Import the repo into Vercel.
 2. Add the [environment variables](#environment-variables) in the project settings.
-3. Connect a Vercel Blob store (Storage tab) if you want file uploads.
+3. Connect a **private** Vercel Blob store (Storage tab) if you want file uploads.
 4. In MongoDB Atlas, allow the deployment to reach the database (Network Access).
 5. Deploy, then seed it with the scripts above if it's a demo.
 

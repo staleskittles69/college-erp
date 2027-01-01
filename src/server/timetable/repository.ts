@@ -31,5 +31,5 @@ export function findTimetableDay(day: TimetableDay) {
 }
 
 export async function saveTimetableDay(day: TimetableDay, slots: ITimetableSlot[]) {
-  return Timetable.findOneAndUpdate(day, { ...day, slots }, { upsert: true, new: true });
+  return Timetable.findOneAndUpdate(day, { ...day, slots }, { upsert: true, returnDocument: "after" });
 }

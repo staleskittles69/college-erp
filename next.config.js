@@ -1,5 +1,13 @@
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
+// A live site that can't reach its database or sign logins must not replace a working one, so stop its
+// build here. Preview builds have no such settings and only check that the code builds.
+if (process.env.VERCEL_ENV === "production") {
+  for (const name of ["MONGODB_URI", "JWT_SECRET"]) {
+    if (!process.env[name]) throw new Error(`${name} is not set for Production in the Vercel project settings`);
+  }
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Turns off the built-in image resizer (/_next/image). Only two small logos use next/image,

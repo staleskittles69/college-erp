@@ -13,10 +13,11 @@ export type JwtPayload = {
   pwc?: boolean;
 };
 
-if (!process.env.JWT_SECRET) {
-  throw new Error("JWT_SECRET not set");
+// Read on first use, not when the file loads, so a build doesn't need the secret.
+function secret(): Uint8Array {
+  if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET not set");
+  return new TextEncoder().encode(process.env.JWT_SECRET);
 }
-const SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 export function isJwtPayload(value: unknown): value is JwtPayload {
   if (!value || typeof value !== "object") return false;
@@ -41,13 +42,14 @@ export async function signToken(payload: JwtPayload, expiresInSeconds: number): 
     .setAudience(JWT_AUDIENCE)
     .setIssuedAt()
     .setExpirationTime(Math.floor(Date.now() / 1000) + expiresInSeconds)
-    .sign(SECRET);
+    .sign(secret());
 }
 
 /** Checks the signature, algorithm, issuer, audience, expiry and shape. Not the session itself. */
 export async function verifyToken(token: string): Promise<JwtPayload | null> {
+  const key = secret(); // outside the try: a missing secret is a setup mistake, not a bad token
   try {
-    const { payload } = await jwtVerify(token, SECRET, { algorithms: [JWT_ALGORITHM], issuer: JWT_ISSUER, audience: JWT_AUDIENCE });
+    const { payload } = await jwtVerify(token, key, { algorithms: [JWT_ALGORITHM], issuer: JWT_ISSUER, audience: JWT_AUDIENCE });
     if (!isJwtPayload(payload)) return null;
     const { userId, role, sid, pwc } = payload;
     return pwc ? { userId, role, sid, pwc } : { userId, role, sid };

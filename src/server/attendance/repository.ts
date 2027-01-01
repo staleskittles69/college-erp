@@ -79,12 +79,12 @@ export async function upsertOneAttendance(mark: AttendanceMark, slot: { subject:
   return Attendance.findOneAndUpdate(
     { studentId: mark.studentId, subject: slot.subject, date: slot.date, period: slot.period },
     { studentId: mark.studentId, ...slot, status: mark.status, markedBy },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   );
 }
 
 export function correctAttendance(id: string, status: "present" | "absent", markedBy: string) {
-  return Attendance.findByIdAndUpdate(id, { status, markedBy }, { new: true });
+  return Attendance.findByIdAndUpdate(id, { status, markedBy }, { returnDocument: "after" });
 }
 
 export interface LowAttendanceRow {

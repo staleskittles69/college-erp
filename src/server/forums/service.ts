@@ -91,7 +91,7 @@ export async function getForum(id: string) {
 export async function renameForum(actor: JwtPayload, id: string, name: string) {
   const forum = await requireForum(id);
   if (!canRename(forum, actor)) throw forbidden();
-  const updated = (await Forum.findByIdAndUpdate(id, { name }, { new: true }).lean<IForum>())!;
+  const updated = (await Forum.findByIdAndUpdate(id, { name }, { returnDocument: "after" }).lean<IForum>())!;
   await logAudit(actor, "update", "Forum", `Renamed forum to "${name}"`, id);
   return serializeForum(updated);
 }

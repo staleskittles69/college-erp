@@ -165,7 +165,7 @@ async function decide(leaveId: string, actor: JwtPayload, status: "approved" | "
   return (await LeaveRequest.findByIdAndUpdate(
     leaveId,
     { status, decidedBy: new mongoose.Types.ObjectId(actor.userId), decidedAt: new Date(), adminNote: adminNote || undefined },
-    { new: true }
+    { returnDocument: "after" }
   ).lean<ILeaveRequest>())!;
 }
 

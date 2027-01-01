@@ -38,7 +38,7 @@ export function createNotice(fields: {
 }
 
 export function updateNotice(id: string, changes: Partial<Pick<INotice, "title" | "body" | "pinned">>) {
-  return Notice.findByIdAndUpdate(id, changes, { new: true, runValidators: true }).lean<INotice>();
+  return Notice.findByIdAndUpdate(id, changes, { returnDocument: "after", runValidators: true }).lean<INotice>();
 }
 
 export function deleteNotice(id: string) {

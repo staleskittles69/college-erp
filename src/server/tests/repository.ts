@@ -31,7 +31,7 @@ export function serializeTest(test: ITest) {
     maxMarks: test.maxMarks,
     dueTime: test.dueTime,
     notes: test.notes,
-    attachmentUrl: test.attachmentUrl,
+    attachmentUrl: test.attachmentUrl ? `/api/tests/${toIdString(test._id)}/file` : null,
     attachmentName: test.attachmentName,
     seriesId: test.seriesId ? toIdString(test.seriesId) : null,
     seriesLabel: test.seriesLabel,
@@ -62,7 +62,7 @@ export function createSeries(rows: Array<TestFields & { seriesId: mongoose.Types
 }
 
 export function updateTest(id: string, fields: TestFields) {
-  return Test.findByIdAndUpdate(id, fields, { new: true }).lean<ITest>();
+  return Test.findByIdAndUpdate(id, fields, { returnDocument: "after" }).lean<ITest>();
 }
 
 export function deleteTest(id: string) {
