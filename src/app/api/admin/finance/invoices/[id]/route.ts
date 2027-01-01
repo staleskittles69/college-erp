@@ -4,4 +4,4 @@ import { adminInvoice } from "@/server/finance/service";
 
 export const dynamic = "force-dynamic";
 
-export const GET = route({ roles: ["admin"], params: idParams }, ({ params }) => adminInvoice(params.id));
+export const GET = route({ roles: ["admin", "accountant"], params: idParams }, ({ params }) => adminInvoice(params.id));

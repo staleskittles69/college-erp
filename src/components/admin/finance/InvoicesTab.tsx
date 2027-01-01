@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePortalHome } from "@/hooks/usePortalHome";
 import { useEffect, useState } from "react";
 import { FileText, Search } from "lucide-react";
 import { InvoiceStatus } from "@/components/shared/records/InvoiceStatus";
@@ -54,6 +55,7 @@ export function InvoicesTab() {
 }
 
 function InvoiceTable({ url, filtered, onPage }: { url: string; filtered: boolean; onPage: (page: number) => void }) {
+  const home = usePortalHome();
   const { data, loading, error, refetch } = useFetch<InvoicePage | null>(url, null);
   if (loading) return <Loading />;
   if (error || !data) return <LoadFailed onRetry={refetch} />;
@@ -77,7 +79,7 @@ function InvoiceTable({ url, filtered, onPage }: { url: string; filtered: boolea
           <tbody className="divide-y divide-gray-100">
             {data.invoices.map((invoice) => (
               <tr key={invoice.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 whitespace-nowrap"><Link href={`/admin/finance/invoices/${invoice.id}`} className="font-medium text-orange-700 hover:underline">{invoice.number ?? "Not numbered"}</Link></td>
+                <td className="px-4 py-3 whitespace-nowrap"><Link href={`${home}/finance/invoices/${invoice.id}`} className="font-medium text-orange-700 hover:underline">{invoice.number ?? "Not numbered"}</Link></td>
                 <td className="px-4 py-3"><span className="font-medium text-gray-900">{invoice.studentName}</span><span className="block text-xs text-gray-500">{[invoice.rollNo, invoice.className].filter(Boolean).join(" · ")}</span></td>
                 <td className="px-4 py-3 text-gray-600">{invoice.scheduleName}<span className="block text-xs text-gray-500">{invoice.academicYear}</span></td>
                 <td className="px-4 py-3 whitespace-nowrap text-gray-600">{invoice.nextDueDate ? formatCalendarDate(invoice.nextDueDate) : ""}</td>

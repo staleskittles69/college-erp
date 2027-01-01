@@ -5,7 +5,7 @@ export interface IAuditLog {
   /** Missing when the control panel made the change. */
   actorId?: mongoose.Types.ObjectId;
   actorName: string;
-  actorRole: "admin" | "teacher" | "platform";
+  actorRole: "admin" | "teacher" | "accountant" | "platform";
   action: "create" | "update" | "delete";
   entityType: string;
   entityId?: string;
@@ -19,7 +19,7 @@ const AuditLogSchema = new Schema<IAuditLog>(
   {
     actorId: { type: Schema.Types.ObjectId, ref: "User" },
     actorName: { type: String, required: true },
-    actorRole: { type: String, enum: ["admin", "teacher", "platform"], required: true },
+    actorRole: { type: String, enum: ["admin", "teacher", "accountant", "platform"], required: true },
     action: { type: String, enum: ["create", "update", "delete"], required: true },
     entityType: { type: String, required: true },
     entityId: { type: String },

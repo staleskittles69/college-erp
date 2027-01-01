@@ -6,7 +6,7 @@ import { ClipboardList, RefreshCw } from "lucide-react";
 interface AuditLog {
   _id: string;
   actorName: string;
-  actorRole: "admin" | "teacher" | "platform";
+  actorRole: "admin" | "teacher" | "accountant" | "platform";
   action: "create" | "update" | "delete";
   entityType: string;
   description: string;

@@ -5,7 +5,7 @@ import { addDepartment } from "@/server/departments/service";
 
 export const dynamic = "force-dynamic";
 
-export const GET = route({}, () => listDepartments());
+export const GET = route({ roles: ["admin", "teacher", "student", "accountant"] }, () => listDepartments());
 
 const Body = z.object({
   slug: z.string().trim().toLowerCase().min(1),

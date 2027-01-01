@@ -25,6 +25,9 @@ describe("middleware", () => {
     expect(await visit("/admin/fees", { role: "student" })).toMatchObject({ location: "http://localhost/student" });
     expect(await visit("/student", { role: "teacher" })).toMatchObject({ location: "http://localhost/teachers" });
     expect(await visit("/", { role: "teacher" })).toMatchObject({ location: "http://localhost/teachers" });
+    expect((await visit("/accounts/finance", { role: "accountant" })).status).toBe(200);
+    expect(await visit("/admin/finance", { role: "accountant" })).toMatchObject({ location: "http://localhost/accounts" });
+    expect(await visit("/accounts", { role: "admin" })).toMatchObject({ location: "http://localhost/admin" });
   });
 
   it("sends users who must change their password to /change-password, and blocks other APIs", async () => {
@@ -33,9 +36,11 @@ describe("middleware", () => {
     expect((await visit("/api/auth/me", { role: "student", pwc: true })).status).toBe(200);
   });
 
-  it("answers 401 for APIs without a token, but lets login through", async () => {
+  it("answers 401 for APIs without a token, but lets login and forgotten passwords through", async () => {
     expect((await visit("/api/notices")).status).toBe(401);
-    expect((await visit("/api/auth/login", { method: "POST" })).status).toBe(200);
+    for (const path of ["login", "forgot-password", "reset-password"]) {
+      expect((await visit(`/api/auth/${path}`, { method: "POST" })).status).toBe(200);
+    }
   });
 
   it("blocks cross-site writes", async () => {

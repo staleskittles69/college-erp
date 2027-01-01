@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePortalHome } from "@/hooks/usePortalHome";
 import { useState } from "react";
 import { Receipt } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -41,6 +42,7 @@ export function CollectionsTab() {
 }
 
 function CollectionTable({ url, onPage }: { url: string; onPage: (page: number) => void }) {
+  const home = usePortalHome();
   const { data, loading, error, refetch } = useFetch<CollectionReport | null>(url, null);
   if (loading) return <Loading />;
   if (error || !data) return <LoadFailed onRetry={refetch} />;
@@ -67,7 +69,7 @@ function CollectionTable({ url, onPage }: { url: string; onPage: (page: number) 
               <tr key={row.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3 whitespace-nowrap">{formatCalendarDate(row.on)}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  <Link href={`/admin/finance/invoices/${row.invoiceId}`} className="font-medium text-orange-700 hover:underline">{row.number}</Link>
+                  <Link href={`${home}/finance/invoices/${row.invoiceId}`} className="font-medium text-orange-700 hover:underline">{row.number}</Link>
                   <span className="block text-xs text-gray-500">{row.kind === "refund" ? "Refund" : "Payment"}</span>
                 </td>
                 <td className="px-4 py-3"><span className="font-medium text-gray-900">{row.studentName}</span><span className="block text-xs text-gray-500">{[row.rollNo, row.className].filter(Boolean).join(" · ")}</span></td>

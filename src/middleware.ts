@@ -18,7 +18,9 @@ interface TokenClaims {
 }
 
 // Each role's portal. A path belongs to a portal when it is the base or sits under it.
-const PORTAL_HOME: Record<Role, string> = { admin: "/admin", teacher: "/teachers", student: "/student", parent: "/parents" };
+const PORTAL_HOME: Record<Role, string> = { admin: "/admin", teacher: "/teachers", student: "/student", parent: "/parents", accountant: "/accounts" };
+
+const PUBLIC_APIS = ["/api/auth/login", "/api/auth/forgot-password", "/api/auth/reset-password"];
 
 function dashboardHome(role: Role): string {
   return PORTAL_HOME[role];
@@ -78,7 +80,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
   }
 
-  if (pathname === "/api/auth/login") {
+  if (PUBLIC_APIS.includes(pathname)) {
     return NextResponse.next();
   }
 
@@ -104,11 +106,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // /student, /teachers and /admin: each portal is for its own role only.
+  // Each portal is for its own role only.
   const portal = portalOf(pathname);
   if (portal) return protectPortal(await readToken(request), request, portal);
 
-  // Protect all /api routes (except login, handled above)
+  // Protect all /api routes (except the public ones, handled above)
   if (pathname.startsWith("/api/")) {
     const authHeader = request.headers.get("authorization");
     const token =
@@ -131,5 +133,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/change-password", "/admin/:path*", "/student/:path*", "/teachers/:path*", "/parents/:path*", "/api/:path*"],
+  matcher: ["/", "/change-password", "/admin/:path*", "/student/:path*", "/teachers/:path*", "/parents/:path*", "/accounts/:path*", "/api/:path*"],
 };

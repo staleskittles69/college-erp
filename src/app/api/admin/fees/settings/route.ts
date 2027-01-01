@@ -4,7 +4,7 @@ import { feeSettings, updateFeeSettings } from "@/server/fees/service";
 
 export const dynamic = "force-dynamic";
 
-export const GET = route({ roles: ["admin"] }, () => feeSettings());
+export const GET = route({ roles: ["admin", "accountant"] }, () => feeSettings());
 
 const fee = z.number({ error: "Enter a valid fee for every room type" }).finite().min(0, "Enter a valid fee for every room type");
 // "YYYY-MM-DD" → UTC midnight; "" or null clears the date.
@@ -27,4 +27,4 @@ const Body = z.object({
 });
 
 // Update hostel prices and/or due dates. Send only the fields being changed.
-export const PUT = route({ roles: ["admin"], body: Body }, ({ auth, body }) => updateFeeSettings(auth, body));
+export const PUT = route({ roles: ["admin", "accountant"], body: Body }, ({ auth, body }) => updateFeeSettings(auth, body));

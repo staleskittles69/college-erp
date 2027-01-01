@@ -6,4 +6,4 @@ import { collectionQuery } from "@/server/finance/schemas";
 export const dynamic = "force-dynamic";
 
 // POST, because each download is written to the audit log.
-export const POST = route({ roles: ["admin"], body: collectionQuery }, async ({ auth, body }) => csvResponse(await exportCollections(auth, body), "fee-collections"));
+export const POST = route({ roles: ["admin", "accountant"], body: collectionQuery }, async ({ auth, body }) => csvResponse(await exportCollections(auth, body), "fee-collections"));

@@ -6,4 +6,4 @@ import { invoiceQuery } from "@/server/finance/schemas";
 export const dynamic = "force-dynamic";
 
 // POST, because each download is written to the audit log.
-export const POST = route({ roles: ["admin"], body: invoiceQuery }, async ({ auth, body }) => csvResponse(await exportInvoices(auth, body), "fee-invoices"));
+export const POST = route({ roles: ["admin", "accountant"], body: invoiceQuery }, async ({ auth, body }) => csvResponse(await exportInvoices(auth, body), "fee-invoices"));

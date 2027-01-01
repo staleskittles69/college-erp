@@ -5,7 +5,7 @@ import mongoose, { Schema, model, models } from "mongoose";
 export interface ISession {
   _id: string;
   userId: mongoose.Types.ObjectId;
-  role: "admin" | "student" | "teacher" | "parent";
+  role: "admin" | "student" | "teacher" | "parent" | "accountant";
   /** A visit by the ERP support team: admin pages, view only. */
   support?: boolean;
   expiresAt: Date;
@@ -19,7 +19,7 @@ const SessionSchema = new Schema<ISession>(
   {
     _id: { type: String, required: true },
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    role: { type: String, enum: ["admin", "student", "teacher", "parent"], required: true },
+    role: { type: String, enum: ["admin", "student", "teacher", "parent", "accountant"], required: true },
     support: { type: Boolean },
     expiresAt: { type: Date, required: true },
     lastSeenAt: { type: Date, required: true },

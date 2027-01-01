@@ -109,7 +109,7 @@ middleware.ts  ── verifies the JWT cookie's signature (jose, at the Edge); b
 1. The login page `POST`s `{ email, password }` to `/api/auth/login` (students type their roll number).
 2. `src/server/auth/service.ts` checks the password (bcrypt) with per-IP and per-account rate limits.
 3. On success it creates a `Session` document, signs a JWT `{ userId, role, sid }` (`src/lib/jwt.ts`) and sets it as an `httpOnly` cookie.
-4. The page goes to `/`, where the middleware sends each role to its portal (`/admin`, `/teachers`, `/student`), or to `/change-password` if the account must pick a new password.
+4. The page goes to `/`, where the middleware sends each role to its portal (`/admin`, `/accounts`, `/teachers`, `/student`, `/parents`), or to `/change-password` if the account must pick a new password.
 5. Every page request is checked by the middleware; a student cookie on `/admin/*` is redirected to `/student`.
 6. Every API request also goes through `route()` (`src/server/http/route.ts`), which checks the `Session` in the database — so logging out, or changing a password, ends access immediately — then the role, then validates the input.
 
@@ -130,6 +130,10 @@ More detail, including where new code should go, is in [docs/architecture.md](do
 - Resolve escalated student/teacher queries
 - Gate passes: give final approval to students' requests to leave campus (after their mentor has phoned the parent), issue emergency passes, and set each section's mentor; each student's record shows their pass history
 - Audit log of admin actions
+- Office logins: add or remove other admins and accountants, and give new passwords to people who forgot theirs
+
+### Accountant — looks after fees
+- Sees only the fees pages: schedules, invoices, payments, receipts, reports, and hostel and transport dues. Every change is in the audit log
 
 ### Teacher — runs the classroom
 - Hierarchical student navigation (branch → year → section → student)
@@ -160,6 +164,7 @@ More detail, including where new code should go, is in [docs/architecture.md](do
 
 | Model | Represents |
 |---|---|
+| `PasswordReset` / `PasswordRequest` | An emailed link for a forgotten password, and the list of people waiting for an admin to reset theirs |
 | `User` | Base account — email, hashed password, role; for students also their class (branch, year, section) |
 | `Student` / `Teacher` | Role-specific profile, linked to a `User` (see [who owns which field](docs/architecture.md#users-students-and-teachers)) |
 | `Department` | Branch structure students and teachers belong to |
@@ -231,6 +236,7 @@ Set these in `.env.local` for local development, and in your hosting provider's 
 | `NEXT_PUBLIC_INSTITUTION_ADDRESS` | No | Printed on fee receipts |
 | `NEXT_PUBLIC_INSTITUTION_LOGO_URL` | No | A file in `/public` (`/logo.png`) or a full `https://` address |
 | `NEXT_PUBLIC_DEMO` | No | `1` shows the one-click demo logins and locks their passwords. Only for public demo sites, never a real school or college |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` | No | Email links for forgotten passwords, sent through [Resend](https://resend.com). `APP_URL` is the site's own address. Without all three, requests go to the admin's Settings page instead |
 | `NEXT_PUBLIC_PLAN` | No | Which modules are switched on: `basic`, `standard` or `premium` (default, everything). Plans are defined in `src/shared/modules.ts` |
 | `NEXT_PUBLIC_EXTRA_MODULES` | No | Modules to add to a smaller plan, separated by commas, e.g. `transport,hostel` |
 | `PLATFORM_INSTITUTION_ID`, `PLATFORM_PUBLIC_KEY` | No | Only for copies managed from the control panel. When both are set, the plan and modules come from the panel instead of the two settings above. Neither is secret |

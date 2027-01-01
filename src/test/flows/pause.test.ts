@@ -31,7 +31,7 @@ async function everyRole() {
   const { student, user } = await createStudent();
   const { user: teacher } = await createTeacher();
   const parent = await createParent([student._id]);
-  return { admin: await createAdmin(), teacher, student: user, parent: "user" in parent ? parent.user : parent };
+  return { admin: await createAdmin(), accountant: await createAdmin({ role: "accountant" }), teacher, student: user, parent: "user" in parent ? parent.user : parent };
 }
 
 const handler = route({ roles: ROLES }, async () => ({ ok: true }));

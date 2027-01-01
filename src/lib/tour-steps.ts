@@ -5,12 +5,13 @@
 
 import { BRAND } from "@/shared/branding";
 import { IS_SCHOOL, say } from "@/shared/institution";
+import { ACCOUNTANT_PAGES } from "./tour-pages/accountant";
 import { PARENT_PAGES } from "./tour-pages/parent";
 import { STUDENT_PAGES } from "./tour-pages/student";
 import { TEACHER_PAGES } from "./tour-pages/teacher";
 import { ADMIN_PAGES } from "./tour-pages/admin";
 
-export type TourRole = "admin" | "teacher" | "student" | "parent";
+export type TourRole = "admin" | "teacher" | "student" | "parent" | "accountant";
 
 export interface TourStep {
   /** CSS selector of the thing to highlight. Leave out for a centered popup with no highlight. */
@@ -187,7 +188,21 @@ const PARENT_PLAN: TourPlan = {
   pages: PARENT_PAGES,
 };
 
+const ACCOUNTANT_PLAN: TourPlan = {
+  home: "/accounts",
+  welcome: { title: `Welcome to ${BRAND.name}!`, description: `Here's a quick tour of the accounts office. ${REPLAY_HINT}` },
+  sidebar: [
+    { element: navLink("/accounts"), title: "Dashboard", description: "Shortcuts to the pages you use most." },
+    { element: navLink("/accounts/finance"), title: "Student Fees", description: "Bill students, record payments and print receipts." },
+    { element: navLink("/accounts/fees"), title: "Fees", description: "Hostel and transport dues." },
+    { element: navLink("/accounts/settings"), title: "Settings", description: "Change your password here." },
+  ],
+  navbar: [BELL_STEP, LOGOUT_STEP, HELP_STEP],
+  pages: ACCOUNTANT_PAGES,
+};
+
 const PLANS: Record<TourRole, TourPlan> = {
+  accountant: ACCOUNTANT_PLAN,
   parent: PARENT_PLAN,
   student: STUDENT_PLAN,
   teacher: TEACHER_PLAN,

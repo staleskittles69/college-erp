@@ -5,6 +5,7 @@ import { CollectionsTab } from "@/components/admin/finance/CollectionsTab";
 import { InvoicesTab } from "@/components/admin/finance/InvoicesTab";
 import { SchedulesTab } from "@/components/admin/finance/SchedulesTab";
 import Breadcrumb from "@/components/shared/Breadcrumb";
+import { usePortalHome } from "@/hooks/usePortalHome";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -14,10 +15,11 @@ const TABS = [
 ];
 
 export default function StudentFeesPage() {
+  const home = usePortalHome();
   const [tab, setTab] = useState(TABS[0]);
   return (
     <div className="max-w-6xl mx-auto space-y-5">
-      <Breadcrumb items={[{ label: "Student Fees" }]} />
+      <Breadcrumb homeHref={home} items={[{ label: "Student Fees" }]} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Student Fees</h1>

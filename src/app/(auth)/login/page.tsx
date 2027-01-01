@@ -3,6 +3,7 @@
 import { TERMS } from "@/shared/institution";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { flagTourOnLogin } from "@/lib/tour-login";
@@ -134,9 +135,10 @@ export default function LoginPage() {
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Password
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-sm font-medium text-gray-700">Password</label>
+                <Link href="/forgot-password" className="text-sm text-orange-600 hover:underline">Forgot password?</Link>
+              </div>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}

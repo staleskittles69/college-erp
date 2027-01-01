@@ -14,7 +14,7 @@ type Schema = z.ZodType;
 type Out<S> = S extends Schema ? z.output<S> : undefined;
 
 interface RouteOptions<B, Q, P> {
-  /** Roles allowed to call this. Omit to allow everyone except parents, who must always be named. */
+  /** Roles allowed to call this. Omit to allow everyone except parents and accountants, who must always be named. */
   roles?: readonly Role[];
   /** Users who still have to change their password may call this (change-password, logout, me). */
   allowPendingPasswordChange?: boolean;
@@ -40,6 +40,9 @@ export interface RouteContext<B, Q, P, A> {
 }
 
 type Handler<B, Q, P, A> = (ctx: RouteContext<B, Q, P, A>) => Promise<Response | unknown>;
+
+/** Roles that must be named in `roles`. They see only a small part of the ERP, so a route nobody thought about stays closed. */
+const NAMED_ONLY: readonly Role[] = ["parent", "accountant"];
 
 const MODULE_OFF = "This feature isn't switched on for your institution";
 
@@ -72,7 +75,7 @@ function makeRoute<A extends Auth | null>(requireSession: boolean) {
         if (requireSession) {
           auth = await getAuth(request, { allowPendingPasswordChange: options.allowPendingPasswordChange });
           if (!auth) return fail(401, "Unauthorized");
-          const allowed = options.roles ? options.roles.includes(auth.role) : auth.role !== "parent";
+          const allowed = options.roles ? options.roles.includes(auth.role) : !NAMED_ONLY.includes(auth.role);
           if (!allowed) return fail(403, "Forbidden");
           if (auth.supportEndsAt && isWrite(request.method)) return fail(403, "Support visits are view only");
         }
@@ -141,5 +144,5 @@ function makeRoute<A extends Auth | null>(requireSession: boolean) {
  */
 export const route = makeRoute<Auth>(true);
 
-/** route() without the session check, for the login endpoint. `auth` is always null. */
+/** route() without the session check, for logging in and forgotten passwords. `auth` is always null. */
 export const publicRoute = makeRoute<null>(false);

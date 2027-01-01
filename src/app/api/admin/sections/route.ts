@@ -12,7 +12,7 @@ const Query = z.object({
 
 // ?withCounts=true → [{ section, count }] for the section cards; otherwise a plain list of names.
 export const GET = route(
-  { roles: ["admin", "teacher"], query: Query, queryError: "branch and year are required" },
+  { roles: ["admin", "teacher", "accountant"], query: Query, queryError: "branch and year are required" },
   async ({ query }) => {
     const withCounts = query.withCounts === "true";
     const rows = await sectionsOf(query.branch, query.year, withCounts);

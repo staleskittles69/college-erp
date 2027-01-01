@@ -151,7 +151,21 @@ const PARENT_MENU: NavItem[] = [
   { href: "/parents/settings", label: "Settings", icon: Settings },
 ];
 
+const ACCOUNTANT_MENU: NavItem[] = [
+  { href: "/accounts", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/accounts/finance", label: "Student Fees", icon: Coins },
+  { href: "/accounts/fees", label: "Fees", icon: Wallet },
+  { href: "/accounts/settings", label: "Settings", icon: Settings },
+];
+
 export const PORTALS: Record<Role, PortalConfig> = {
+  accountant: {
+    home: "/accounts",
+    roleLabel: "Accountant",
+    menu: ACCOUNTANT_MENU,
+    titles: titlesFromMenu(ACCOUNTANT_MENU),
+    defaultTitle: "Accounts",
+  },
   parent: {
     home: "/parents",
     roleLabel: "Parent",

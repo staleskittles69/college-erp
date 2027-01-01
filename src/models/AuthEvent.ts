@@ -9,6 +9,7 @@ export const AUTH_EVENT_TYPES = [
   "logout",
   "password_changed",
   "password_reset_by_admin",
+  "password_reset_by_email",
   "sessions_revoked",
 ] as const;
 
@@ -19,7 +20,7 @@ export interface IAuthEvent {
   type: AuthEventType;
   userId?: mongoose.Types.ObjectId;
   userName?: string;
-  role?: "admin" | "student" | "teacher" | "parent";
+  role?: "admin" | "student" | "teacher" | "parent" | "accountant";
   // What was typed in the login box — kept for failed attempts on unknown accounts.
   identifier?: string;
   ip?: string;
@@ -35,7 +36,7 @@ const AuthEventSchema = new Schema<IAuthEvent>(
     type: { type: String, enum: AUTH_EVENT_TYPES, required: true },
     userId: { type: Schema.Types.ObjectId, ref: "User" },
     userName: { type: String },
-    role: { type: String, enum: ["admin", "student", "teacher", "parent"] },
+    role: { type: String, enum: ["admin", "student", "teacher", "parent", "accountant"] },
     identifier: { type: String },
     ip: { type: String },
     userAgent: { type: String },

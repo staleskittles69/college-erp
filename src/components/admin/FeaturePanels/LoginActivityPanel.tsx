@@ -10,13 +10,14 @@ type EventType =
   | "logout"
   | "password_changed"
   | "password_reset_by_admin"
+  | "password_reset_by_email"
   | "sessions_revoked";
 
 interface AuthEvent {
   _id: string;
   type: EventType;
   userName: string | null;
-  role: "admin" | "teacher" | "student" | "parent" | null;
+  role: "admin" | "teacher" | "student" | "parent" | "accountant" | null;
   identifier: string | null;
   ip: string | null;
   userAgent: string | null;
@@ -38,6 +39,7 @@ const EVENT_LABELS: Record<EventType, { label: string; style: string }> = {
   logout: { label: "Signed out", style: "bg-gray-100 text-gray-600" },
   password_changed: { label: "Password changed", style: "bg-blue-100 text-blue-700" },
   password_reset_by_admin: { label: "Password reset", style: "bg-blue-100 text-blue-700" },
+  password_reset_by_email: { label: "Password reset by email", style: "bg-blue-100 text-blue-700" },
   sessions_revoked: { label: "Other devices signed out", style: "bg-purple-100 text-purple-700" },
 };
 

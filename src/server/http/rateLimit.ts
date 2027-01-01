@@ -134,6 +134,9 @@ export const WRITE_LIMITS = {
   chat: { limit: 30, windowMs: 60 * 1000 },
   upload: { limit: 20, windowMs: 60 * 1000 },
   request: { limit: 10, windowMs: 10 * 60 * 1000 },
+  // Forgotten passwords, counted per address and per account instead of per user. A whole school can share one address.
+  resetIp: { limit: 30, windowMs: 60 * 60 * 1000 },
+  resetAccount: { limit: 3, windowMs: 60 * 60 * 1000 },
 } as const;
 
 export type WriteLimitName = keyof typeof WRITE_LIMITS;

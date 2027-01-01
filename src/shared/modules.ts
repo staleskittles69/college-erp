@@ -85,7 +85,7 @@ export const MODULES = {
   },
   finance: {
     label: "Student fees",
-    paths: ["/admin/finance", "/student/finance", "/parents/finance", "/api/admin/finance", "/api/students/me/finance", "/api/parents/me/finance"],
+    paths: ["/admin/finance", "/student/finance", "/parents/finance", "/accounts/finance", "/api/admin/finance", "/api/students/me/finance", "/api/parents/me/finance"],
   },
   forums: {
     label: "Forums",
@@ -119,6 +119,7 @@ export const MODULE_IDS = Object.keys(MODULES) as ModuleId[];
 const SHARED_PATHS: { path: string; anyOf: ModuleId[] }[] = [
   // Existing hostel/transport dues stay available when either module is enabled.
   { path: "/admin/fees", anyOf: ["hostel", "transport"] },
+  { path: "/accounts/fees", anyOf: ["hostel", "transport"] },
   { path: "/student/fees", anyOf: ["hostel", "transport"] },
   { path: "/api/admin/fees", anyOf: ["hostel", "transport"] },
   { path: "/api/students/me/fees", anyOf: ["hostel", "transport"] },

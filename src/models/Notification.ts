@@ -3,7 +3,7 @@ import mongoose, { Schema, model, models } from "mongoose";
 export interface INotification {
   _id: mongoose.Types.ObjectId;
   recipientUserId: mongoose.Types.ObjectId;
-  type: "forum_mention" | "new_message" | "query_received" | "notice_posted" | "leave_decision" | "substitute_assigned" | "gate_pass_request" | "gate_pass_decision" | "absence_marked" | "report_card_published" | "diary_posted";
+  type: "forum_mention" | "new_message" | "query_received" | "notice_posted" | "leave_decision" | "substitute_assigned" | "gate_pass_request" | "gate_pass_decision" | "absence_marked" | "report_card_published" | "diary_posted" | "password_request";
   actorUserId: mongoose.Types.ObjectId;
   actorName: string;
   forumId?: mongoose.Types.ObjectId;
@@ -38,6 +38,7 @@ const NotificationSchema = new Schema<INotification>(
         "absence_marked",
         "report_card_published",
         "diary_posted",
+        "password_request",
       ],
       required: true,
     },

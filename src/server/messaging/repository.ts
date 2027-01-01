@@ -12,8 +12,7 @@ interface StaffUser {
 
 // Finds the singleton staff group conversation, creating it on first use and reconciling
 // its membership against the current admin/teacher roster on every call. This is the only
-// mechanism that ever adds admins to the group — there's no admin-creation route to hook
-// into (admins only exist via seed scripts) — and it also self-heals for any teacher added
+// mechanism that ever adds admins to the group, and it also self-heals for any teacher added
 // or removed through a path that bypassed the direct create/delete hooks below.
 export async function getOrCreateStaffGroupConversation() {
   const staff = await User.find({ role: { $in: ["admin", "teacher"] } })

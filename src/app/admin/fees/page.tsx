@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Wallet, Search } from "lucide-react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
+import { usePortalHome } from "@/hooks/usePortalHome";
 import { useFetch } from "@/hooks/useFetch";
 import { formatRupees } from "@/lib/hostelTransport";
 import { formatDate } from "@/lib/format/date";
@@ -41,6 +42,7 @@ const STATUS_STYLE: Record<Due["status"], string> = {
 };
 
 export default function AdminFeesPage() {
+  const home = usePortalHome();
   const [filterIdx, setFilterIdx] = useState(0);
   const [typeFilter, setTypeFilter] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -118,7 +120,7 @@ export default function AdminFeesPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <Breadcrumb items={[{ label: "Fees" }]} />
+      <Breadcrumb homeHref={home} items={[{ label: "Fees" }]} />
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Fees</h1>

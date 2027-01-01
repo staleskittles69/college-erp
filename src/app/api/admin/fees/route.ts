@@ -11,4 +11,4 @@ const Query = z.object({
 });
 
 // Dues across all students. ?status=pending|paid, ?type=hostel|transport, ?search=<roll number or name>.
-export const GET = route({ roles: ["admin"], query: Query }, ({ query }) => adminDues(query));
+export const GET = route({ roles: ["admin", "accountant"], query: Query }, ({ query }) => adminDues(query));

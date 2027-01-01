@@ -10,7 +10,7 @@ export async function logAudit(
   description: string,
   entityId?: string
 ): Promise<void> {
-  if (payload.role !== "admin" && payload.role !== "teacher") return;
+  if (payload.role !== "admin" && payload.role !== "teacher" && payload.role !== "accountant") return;
 
   try {
     const actor = await User.findById(payload.userId).select("name").lean<{ name?: string }>();

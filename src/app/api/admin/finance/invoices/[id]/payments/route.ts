@@ -5,4 +5,4 @@ import { recordFeePayment } from "@/server/finance/service";
 
 export const dynamic = "force-dynamic";
 
-export const POST = route({ roles: ["admin"], params: idParams, body: paymentBody }, ({ auth, params, body }) => recordFeePayment(auth, params.id, body));
+export const POST = route({ roles: ["admin", "accountant"], params: idParams, body: paymentBody }, ({ auth, params, body }) => recordFeePayment(auth, params.id, body));

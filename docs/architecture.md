@@ -17,7 +17,7 @@ Supporting folders:
 | Folder | What lives there | Rule |
 |---|---|---|
 | `src/server/http` | `route()` / `publicRoute()`, `HttpError` helpers, shared zod pieces, rate limits | Every API route uses `route()` (only logout doesn't, on purpose) |
-| `src/server/auth` | Login, sessions, password changes, `getAuth()` | |
+| `src/server/auth` | Login, sessions, password changes and resets, `getAuth()` | |
 | `src/lib` | Pure rules and helpers (grades, gate pass rules, leave rules, dates, roll numbers, JWT) | No database, no Node-only modules — pages import these too |
 | `src/shared` | Types the API returns (`shared/types`) and default data (`shared/departments.ts`) | Used by server and pages alike |
 | `src/hooks` | `useFetch`, `useCurrentUser`, `useDepartments`, `useSubjectOptions` | |
@@ -56,7 +56,7 @@ sentences a student or teacher understands.
 ## Auth
 
 - **Middleware** (`src/middleware.ts`, Edge): verifies the JWT signature only, keeps each role in
-  its own portal (`/admin`, `/teachers`, `/student`), sends users who must change their password to
+  its own portal (`/admin`, `/accounts`, `/teachers`, `/student`, `/parents`), sends users who must change their password to
   `/change-password`, answers 401 for API calls without a token, and blocks cross-site writes.
 - **`getAuth()`** (`src/server/auth/request.ts`, Node, called by `route()`): also checks that the
   login's `Session` still exists and reads the user's current role from the database. Logging out,
