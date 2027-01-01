@@ -12,6 +12,7 @@ import {
   ClipboardList,
   DoorOpen,
   FileText,
+  Coins,
   GraduationCap,
   Hash,
   Inbox,
@@ -85,6 +86,7 @@ const STUDENT_MENU: NavItem[] = [
   { href: "/student/transport", label: "Transport", icon: Bus },
   { href: "/student/hostel", label: "Hostel", icon: BedDouble },
   { href: "/student/fees", label: "Payment Due", icon: Wallet },
+  { href: "/student/finance", label: "Student Fees", icon: Coins },
   { href: "/student/gate-pass", label: "Gate Pass", icon: DoorOpen },
   { href: "/student/profile", label: "Profile", icon: User },
   { href: "/student/settings", label: "Settings", icon: Settings },
@@ -126,6 +128,7 @@ const ADMIN_MENU: NavItem[] = [
   { href: "/admin/transport", label: "Transport", icon: Bus },
   { href: "/admin/hostel", label: "Hostel", icon: BedDouble },
   { href: "/admin/fees", label: "Fees", icon: Wallet },
+  { href: "/admin/finance", label: "Student Fees", icon: Coins },
   { href: "/admin/forums", label: "Forums", icon: Hash },
   { href: "/admin/messages", label: "Messages", icon: MessageSquare },
   { href: "/admin/year-end", label: "Year End", icon: ArrowUpCircle, schoolOnly: true },
@@ -142,6 +145,7 @@ const PARENT_MENU: NavItem[] = [
   { href: "/parents/timetable", label: "Timetable", icon: CalendarDays },
   { href: "/parents/announcements", label: "Announcements", icon: Bell },
   { href: "/parents/fees", label: "Payment Due", icon: Wallet },
+  { href: "/parents/finance", label: "Student Fees", icon: Coins },
   { href: "/parents/settings", label: "Settings", icon: Settings },
 ];
 

@@ -83,6 +83,10 @@ export const MODULES = {
     label: "Staff messages",
     paths: ["/admin/messages", "/teachers/messages", "/api/messages", "/api/staff/directory"],
   },
+  finance: {
+    label: "Student fees",
+    paths: ["/admin/finance", "/student/finance", "/parents/finance", "/api/admin/finance", "/api/students/me/finance", "/api/parents/me/finance"],
+  },
   forums: {
     label: "Forums",
     paths: ["/admin/forums", "/teachers/forums", "/student/forums", "/api/forums"],
@@ -113,7 +117,7 @@ export const MODULE_IDS = Object.keys(MODULES) as ModuleId[];
 
 /** Pages shared by several modules: open while any one of them is on. */
 const SHARED_PATHS: { path: string; anyOf: ModuleId[] }[] = [
-  // Fees are the hostel and transport dues.
+  // Existing hostel/transport dues stay available when either module is enabled.
   { path: "/admin/fees", anyOf: ["hostel", "transport"] },
   { path: "/student/fees", anyOf: ["hostel", "transport"] },
   { path: "/api/admin/fees", anyOf: ["hostel", "transport"] },
@@ -123,7 +127,7 @@ const SHARED_PATHS: { path: string; anyOf: ModuleId[] }[] = [
 ];
 
 const BASIC: ModuleId[] = ["tests", "queries"];
-const STANDARD: ModuleId[] = [...BASIC, "parents", "reportCards", "diary", "classwork", "leave", "messages"];
+const STANDARD: ModuleId[] = [...BASIC, "parents", "reportCards", "diary", "classwork", "leave", "messages", "finance"];
 
 export const PLANS: Record<"basic" | "standard" | "premium", ModuleId[]> = {
   basic: BASIC,

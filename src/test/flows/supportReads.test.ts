@@ -13,6 +13,7 @@ import Conversation from "@/models/Conversation";
 import Forum from "@/models/Forum";
 import HostelRoom from "@/models/HostelRoom";
 import LeaveRequest from "@/models/LeaveRequest";
+import StudentInvoice from "@/models/StudentInvoice";
 import Subject from "@/models/Subject";
 import Test from "@/models/Test";
 
@@ -48,7 +49,7 @@ it("no page a support visit can open changes any data", async () => {
   });
   const { user: student } = await createStudent(place);
   const day = new Date();
-  const [room, bus, leave, subject, forum, conversation, test] = await Promise.all([
+  const [room, bus, leave, subject, forum, conversation, test, invoice] = await Promise.all([
     HostelRoom.create({ block: "A", roomNumber: "1", gender: "boys", sharing: 2, ac: false }),
     BusRoute.create({ routeNumber: "1", name: "North", annualFee: 100, capacity: 10 }),
     LeaveRequest.create({ teacherId: teacher._id, userId: teacherUser._id, teacherName: "T", department: "primary", fromDate: day, toDate: day, reason: "x" }),
@@ -56,8 +57,10 @@ it("no page a support visit can open changes any data", async () => {
     Forum.create({ name: "Chess", createdByUserId: student._id, createdByName: "S" }),
     Conversation.create({ kind: "group", isStaffGroup: true }),
     Test.create({ subject: "Maths", title: "Unit test", date: day }),
+    StudentInvoice.create({ studentId: student._id, scheduleId: student._id, scheduleName: "Fee", academicYear: "2026-27", dueDate: day, items: [{ label: "Fee", amount: 1 }], total: 1 }),
   ]);
   const ids: Record<string, { toString(): string }> = {
+    "admin/finance/invoices/[id]": invoice._id,
     "admin/hostel/rooms/[id]": room._id,
     "admin/transport/routes/[id]": bus._id,
     "admin/leave/[id]": leave._id,

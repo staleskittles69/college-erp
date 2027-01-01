@@ -14,6 +14,7 @@ import { GET as bellRoute } from "@/app/api/notifications/route";
 import { GET as childrenRoute } from "@/app/api/parents/me/children/route";
 import { GET as attendanceRoute } from "@/app/api/parents/me/attendance/route";
 import { GET as feesRoute } from "@/app/api/parents/me/fees/route";
+import { GET as financeRoute } from "@/app/api/parents/me/finance/route";
 import { GET as marksRoute } from "@/app/api/parents/me/marks/route";
 import { GET as noticesRoute } from "@/app/api/parents/me/notices/route";
 import { GET as timetableRoute } from "@/app/api/parents/me/timetable/route";
@@ -23,7 +24,7 @@ import { setupTestDatabase } from "../db";
 
 setupTestDatabase();
 
-const CHILD_ROUTES = { attendance: attendanceRoute, fees: feesRoute, marks: marksRoute, notices: noticesRoute, timetable: timetableRoute };
+const CHILD_ROUTES = { attendance: attendanceRoute, fees: feesRoute, finance: financeRoute, marks: marksRoute, notices: noticesRoute, timetable: timetableRoute };
 
 let admin: string;
 let child: string;

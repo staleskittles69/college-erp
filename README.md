@@ -123,6 +123,7 @@ More detail, including where new code should go, is in [docs/architecture.md](do
 - Browse students hierarchically (branch → year → section)
 - Build and edit the master timetable
 - Institution-wide attendance oversight
+- Student fees: fee schedules with installments, numbered invoices, offline payments, discounts, late fees, refund records, printable receipts and CSV reports ([how it works](docs/student-fees.md)). Payments are recorded by hand; there is no payment gateway
 - Schedule tests and oversee marks entry
 - Post announcements that surface on the student feed
 - Resolve escalated student/teacher queries
@@ -152,6 +153,7 @@ More detail, including where new code should go, is in [docs/architecture.md](do
 - Raise queries and track responses
 - Request a gate pass (date, time, reason), follow it through mentor and admin approval, and show the approved pass at the gate. Its QR code changes every 30 seconds, so a screenshot or an edited image doesn't work
 - Profile and account settings
+- View fee invoices, installments and balances, and print receipts
 
 ## Data model
 
@@ -170,6 +172,7 @@ More detail, including where new code should go, is in [docs/architecture.md](do
 | `SectionMentor` | The teacher who mentors a class section and approves its gate pass requests first |
 | `Resource` | Uploaded files (notes, materials) stored via Vercel Blob |
 | `AuditLog` | Recorded trail of admin and teacher actions |
+| `FeeSchedule` / `StudentInvoice` | A fee to bill, and one student's numbered bill with its full payment history |
 | … | Leave requests and substitutions, fees, hostel and transport bookings, forums, messages, notifications, sessions — see `src/models` |
 
 ## Getting started
@@ -302,6 +305,7 @@ docs/                     # Architecture notes
 | `npm run scripts:check-student-sync` | Read-only: report students whose User and Student records disagree |
 | `npm run scripts:force-password-change` | Make accounts pick a new password at next login (dry run unless `-- --apply`) |
 | `npm run scripts:copy-atlas-to-local` | Copy the Atlas database into a local MongoDB (backup / offline demo) |
+| `npm run scripts:upgrade-finance-records` | Bring Student Fees records from the first draft up to date (dry run unless `-- --apply`) |
 | `npm run scripts:migrate-*`, `scripts:renumber-section-serials` | One-time data migrations, kept for older databases; each has a dry run |
 
 ## Testing

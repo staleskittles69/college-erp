@@ -30,7 +30,7 @@ function ModalPanel({
 }: Omit<ModalProps, "portal">) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className={cn("bg-white rounded-2xl shadow-xl w-full", maxWidth, panelClassName)}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={cn("bg-white rounded-2xl shadow-xl w-full", maxWidth, panelClassName)}>
         <div className={cn("flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0", headerClassName)}>
           <div>
             <h2 className="text-base font-semibold text-gray-900">{title}</h2>

@@ -17,7 +17,8 @@ import TransportBooking, { ITransportBooking } from "@/models/TransportBooking";
  * Removes everything that belongs only to this student (`userId` is their User id), for when an
  * admin deletes them: their hostel bed and bus seat are given back, and their fee dues, attendance,
  * marks, report cards, gate passes and notifications are deleted, along with parent logins that have no other child. Shared records — queries, messages, forum
- * posts — and the audit and login history are kept.
+ * posts — and the audit and login history are kept. So are their Student Fees invoices and receipts:
+ * those are the institution's money records, and carry the student's name and class themselves.
  */
 export async function deleteStudentRecords(userId: string): Promise<void> {
   const [hostelBooking, transportBooking] = await Promise.all([

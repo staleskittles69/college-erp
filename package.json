@@ -23,7 +23,8 @@
     "scripts:copy-atlas-to-local": "tsx scripts/copy-atlas-to-local.ts",
     "scripts:migrate-attendance-period": "tsx scripts/migrate-attendance-period.ts",
     "scripts:migrate-permissions-to-gatepass": "tsx scripts/migrate-permissions-to-gatepass.ts",
-    "scripts:renumber-section-serials": "tsx scripts/renumber-section-serials.ts"
+    "scripts:renumber-section-serials": "tsx scripts/renumber-section-serials.ts",
+    "scripts:upgrade-finance-records": "tsx scripts/upgrade-finance-records.ts"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.3.0",
