@@ -1,6 +1,6 @@
 // What kind of institution this copy of the ERP is for. Set per deployment with
 // NEXT_PUBLIC_INSTITUTION_TYPE ("college" or "school"); leaving it out means college.
-// Safe for the browser and the Edge middleware: no database or Node-only imports.
+// Safe for the browser and proxy.ts: no database or Node-only imports.
 
 export type InstitutionType = "college" | "school";
 

@@ -55,7 +55,7 @@ sentences a student or teacher understands.
 
 ## Auth
 
-- **Middleware** (`src/middleware.ts`, Edge): verifies the JWT signature only, keeps each role in
+- **Proxy** (`src/proxy.ts`, runs before every page and API request): verifies the JWT signature only, keeps each role in
   its own portal (`/admin`, `/accounts`, `/teachers`, `/student`, `/parents`), sends users who must change their password to
   `/change-password`, answers 401 for API calls without a token, and blocks cross-site writes.
 - **`getAuth()`** (`src/server/auth/request.ts`, Node, called by `route()`): also checks that the
@@ -130,8 +130,8 @@ and APIs belong to them. `getSettings()` (`src/server/platform/settings.ts`) say
   known settings stay in force.
 
 `route()` refuses the APIs of switched-off modules. Each portal's `layout.tsx` renders `PortalFrame`,
-which passes the settings to the menu and pages; pages ask with `useModules()`. Middleware can't check
-modules because it has no database.
+which passes the settings to the menu and pages; pages ask with `useModules()`. `proxy.ts` can't check
+modules because it doesn't use the database.
 
 ### The control panel
 

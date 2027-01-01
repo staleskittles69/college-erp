@@ -103,7 +103,8 @@ function ProductTourRunner({ role }: { role: TourRole }) {
   const unmountingRef = useRef(false);
   // Lets an in-progress start notice that the user has already moved to a different page.
   const pathnameRef = useRef(pathname);
-  pathnameRef.current = pathname;
+  // Stays above the effects that start a tour, so they see the new page.
+  useEffect(() => { pathnameRef.current = pathname; }, [pathname]);
 
   const startTour = useCallback(async (mode: TourMode, waitLimitMs: number) => {
     if (driverRef.current?.isActive() || startingRef.current) return;

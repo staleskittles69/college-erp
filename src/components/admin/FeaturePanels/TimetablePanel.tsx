@@ -66,6 +66,7 @@ export default function TimetablePanel({ context }: TimetablePanelProps) {
       ? slots.map((slot) => (slot.id === editingId ? { ...slot, ...form } : slot))
       : [
           ...slots.filter((slot) => !(slot.day === form.day && slot.period === form.period)),
+          // eslint-disable-next-line react-hooks/purity -- runs when Save is clicked, not while rendering
           { id: Date.now().toString(), ...form },
         ];
     setSlots(updated);

@@ -33,7 +33,7 @@ export default function GatePassView({ pass: initialPass, onClose }: { pass: Gat
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(() => new Date());
   // Server time minus phone time, so the countdown follows the server even if the phone's clock is off.
-  const clockOffset = useRef(0);
+  const [clockOffset, setClockOffset] = useState(0);
   const loading = useRef(false);
   const lastAttemptAt = useRef(0);
 
@@ -45,7 +45,7 @@ export default function GatePassView({ pass: initialPass, onClose }: { pass: Gat
       const response = await fetch(`/api/gate-passes/${initialPass._id}/qr`, { credentials: "include", cache: "no-store" });
       const result: QrResponse | { error: string } = await response.json();
       if (!response.ok || !("state" in result)) throw new Error();
-      if (result.serverTime) clockOffset.current = new Date(result.serverTime).getTime() - Date.now();
+      if (result.serverTime) setClockOffset(new Date(result.serverTime).getTime() - Date.now());
       setData(result);
       setLastVerifiedAt(Date.now());
       setFailed(false);
@@ -64,13 +64,13 @@ export default function GatePassView({ pass: initialPass, onClose }: { pass: Gat
       setNow(new Date());
       if (document.visibilityState !== "visible") return;
       const refreshAt = data?.refreshAt ? new Date(data.refreshAt).getTime() : 0;
-      const qrDue = refreshAt > 0 && Date.now() + clockOffset.current >= refreshAt;
+      const qrDue = refreshAt > 0 && Date.now() + clockOffset >= refreshAt;
       // Otherwise re-check now and then (e.g. waiting for the pass to open), sooner after a failure.
       const recheckDue = Date.now() - lastAttemptAt.current >= (failed ? 5_000 : 25_000);
       if (qrDue || recheckDue) load();
     }, 1000);
     return () => clearInterval(tick);
-  }, [data?.refreshAt, failed, load]);
+  }, [clockOffset, data?.refreshAt, failed, load]);
 
   // Coming back to the tab: get a fresh code straight away.
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function GatePassView({ pass: initialPass, onClose }: { pass: Gat
   const verified = !failed && lastVerifiedAt > 0 && now.getTime() - lastVerifiedAt < STALE_AFTER_MS;
   const live = verified && state === "active" && Boolean(data?.qr);
   const secondsLeft = data?.refreshAt
-    ? Math.max(0, Math.ceil((new Date(data.refreshAt).getTime() - (now.getTime() + clockOffset.current)) / 1000))
+    ? Math.max(0, Math.ceil((new Date(data.refreshAt).getTime() - (now.getTime() + clockOffset)) / 1000))
     : 0;
   const ringProgress = secondsLeft / GATE_PASS_QR_SLICE_SECONDS;
 

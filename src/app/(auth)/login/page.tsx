@@ -55,7 +55,7 @@ export default function LoginPage() {
         return;
       }
 
-      // Let middleware handle role-based redirect
+      // Let proxy.ts handle role-based redirect
       flagTourOnLogin();
       router.push("/");
       router.refresh();

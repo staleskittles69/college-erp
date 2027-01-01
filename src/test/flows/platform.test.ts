@@ -5,7 +5,7 @@ import { call, createAdmin, createStudent } from "@/test/api";
 import { connectPlatform, makeKey, signInstruction, TestKey } from "@/test/platform";
 import { GET as status } from "@/app/api/platform/status/route";
 import { PUT as config } from "@/app/api/platform/config/route";
-import { middleware } from "@/middleware";
+import { proxy } from "@/proxy";
 import AuditLog from "@/models/AuditLog";
 import { forgetSettings, getSettings } from "@/server/platform/settings";
 
@@ -72,8 +72,8 @@ describe("instructions from the control panel", () => {
     expect((await getStatus(await signInstruction(key, { act: "status" }))).status).toBe(404);
   });
 
-  it("get past the login check in middleware, and nothing else does", async () => {
-    const visit = (path: string) => middleware(new NextRequest(`http://localhost${path}`));
+  it("get past the login check in proxy.ts, and nothing else does", async () => {
+    const visit = (path: string) => proxy(new NextRequest(`http://localhost${path}`));
     expect((await visit("/api/platform/status")).status).toBe(200);
     expect((await visit("/api/platformx")).status).toBe(401);
   });

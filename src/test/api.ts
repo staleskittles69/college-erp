@@ -7,7 +7,7 @@ import Teacher from "@/models/Teacher";
 import { startSession } from "@/server/auth/sessions";
 import { AUTH_COOKIE, Role } from "@/lib/authConfig";
 
-type Handler = (request: NextRequest, context: { params: Record<string, string> }) => Promise<Response>;
+type Handler = (request: NextRequest, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
 
 interface CallOptions {
   method?: string;
@@ -32,7 +32,7 @@ export async function call(handler: Handler, options: CallOptions = {}) {
     headers,
     body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
   });
-  const response = await handler(request, { params });
+  const response = await handler(request, { params: Promise.resolve(params) });
   const text = await response.text();
   let json: unknown = null;
   try {

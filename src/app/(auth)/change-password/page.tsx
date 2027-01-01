@@ -8,7 +8,7 @@ import { PASSWORD_RULES_HINT, validatePasswordStrength } from "@/lib/passwordRul
 const INPUT_CLASS =
   "w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 pr-11 text-sm text-gray-900 placeholder-gray-400 outline-none transition-all focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-500/20";
 
-// Shown (by middleware) to anyone whose account is flagged to pick a new password —
+// Shown (by proxy.ts) to anyone whose account is flagged to pick a new password —
 // new accounts, admin-reset passwords, and everyone still on a default password.
 export default function ChangePasswordPage() {
   const router = useRouter();
