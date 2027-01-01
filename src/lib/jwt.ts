@@ -1,8 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { JWT_ALGORITHM, JWT_AUDIENCE, JWT_ISSUER, ROLES, Role } from "./authConfig";
 
-// Login tokens, for both the Edge middleware and the Node API routes. Edge-safe: jose only, no
-// Node-only imports. A valid signature isn't enough on its own — API routes also check the
+// Login tokens, for both proxy.ts and the API routes. A valid signature isn't enough on its own — API routes also check the
 // Session in the database (server/auth/request.ts → getAuth).
 
 export type JwtPayload = {

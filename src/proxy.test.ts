@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { middleware } from "./middleware";
+import { proxy } from "./proxy";
 import { signToken } from "@/lib/jwt";
 import type { Role } from "@/lib/authConfig";
 
@@ -10,11 +10,11 @@ async function visit(path: string, options: { role?: Role; pwc?: boolean; method
   const headers: Record<string, string> = { host: "localhost" };
   if (options.role) headers.cookie = `token=${await signToken({ userId: USER_ID, role: options.role, sid: "s1", pwc: options.pwc }, 60)}`;
   if (options.origin) headers.origin = options.origin;
-  const response = await middleware(new NextRequest(`http://localhost${path}`, { method: options.method ?? "GET", headers }));
+  const response = await proxy(new NextRequest(`http://localhost${path}`, { method: options.method ?? "GET", headers }));
   return { status: response.status, location: response.headers.get("location") };
 }
 
-describe("middleware", () => {
+describe("proxy", () => {
   it("sends visitors without a login to /login", async () => {
     expect(await visit("/admin")).toEqual({ status: 307, location: "http://localhost/login" });
     expect(await visit("/teachers/attendance")).toMatchObject({ location: "http://localhost/login" });

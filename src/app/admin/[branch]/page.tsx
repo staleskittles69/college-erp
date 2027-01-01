@@ -9,11 +9,11 @@ function formatBranch(branchSlug: string) {
 }
 
 interface Props {
-  params: { branch: string };
+  params: Promise<{ branch: string }>;
 }
 
-export default function YearSelectionPage({ params }: Props) {
-  const { branch } = params;
+export default async function YearSelectionPage({ params }: Props) {
+  const { branch } = await params;
   const branchLabel = formatBranch(branch);
 
   return (

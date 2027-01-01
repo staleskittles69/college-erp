@@ -68,10 +68,6 @@ function trustedProxyHops(): number {
 let warnedUnknownIp = false;
 
 export function clientIp(request: NextRequest): string {
-  // request.ip is set by Vercel.
-  const fromPlatform = (request as NextRequest & { ip?: string }).ip;
-  if (fromPlatform) return fromPlatform;
-
   const chain = (request.headers.get("x-forwarded-for") ?? "")
     .split(",")
     .map((part) => part.trim())

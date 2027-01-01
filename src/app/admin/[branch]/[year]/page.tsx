@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { ArrowRight, Users } from "lucide-react";
@@ -17,11 +17,11 @@ function formatBranch(branchSlug: string) {
 }
 
 interface Props {
-  params: { branch: string; year: string };
+  params: Promise<{ branch: string; year: string }>;
 }
 
 export default function SectionSelectionPage({ params }: Props) {
-  const { branch, year } = params;
+  const { branch, year } = use(params);
   const branchLabel = formatBranch(branch);
   const yearNumber = yearFromSlug(year);
   const yearLabel = yearNumber === undefined ? year : labelOfYear(yearNumber);

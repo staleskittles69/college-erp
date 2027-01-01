@@ -34,9 +34,9 @@ _Coming soon. In the meantime, the [live demo](https://college-erp-olive.vercel.
 
 The parts I'd point an engineer at:
 
-- **Sessions you can actually end.** The JWT cookie carries a session id. Every API call checks that the `Session` document still exists and reads the user's role from the database, not from the token. So logout, a password change, an admin reset or a deleted account cuts off a copied cookie immediately. Tokens are HS256-pinned with an issuer and audience, and cross-site writes are blocked in middleware.
+- **Sessions you can actually end.** The JWT cookie carries a session id. Every API call checks that the `Session` document still exists and reads the user's role from the database, not from the token. So logout, a password change, an admin reset or a deleted account cuts off a copied cookie immediately. Tokens are HS256-pinned with an issuer and audience, and cross-site writes are blocked in `proxy.ts`.
 - **Brute-force limits that hold up behind proxies.** Failed logins are counted in MongoDB (serverless instances don't share memory) per IP, per account and per IP+account. The client IP is taken from the right-hand end of `X-Forwarded-For`, so a spoofed header can't dodge the limit. A missing IP doesn't put every user into one shared bucket either. Unknown accounts still run bcrypt, so response timing doesn't leak which accounts exist.
-- **Password policy and forced changes.** Passwords need at least 10 characters with a letter and a number. Common words are blocked, and so are the user's own name and roll number. Admin-created accounts and admin resets must pick a new password at next login, enforced in both middleware and the API.
+- **Password policy and forced changes.** Passwords need at least 10 characters with a letter and a number. Common words are blocked, and so are the user's own name and roll number. Admin-created accounts and admin resets must pick a new password at next login, enforced in both `proxy.ts` and the API.
 - **A gate pass that can't be screenshotted.** Students request a pass to leave campus. Their section's mentor approves it after phoning a parent, then the admin approves it. The approved pass shows a QR code that changes every 30 seconds. Each code is an HMAC of the pass id and the time slice, signed with a per-pass secret the browser never sees.
 - **No double bookings.** Hostel beds and bus seats are claimed with one atomic conditional `findOneAndUpdate`. Approval steps (gate passes, leave) update only if the record still has the status that was just read, so a double click or two approvers at once can't both count.
 - **Push notifications and an installable app.** Every in-app notification can also go to the phone, using Web Push with a small service worker. Subscriptions are tied to the login session, so a shared phone stops getting someone's notifications as soon as they log out.
@@ -68,7 +68,7 @@ The parts I'd point an engineer at:
 
 A university's administration, teaching staff, and students typically work off disconnected systems — a register for attendance, a spreadsheet for marks, a notice board for announcements. This project puts all three on one system with one login and one live source of truth:
 
-- **Single login, three destinations.** Everyone signs in at `/login`. Middleware reads their role from a signed JWT and routes them to their portal — `/admin`, `/teachers`, or `/student` — and keeps them locked out of the other two.
+- **Single login, three destinations.** Everyone signs in at `/login`. `proxy.ts` reads their role from a signed JWT and routes them to their portal — `/admin`, `/teachers`, or `/student` — and keeps them locked out of the other two.
 - **One database, three readers.** A timetable built by an admin is the timetable a teacher and a student both see. There's no per-portal copy of the same data to keep in sync.
 - **Nothing is a placeholder.** Every screen in every portal reads and writes real MongoDB documents through real API routes.
 
@@ -76,11 +76,11 @@ A university's administration, teaching staff, and students typically work off d
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Framework | [Next.js 14](https://nextjs.org/) (App Router) | Pages and API routes in one codebase |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router) | Pages and API routes in one codebase |
 | Language | TypeScript | Strict types across API responses and components |
 | Database | MongoDB + [Mongoose](https://mongoosejs.com/) | 32 models covering the full academic record |
 | Styling | Tailwind CSS | One shared portal shell; per-portal menus in `components/shell/nav.ts` |
-| Auth | JWT via [`jose`](https://github.com/panva/jose) + a Session per login | One library for the Edge middleware and the API; sessions make logout and password changes take effect at once |
+| Auth | JWT via [`jose`](https://github.com/panva/jose) + a Session per login | One library for `proxy.ts` and the API; sessions make logout and password changes take effect at once |
 | Validation | [Zod](https://zod.dev/) | Every API request body, query and route param |
 | Passwords | `bcryptjs` | Salted hashing, cost 12 |
 | File storage | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) | Teacher-uploaded resources and assignment attachments |
@@ -94,7 +94,7 @@ A university's administration, teaching staff, and students typically work off d
 Browser
   │
   ▼
-middleware.ts  ── verifies the JWT cookie's signature (jose, at the Edge); blocks cross-site writes
+proxy.ts  ── verifies the JWT cookie's signature (jose); blocks cross-site writes
   │
   ├── no/invalid token ──────────────────► /login
   │
@@ -109,8 +109,8 @@ middleware.ts  ── verifies the JWT cookie's signature (jose, at the Edge); b
 1. The login page `POST`s `{ email, password }` to `/api/auth/login` (students type their roll number).
 2. `src/server/auth/service.ts` checks the password (bcrypt) with per-IP and per-account rate limits.
 3. On success it creates a `Session` document, signs a JWT `{ userId, role, sid }` (`src/lib/jwt.ts`) and sets it as an `httpOnly` cookie.
-4. The page goes to `/`, where the middleware sends each role to its portal (`/admin`, `/accounts`, `/teachers`, `/student`, `/parents`), or to `/change-password` if the account must pick a new password.
-5. Every page request is checked by the middleware; a student cookie on `/admin/*` is redirected to `/student`.
+4. The page goes to `/`, where `proxy.ts` sends each role to its portal (`/admin`, `/accounts`, `/teachers`, `/student`, `/parents`), or to `/change-password` if the account must pick a new password.
+5. Every page request is checked by `proxy.ts`; a student cookie on `/admin/*` is redirected to `/student`.
 6. Every API request also goes through `route()` (`src/server/http/route.ts`), which checks the `Session` in the database — so logging out, or changing a password, ends access immediately — then the role, then validates the input.
 
 More detail, including where new code should go, is in [docs/architecture.md](docs/architecture.md).
@@ -293,7 +293,7 @@ src/
 ├── shared/               # Types and defaults used by both server and pages
 ├── models/               # Mongoose schemas
 ├── test/                 # Test helpers (database, API calls, fixtures)
-└── middleware.ts         # Route protection by role
+└── proxy.ts              # Route protection by role
 
 scripts/                  # Seed, migration and maintenance scripts (npm run seed:* / scripts:*)
 docs/                     # Architecture notes

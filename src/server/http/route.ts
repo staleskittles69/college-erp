@@ -69,7 +69,7 @@ function makeRoute<A extends Auth | null>(requireSession: boolean) {
     options: RouteOptions<B, Q, P>,
     handler: Handler<Out<B>, Out<Q>, Out<P>, A>
   ) {
-    return async (request: NextRequest, context?: { params?: Record<string, string | string[]> }) => {
+    return async (request: NextRequest, context?: { params?: Promise<Record<string, string | string[]>> }) => {
       try {
         let auth: Auth | null = null;
         if (requireSession) {
@@ -93,7 +93,7 @@ function makeRoute<A extends Auth | null>(requireSession: boolean) {
           if (limited) return limited;
         }
 
-        let params: unknown = context?.params ?? {};
+        let params: unknown = (await context?.params) ?? {};
         if (options.params) {
           const parsed = options.params.safeParse(params);
           if (!parsed.success) return fail(400, firstIssue(parsed.error));

@@ -1,4 +1,4 @@
-// Auth settings shared by the Node API routes and the Edge middleware.
+// Auth settings shared by the API routes, proxy.ts and the browser.
 // Keep this file free of Node-only imports (no mongoose, bcrypt, crypto).
 
 export type Role = "student" | "teacher" | "admin" | "parent" | "accountant";

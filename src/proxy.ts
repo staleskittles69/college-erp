@@ -34,18 +34,18 @@ function portalOf(pathname: string): Role | null {
   return null;
 }
 
-// Middleware runs on the Edge, where the database isn't available, so this only checks
+// This runs before every page and API request, so it stays quick and off the database: it only checks
 // the token's signature/expiry. Every API route additionally checks the session in the
 // database via getAuth(), which is what makes logout and password changes take effect.
 // Switched-off modules are refused by route() and hidden by PortalFrame for the same reason.
-async function verifyTokenEdge(token: string): Promise<TokenClaims | null> {
+async function readClaims(token: string): Promise<TokenClaims | null> {
   const claims = await verifyToken(token);
   return claims ? { userId: claims.userId, role: claims.role, mustChangePassword: claims.pwc === true } : null;
 }
 
 async function readToken(request: NextRequest): Promise<TokenClaims | null> {
   const token = request.cookies.get(AUTH_COOKIE)?.value;
-  return token ? verifyTokenEdge(token) : null;
+  return token ? readClaims(token) : null;
 }
 
 // Blocks other websites from making a logged-in user's browser change things here
@@ -69,7 +69,7 @@ function protectPortal(claims: TokenClaims | null, request: NextRequest, role: R
   return NextResponse.next();
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/_next")) {
@@ -116,7 +116,7 @@ export async function middleware(request: NextRequest) {
     const token =
       request.cookies.get(AUTH_COOKIE)?.value ??
       (authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : undefined);
-    const claims = token ? await verifyTokenEdge(token) : null;
+    const claims = token ? await readClaims(token) : null;
     if (!claims) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
