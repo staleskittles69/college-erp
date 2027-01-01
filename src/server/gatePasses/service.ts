@@ -106,7 +106,7 @@ export async function cancelPass(actor: JwtPayload, id: string) {
   const updated = await GatePass.findOneAndUpdate(
     { _id: id, userId: actor.userId, status: pass.status },
     { status: "cancelled", cancelledAt: now },
-    { new: true }
+    { returnDocument: "after" }
   ).lean<IGatePass>();
   if (!updated) throw conflict("This request was just updated. Refresh and try again.");
   return { pass: serializeGatePass(updated, now) };
@@ -177,7 +177,7 @@ export async function mentorDecision(actor: JwtPayload, id: string, action: "app
       status,
       mentorDecision: { approved: action === "approve", userId: actor.userId, name: mentorName, at: now, note: note || undefined, parentConfirmed: action === "approve" },
     },
-    { new: true }
+    { returnDocument: "after" }
   ).lean<IGatePass>();
   if (!updated) throw conflict("This request has already been decided.");
 
@@ -309,7 +309,7 @@ export async function adminDecision(actor: JwtPayload, id: string, action: "appr
   const updated = await GatePass.findOneAndUpdate(
     { _id: id, status: pass.status },
     { status, adminDecision: { approved: action === "approve", userId: actor.userId, name: adminName, at: now, note: note || undefined, skippedMentor } },
-    { new: true }
+    { returnDocument: "after" }
   ).lean<IGatePass>();
   if (!updated) throw conflict("This request was just updated. Refresh and try again.");
 

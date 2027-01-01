@@ -44,5 +44,5 @@ export async function createQuery(fields: {
 }
 
 export function setQueryStatus(id: string, status: QueryStatus, reply?: string) {
-  return Query.findByIdAndUpdate(id, reply === undefined ? { status } : { status, reply }, { new: true }).lean<IQuery>();
+  return Query.findByIdAndUpdate(id, reply === undefined ? { status } : { status, reply }, { returnDocument: "after" }).lean<IQuery>();
 }

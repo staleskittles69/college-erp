@@ -8,7 +8,7 @@ export function serializeResource(resource: IResource) {
     subject: resource.subject,
     branch: resource.branch,
     year: resource.year,
-    fileUrl: resource.fileUrl,
+    fileUrl: `/api/resources/${toIdString(resource._id)}/file`,
     fileName: resource.fileName,
     createdAt: resource.createdAt,
   };

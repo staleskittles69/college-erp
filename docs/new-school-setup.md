@@ -8,8 +8,6 @@ These are not solved by the software. Get legal advice and settle them first:
 
 - [ ] A privacy policy, and a written agreement with the school about who is responsible for the data.
 - [ ] Parents' consent for storing children's data, and how it is recorded.
-- [ ] **Uploaded files are public links.** Anyone who has a file's link can open it without logging in.
-      Until that changes, don't upload anything private.
 - [ ] How long records and backups are kept, and how they are deleted when a school leaves.
 - [ ] The fee questions listed in [student-fees.md](student-fees.md#decisions-for-the-client-or-their-accountant).
 
@@ -24,7 +22,7 @@ Until then, try everything below with made-up names.
 ## 2. Site
 
 - [ ] Import the repository into a new Vercel project.
-- [ ] Connect a Vercel Blob store if teachers will upload files.
+- [ ] Connect a Vercel Blob store, with access set to **Private**, if teachers will upload files.
 - [ ] Add these settings for Production:
 
 | Setting | Value |

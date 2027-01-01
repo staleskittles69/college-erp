@@ -2,10 +2,23 @@
 // so a saved link can be checked: it must be one of our uploads (not a javascript: or outside link),
 // and for deletes, it must be the uploader's own file.
 
-const BLOB_HOST_SUFFIX = ".public.blob.vercel-storage.com";
+// New files go to a private store. Files from before that are in a public one.
+const PRIVATE_HOST_SUFFIX = ".private.blob.vercel-storage.com";
+const PUBLIC_HOST_SUFFIX = ".public.blob.vercel-storage.com";
+
+// Exactly what storeUpload() creates (the folder is missing on very old files).
+const UPLOAD_PATH = /^\/uploads\/([a-f0-9]{24}\/)?[A-Za-z0-9._-]+$/;
 
 export function uploadPathname(userId: string, filename: string): string {
   return `uploads/${userId}/${filename}`;
+}
+
+const isPrivateHost = (hostname: string) => hostname.endsWith(PRIVATE_HOST_SUFFIX);
+
+/** The file's path inside our own private store, or null if it isn't a private upload. */
+export function privatePathname(url: string): string | null {
+  const pathname = blobPathname(url);
+  return pathname && !url.startsWith("/") && isPrivateHost(new URL(url).hostname) ? pathname.slice(1) : null;
 }
 
 function blobPathname(url: string): string | null {
@@ -13,8 +26,8 @@ function blobPathname(url: string): string | null {
   if (process.env.DEMO_OFFLINE === "1" && url.startsWith("/uploads/")) return url;
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(BLOB_HOST_SUFFIX)) return null;
-    return parsed.pathname;
+    if (parsed.protocol !== "https:" || !(isPrivateHost(parsed.hostname) || parsed.hostname.endsWith(PUBLIC_HOST_SUFFIX))) return null;
+    return UPLOAD_PATH.test(parsed.pathname) ? parsed.pathname : null;
   } catch {
     return null;
   }
@@ -23,8 +36,7 @@ function blobPathname(url: string): string | null {
 /** True for a link to a file uploaded through /api/upload (by anyone). */
 export function isUploadUrl(url: unknown): url is string {
   if (typeof url !== "string") return false;
-  const pathname = blobPathname(url);
-  return pathname !== null && pathname.startsWith("/uploads/");
+  return blobPathname(url) !== null;
 }
 
 /** True for a link to a file this user uploaded through /api/upload. */

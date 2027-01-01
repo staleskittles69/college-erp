@@ -74,7 +74,7 @@ export async function listFeeSchedules() {
 }
 
 export async function archiveFeeSchedule(actor: JwtPayload, scheduleId: string) {
-  const schedule = await FeeSchedule.findByIdAndUpdate(scheduleId, { active: false }, { new: true }).lean<IFeeSchedule>();
+  const schedule = await FeeSchedule.findByIdAndUpdate(scheduleId, { active: false }, { returnDocument: "after" }).lean<IFeeSchedule>();
   if (!schedule) throw notFound("Fee schedule not found");
   await logAudit(actor, "update", "FeeSchedule", `Archived fee schedule: ${schedule.name}`, scheduleId);
   return { success: true };

@@ -62,11 +62,8 @@ UserSchema.index(
   { unique: true, partialFilterExpression: { role: "student" } }
 );
 
-UserSchema.pre("save", function (next) {
-  if (this.role === "student" && !this.rollNumber) {
-    return next(new Error("Students must have a rollNumber"));
-  }
-  next();
+UserSchema.pre("save", function () {
+  if (this.role === "student" && !this.rollNumber) throw new Error("Students must have a rollNumber");
 });
 
 export default models.User ?? model<IUser>("User", UserSchema);

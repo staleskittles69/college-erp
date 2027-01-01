@@ -8,6 +8,7 @@ const blobUrl = (pathname: string) => `https://abc123.public.blob.vercel-storage
 describe("isUploadUrl", () => {
   it("accepts files uploaded through /api/upload", () => {
     expect(isUploadUrl(blobUrl(uploadPathname(USER, "1-notes.pdf")))).toBe(true);
+    expect(isUploadUrl(`https://abc123.private.blob.vercel-storage.com/uploads/${USER}/1-notes.pdf`)).toBe(true);
   });
 
   it("rejects javascript:, outside links and non-strings", () => {
@@ -16,6 +17,7 @@ describe("isUploadUrl", () => {
     expect(isUploadUrl("http://abc123.public.blob.vercel-storage.com/uploads/x.pdf")).toBe(false);
     expect(isUploadUrl(blobUrl("other/x.pdf"))).toBe(false);
     expect(isUploadUrl(42)).toBe(false);
+    expect(isUploadUrl(blobUrl(`uploads/${USER}/..%2F${OTHER}/x.pdf`))).toBe(false);
   });
 });
 

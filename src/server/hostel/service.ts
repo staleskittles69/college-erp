@@ -74,7 +74,7 @@ export async function updateRoom(actor: JwtPayload, id: string, changes: { shari
   const changesType = (["sharing", "ac", "gender"] as const).some((key) => changes[key] !== undefined && changes[key] !== room[key]);
   if (changesType && room.occupiedBeds > 0) throw badRequest("Students live in this room, so only its on/off status can change");
 
-  const updated = (await HostelRoom.findByIdAndUpdate(id, changes, { new: true }).lean<IHostelRoom>())!;
+  const updated = (await HostelRoom.findByIdAndUpdate(id, changes, { returnDocument: "after" }).lean<IHostelRoom>())!;
   await logAudit(
     actor,
     "update",
@@ -169,7 +169,7 @@ export async function bookHostel(userId: string, choice: { sharing: 2 | 3; ac: b
   const room = await HostelRoom.findOneAndUpdate(
     { gender, sharing, ac, active: true, $expr: { $lt: ["$occupiedBeds", "$sharing"] } },
     { $inc: { occupiedBeds: 1 } },
-    { sort: { block: 1, roomNumber: 1 }, new: true }
+    { sort: { block: 1, roomNumber: 1 }, returnDocument: "after" }
   ).lean<IHostelRoom>();
   if (!room) throw conflict("No beds left in this room type");
 

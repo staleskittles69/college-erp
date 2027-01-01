@@ -194,7 +194,7 @@ export async function updateStudentPlacement(
   }
 
   if (Object.keys(userChanges).length > 0) await User.updateOne({ _id: userId, role: "student" }, userChanges, { runValidators: true });
-  return Student.findOneAndUpdate({ userId }, studentChanges, { new: true, runValidators: true }).lean<IStudent>();
+  return Student.findOneAndUpdate({ userId }, studentChanges, { returnDocument: "after", runValidators: true }).lean<IStudent>();
 }
 
 export function resetStudentPassword(userId: string, passwordHash: string) {

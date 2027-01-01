@@ -1,13 +1,5 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error(
-    "MONGODB_URI is not set (see .env.example)"
-  );
-}
-
 interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
@@ -26,8 +18,11 @@ async function connectDB(): Promise<typeof mongoose> {
     return cached.conn;
   }
   if (!cached.promise) {
+    // Checked here, not when the file loads, so a build doesn't need the database address.
+    const uri = process.env.MONGODB_URI;
+    if (!uri) throw new Error("MONGODB_URI is not set (see .env.example)");
     const connectionOptions = { bufferCommands: false };
-    cached.promise = mongoose.connect(MONGODB_URI!, connectionOptions);
+    cached.promise = mongoose.connect(uri, connectionOptions);
   }
   try {
     cached.conn = await cached.promise;

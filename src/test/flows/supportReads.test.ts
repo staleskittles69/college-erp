@@ -15,6 +15,7 @@ import HostelRoom from "@/models/HostelRoom";
 import LeaveRequest from "@/models/LeaveRequest";
 import StudentInvoice from "@/models/StudentInvoice";
 import Subject from "@/models/Subject";
+import Resource from "@/models/Resource";
 import Test from "@/models/Test";
 
 // A support visit may only read, and route() enforces that by refusing writes. That is only true if no
@@ -22,6 +23,10 @@ import Test from "@/models/Test";
 
 // A school, because schools have every module.
 vi.hoisted(() => void (process.env.NEXT_PUBLIC_INSTITUTION_TYPE = "school"));
+
+// Uploaded files come from storage, which tests don't have.
+vi.mock("@vercel/blob", () => ({ get: async () => ({ stream: new Response("file").body }), put: vi.fn(), del: vi.fn() }));
+const FILE = "https://store.private.blob.vercel-storage.com/uploads/64b000000000000000000001/1-notes.pdf";
 
 setupTestDatabase();
 beforeAll(async () => connectPlatform(await makeKey().then((made) => (key = made))));
@@ -49,14 +54,15 @@ it("no page a support visit can open changes any data", async () => {
   });
   const { user: student } = await createStudent(place);
   const day = new Date();
-  const [room, bus, leave, subject, forum, conversation, test, invoice] = await Promise.all([
+  const [room, bus, leave, subject, forum, conversation, test, resource, invoice] = await Promise.all([
     HostelRoom.create({ block: "A", roomNumber: "1", gender: "boys", sharing: 2, ac: false }),
     BusRoute.create({ routeNumber: "1", name: "North", annualFee: 100, capacity: 10 }),
     LeaveRequest.create({ teacherId: teacher._id, userId: teacherUser._id, teacherName: "T", department: "primary", fromDate: day, toDate: day, reason: "x" }),
     Subject.create({ name: "Maths", department: "primary" }),
     Forum.create({ name: "Chess", createdByUserId: student._id, createdByName: "S" }),
     Conversation.create({ kind: "group", isStaffGroup: true }),
-    Test.create({ subject: "Maths", title: "Unit test", date: day }),
+    Test.create({ subject: "Maths", title: "Unit test", date: day, attachmentUrl: FILE }),
+    Resource.create({ title: "Notes", subject: "Maths", branch: place.branch, year: place.year, fileUrl: FILE, fileName: "notes.pdf", uploadedBy: teacherUser._id }),
     StudentInvoice.create({ studentId: student._id, scheduleId: student._id, scheduleName: "Fee", academicYear: "2026-27", dueDate: day, items: [{ label: "Fee", amount: 1 }], total: 1 }),
   ]);
   const ids: Record<string, { toString(): string }> = {
@@ -71,6 +77,8 @@ it("no page a support visit can open changes any data", async () => {
     "messages/conversations/[id]/messages": conversation._id,
     "students/[id]": student._id,
     "tests/[id]": test._id,
+    "tests/[id]/file": test._id,
+    "resources/[id]/file": resource._id,
   };
   const query = new URLSearchParams({
     branch: place.branch, year: "8", semester: "15", section: place.section, department: "primary",

@@ -112,7 +112,7 @@ export async function applyConfig(input: unknown) {
     before = await PlatformConfig.findOneAndUpdate(
       { _id: PLATFORM_CONFIG_ID, version: { $lt: config.version } },
       { $set: config },
-      { upsert: true, new: false }
+      { upsert: true, returnDocument: "before" }
     ).lean<IPlatformConfig | null>();
   } catch (error) {
     if ((error as { code?: number }).code !== 11000) throw error;

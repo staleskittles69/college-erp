@@ -155,7 +155,7 @@ export async function hitWriteLimit(name: WriteLimitName, userId: string): Promi
     LoginAttempt.findOneAndUpdate(
       { key },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(now + windowMs) } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     ).lean<CounterDoc>();
 
   let doc: CounterDoc | null;

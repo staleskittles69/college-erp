@@ -78,7 +78,7 @@ export async function updateRoute(
     throw badRequest(`${route.bookedSeats} students are already booked, so seats can't go below that`);
   }
 
-  const updated = (await BusRoute.findByIdAndUpdate(id, update, { new: true }).lean<IBusRoute>())!;
+  const updated = (await BusRoute.findByIdAndUpdate(id, update, { returnDocument: "after" }).lean<IBusRoute>())!;
   await logAudit(actor, "update", "BusRoute", `Updated bus route ${updated.routeNumber} (${updated.name})`, id);
   return serializeRoute(updated);
 }
@@ -149,7 +149,7 @@ export async function bookTransport(userId: string, routeId: string, stopName: s
   const claimed = await BusRoute.findOneAndUpdate(
     { _id: routeId, active: true, $expr: { $lt: ["$bookedSeats", "$capacity"] } },
     { $inc: { bookedSeats: 1 } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!claimed) throw conflict("This bus is full");
 

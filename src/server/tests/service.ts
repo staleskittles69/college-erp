@@ -6,7 +6,9 @@ import { logAudit } from "@/server/audit/log";
 import { NOT_YOUR_CLASS, mayTargetClass } from "@/server/teachers/access";
 import { findUserPlacement } from "@/server/students/repository";
 import { deleteUploadIfUnused } from "@/server/uploads/cleanup";
-import { forbidden, notFound } from "@/server/http/errors";
+import { sendUpload } from "@/server/uploads/serve";
+import { isOwnUploadUrl } from "@/lib/uploads";
+import { badRequest, forbidden, notFound } from "@/server/http/errors";
 import { TestFields, createSeries, createTest, deleteSeries, deleteTest, findTest, findTests, serializeTest, updateTest } from "./repository";
 
 const classOf = (fields: Pick<TestFields, "branch" | "semester" | "section">) => ({
@@ -39,8 +41,21 @@ export async function getTest(id: string) {
   return { _id: test._id.toString(), subject: test.subject, title: test.title, date: test.date, maxMarks: test.maxMarks, createdAt: test.createdAt };
 }
 
+/** The attached file. Students get only their own class's, staff any, as in listTests(). */
+export async function openTestFile(actor: JwtPayload, id: string) {
+  const test = await findTest(id);
+  if (!test) throw notFound("Test not found");
+  if (actor.role === "student") {
+    const placement = await findUserPlacement(actor.userId);
+    if (!placement?.branch || placement.branch !== test.branch || placement.year !== test.semester) throw forbidden();
+  }
+  return sendUpload(test.attachmentUrl, test.attachmentName);
+}
+
 export async function scheduleTest(actor: JwtPayload, fields: TestFields, attachment: { url: string | null; name: string | null }) {
   if (!(await mayTargetClass(actor, classOf(fields)))) throw forbidden(NOT_YOUR_CLASS);
+  // Attaching a file lets the class open it, so it must be the sender's own upload.
+  if (attachment.url && !isOwnUploadUrl(attachment.url, actor.userId)) throw badRequest("Attachment must be a file you uploaded");
   const test = await createTest({ ...fields, attachmentUrl: attachment.url, attachmentName: attachment.name, createdBy: actor.userId });
   await logAudit(actor, "create", "Test", `Created test "${test.title}" (${test.subject})`, test._id.toString());
   const { seriesId: _seriesId, seriesLabel: _seriesLabel, createdBy: _createdBy, ...rest } = serializeTest(test);

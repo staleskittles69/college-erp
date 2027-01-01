@@ -2,6 +2,7 @@ import type { JwtPayload } from "@/lib/jwt";
 import { isOwnUploadUrl } from "@/lib/uploads";
 import { findUserPlacement } from "@/server/students/repository";
 import { deleteUploadIfUnused } from "@/server/uploads/cleanup";
+import { sendUpload } from "@/server/uploads/serve";
 import { badRequest, forbidden, notFound } from "@/server/http/errors";
 import { createResource, deleteResource, findResource, findResources } from "./repository";
 
@@ -13,6 +14,19 @@ export async function listResources(actor: JwtPayload) {
     return findResources({ branch: placement.branch, year: placement.year });
   }
   return findResources(actor.role === "teacher" ? { uploadedBy: actor.userId } : {});
+}
+
+/** The file, for the same people listResources() shows it to. */
+export async function openResourceFile(actor: JwtPayload, id: string) {
+  const resource = await findResource(id);
+  if (!resource) throw notFound("Resource not found");
+  if (actor.role === "student") {
+    const placement = await findUserPlacement(actor.userId);
+    if (placement?.branch !== resource.branch || placement.year !== resource.year) throw forbidden();
+  } else if (actor.role !== "admin" && resource.uploadedBy.toString() !== actor.userId) {
+    throw forbidden();
+  }
+  return sendUpload(resource.fileUrl, resource.fileName);
 }
 
 export async function addResource(

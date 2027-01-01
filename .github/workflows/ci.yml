@@ -10,8 +10,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # Fake values so lib/db.ts and lib/jwt.ts (which throw if these are missing) can be
-      # imported during lint/typecheck/build. No real database or secret is ever contacted.
+      # Fake values for the tests. No real database or secret is ever contacted.
       #
       # NODE_ENV is deliberately NOT set here: npm treats NODE_ENV=production as "skip
       # devDependencies", which would remove typescript, eslint and vitest before "npm ci"

@@ -56,7 +56,7 @@ describe("diary", () => {
   });
 
   it("shows only the class's own diary to students and parents, and notifies them", async () => {
-    const parent = await createParent([asha._id]);
+    const parent = await createParent([String(asha._id)]);
     await add(teacher, homework());
     const mine = await call(myDiary, { cookie: await cookieFor(asha as never) });
     expect(mine.json.entries).toHaveLength(1);

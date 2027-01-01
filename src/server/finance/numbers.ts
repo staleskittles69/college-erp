@@ -33,7 +33,7 @@ export async function catchUp(series: Series): Promise<void> {
 async function raise(series: Series, change: Record<string, unknown>): Promise<number> {
   for (let attempt = 0; ; attempt++) {
     try {
-      const counter = await FinanceCounter.findOneAndUpdate({ _id: series }, change, { upsert: true, new: true }).lean<{ value: number }>();
+      const counter = await FinanceCounter.findOneAndUpdate({ _id: series }, change, { upsert: true, returnDocument: "after" }).lean<{ value: number }>();
       return counter!.value;
     } catch (error) {
       // Two first-ever requests can both try to create the counter; the loser just tries again.

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import type { Types } from "mongoose";
 import Parent from "@/models/Parent";
 import User from "@/models/User";
 import Student from "@/models/Student";
@@ -99,7 +100,7 @@ export async function createStudent(
 }
 
 /** A parent login linked to the given students' user ids. */
-export async function createParent(childIds: unknown[], name = "Test Parent") {
+export async function createParent(childIds: (Types.ObjectId | string)[], name = "Test Parent") {
   counter += 1;
   const user = await User.create({ name, email: `parent${counter}@example.com`, password: hash, role: "parent" });
   await Parent.create({ userId: user._id, children: childIds });
