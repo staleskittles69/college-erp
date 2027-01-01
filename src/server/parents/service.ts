@@ -45,7 +45,7 @@ export async function listParents(studentUserId: string) {
  */
 export async function addParent(
   actor: JwtPayload,
-  input: { studentId: string; name: string; email: string; phone: string; linkExisting: boolean },
+  input: { studentId: string; name: string; email: string; phone: string; linkExisting: boolean; importKey?: string },
 ) {
   const student = await requireStudent(input.studentId);
   const email = input.email.trim().toLowerCase();
@@ -70,6 +70,7 @@ export async function addParent(
     phone: input.phone,
     passwordHash: await hashPassword(plainPassword),
     childId: input.studentId,
+    importKey: input.importKey,
   });
   await logAudit(actor, "create", "Parent", `Created parent login for ${input.name}, parent of ${student.name}`, id);
   return { id, name: input.name, email, linked: false, plainPassword };

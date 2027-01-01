@@ -117,7 +117,7 @@ export function emailInUse(email: string, exceptUserId?: string) {
 
 /** Creates the User + Student pair. If the Student can't be saved, the User is removed again. */
 export async function createStudentAccount(
-  input: Placement & { semester: number; name: string; email: string; passwordHash: string; rollNumber: number; rollNo: string; academicYear?: number }
+  input: Placement & { semester: number; name: string; email: string; passwordHash: string; rollNumber: number; rollNo: string; academicYear?: number; importKey?: string }
 ) {
   const now = academicStartYear();
   const joins = input.academicYear ?? now;
@@ -130,6 +130,7 @@ export async function createStudentAccount(
     section: input.section,
     password: input.passwordHash,
     role: "student",
+    ...(input.importKey && { importKey: input.importKey }),
     ...(IS_SCHOOL && { placedFor: joins, ...(joins > now && { startsFrom: joins }) }),
     // The admin knows this password, so the student must replace it on first login.
     mustChangePassword: true,

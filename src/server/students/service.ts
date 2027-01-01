@@ -40,7 +40,7 @@ const sectionLabel = (section: string) => (/^\d+$/.test(section) ? `Section ${se
 /** `academicYear` is for schools admitting a child ahead of time; it defaults to the current year. */
 export async function addStudent(
   actor: JwtPayload,
-  input: { name: string; password: string; branch: string; semester: number; section: string; academicYear?: number }
+  input: { name: string; password: string; branch: string; semester: number; section: string; academicYear?: number; importKey?: string }
 ) {
   const passwordError = validatePasswordStrength(input.password, [input.name]);
   if (passwordError) throw badRequest(passwordError);
@@ -69,6 +69,7 @@ export async function addStudent(
       rollNumber,
       rollNo,
       academicYear: input.academicYear,
+      importKey: input.importKey,
     });
     await logAudit(
       actor,

@@ -81,13 +81,14 @@ export async function isParentOf(parentUserId: string, studentUserId: string): P
   return Boolean(await Parent.exists({ userId: parentUserId, children: studentUserId }));
 }
 
-export async function createParentAccount(input: { name: string; email: string; phone: string; passwordHash: string; childId: string }) {
+export async function createParentAccount(input: { name: string; email: string; phone: string; passwordHash: string; childId: string; importKey?: string }) {
   const user = await User.create({
     name: input.name,
     email: input.email,
     password: input.passwordHash,
     role: "parent",
     mustChangePassword: true,
+    ...(input.importKey && { importKey: input.importKey }),
   });
   try {
     await Parent.create({ userId: user._id, phone: input.phone, children: [input.childId] });

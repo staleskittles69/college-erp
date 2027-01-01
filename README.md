@@ -120,6 +120,7 @@ More detail, including where new code should go, is in [docs/architecture.md](do
 ### Admin — runs the institution
 - Define branches, departments, years, and sections
 - Add and manage teachers, assign them to subjects/departments
+- Import students (with their parents) and teachers from an Excel or CSV file: every row is checked first, and one-time passwords download at the end
 - Browse students hierarchically (branch → year → section)
 - Build and edit the master timetable
 - Institution-wide attendance oversight

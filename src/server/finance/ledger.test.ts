@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatMoney, isWholePaise, sumRupees } from "@/shared/finance";
-import { toCsv } from "./csv";
+import { toCsv } from "@/shared/csv";
 import { balanceOf, refuseEntry, refuseVoid, type LedgerEntry, type LedgerInvoice } from "./ledger";
 import { adjustmentBody, scheduleBody } from "./schemas";
 

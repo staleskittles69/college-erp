@@ -39,7 +39,7 @@ export async function requireTeacherProfile(userId: string) {
   return teacher;
 }
 
-export async function addTeacher(actor: JwtPayload, input: { name: string; email: string; department: string; password?: string }) {
+export async function addTeacher(actor: JwtPayload, input: { name: string; email: string; department: string; password?: string; importKey?: string }) {
   // No password given → generate one. Either way the teacher must replace it on first login.
   const plainPassword = input.password || generateRandomPassword();
   const passwordError = validatePasswordStrength(plainPassword, [input.email, input.name]);
@@ -54,6 +54,7 @@ export async function addTeacher(actor: JwtPayload, input: { name: string; email
     email,
     passwordHash: await hashPassword(plainPassword),
     department: input.department,
+    importKey: input.importKey,
   });
   await logAudit(actor, "create", "Teacher", `Created teacher ${teacher.name} (${teacher.department})`, teacher._id.toString());
 

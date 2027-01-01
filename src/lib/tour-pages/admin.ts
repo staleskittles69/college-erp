@@ -168,6 +168,17 @@ export const ADMIN_PAGES: PageTour[] = [
     ],
   },
   {
+    path: "/admin/import",
+    intro: { title: "Import", description: "Add many students or teachers at once from an Excel or CSV file." },
+    steps: [
+      {
+        element: tourTarget("import-file"),
+        title: "Choose a file",
+        description: "Download the blank template or use your own sheet. It's checked first, and nothing is saved until you confirm.",
+      },
+    ],
+  },
+  {
     path: "/admin/teachers",
     intro: { title: "Teachers", description: "Teachers are organised by department, then by the subjects they teach." },
     steps: [

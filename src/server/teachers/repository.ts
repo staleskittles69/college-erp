@@ -46,7 +46,7 @@ export function emailTaken(email: string) {
   return User.exists({ email }).then(Boolean);
 }
 
-export async function createTeacherAccount(input: { name: string; email: string; passwordHash: string; department: string }) {
+export async function createTeacherAccount(input: { name: string; email: string; passwordHash: string; department: string; importKey?: string }) {
   const user = await User.create({
     name: input.name,
     email: input.email,
@@ -54,6 +54,7 @@ export async function createTeacherAccount(input: { name: string; email: string;
     role: "teacher",
     // An admin chose (or generated) this password, so the teacher replaces it on first login.
     mustChangePassword: true,
+    ...(input.importKey && { importKey: input.importKey }),
   });
   const teacher = await Teacher.create({
     userId: user._id,

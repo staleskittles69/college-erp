@@ -9,7 +9,7 @@ import {
   EXPORT_LIMIT, METHOD_LABELS, PAGE_SIZE, PAYMENT_METHODS, invoiceLabel, sumRupees,
   type CollectionReport, type CollectionRow, type InvoiceFilter, type InvoicePage, type InvoiceTotals, type PaymentMethod,
 } from "@/shared/finance";
-import { toCsv } from "./csv";
+import { toCsv } from "@/shared/csv";
 import { className, serializeSummary, today } from "./serialize";
 
 interface ClassFilter {

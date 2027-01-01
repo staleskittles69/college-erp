@@ -142,6 +142,7 @@ const ADMIN_PLAN: TourPlan = {
     { element: navLink("/admin/students"), title: "Students", description: "Browse, add and manage student records and their logins." },
     { element: navLink("/admin/admissions"), title: "Admissions", description: "Follow each family from first enquiry to admission." },
     { element: navLink("/admin/teachers"), title: "Teachers", description: "Manage teachers by department, and assign them classes and subjects." },
+    { element: navLink("/admin/import"), title: "Import", description: "Add many students or teachers at once from an Excel file." },
     { element: navLink("/admin/tests"), title: "Schedule Tests", description: "Schedule tests and exams, including a run of consecutive exams like mid-terms." },
     { element: navLink("/admin/announcements"), title: "Announcements", description: "Post notices for students, teachers, or both." },
     { element: navLink("/admin/timetable"), title: "Timetable", description: "Set each class's weekly timetable." },

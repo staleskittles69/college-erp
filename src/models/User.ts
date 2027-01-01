@@ -19,6 +19,8 @@ export interface IUser {
   /** Schools: admitted early for this school year, so left out of class lists until it starts. */
   startsFrom?: number;
   leftAt?: Date | null;
+  /** Which spreadsheet row this account came from, so importing the same row twice can't add it twice. */
+  importKey?: string;
   failedLoginAttempts: number;
   lockUntil?: Date | null;
   // When true the user must pick a new password before they can use the portal.
@@ -43,6 +45,7 @@ const UserSchema = new Schema<IUser>(
     placedFor: { type: Number },
     startsFrom: { type: Number },
     leftAt: { type: Date, default: undefined },
+    importKey: { type: String, unique: true, sparse: true },
     failedLoginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date, default: null },
     mustChangePassword: { type: Boolean, default: false },
