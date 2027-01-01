@@ -319,6 +319,7 @@ docs/                     # Architecture notes
 | `npm run seed:hostel-transport` | Seed bus routes, hostel rooms and fee settings (wipes existing ones) |
 | `npm run scripts:check-student-sync` | Read-only: report students whose User and Student records disagree |
 | `npm run scripts:force-password-change` | Make accounts pick a new password at next login (dry run unless `-- --apply`) |
+| `npm run scripts:check-restore` | Compare a restored backup with the original database, without changing either ([how to restore](docs/backups.md)) |
 | `npm run scripts:copy-atlas-to-local` | Copy the Atlas database into a local MongoDB (backup / offline demo) |
 | `npm run scripts:upgrade-finance-records` | Bring Student Fees records from the first draft up to date (dry run unless `-- --apply`) |
 | `npm run scripts:migrate-*`, `scripts:renumber-section-serials` | One-time data migrations, kept for older databases; each has a dry run |
@@ -346,4 +347,6 @@ The live demo runs on Vercel with MongoDB Atlas and redeploys on every push to `
 2. Add the [environment variables](#environment-variables) in the project settings.
 3. Connect a Vercel Blob store (Storage tab) if you want file uploads.
 4. In MongoDB Atlas, allow the deployment to reach the database (Network Access).
-5. Seed it with the scripts above and deploy.
+5. Deploy, then seed it with the scripts above if it's a demo.
+
+For a real school or college, follow [docs/new-school-setup.md](docs/new-school-setup.md) instead, and set up [backups](docs/backups.md).

@@ -61,7 +61,7 @@ It keeps old receipt numbers, and skips and lists any invoice whose balance does
 | Risk | Likelihood | Impact | What prevents it | What's left |
 |---|---|---|---|---|
 | Overpayment when two admins save at once | Low | High | Revision check, tested with simultaneous payments | After 10 clashes the admin is asked to retry |
-| Repeated or reused numbers | Low | High | Counters, unique indexes, recovery | Restoring an old backup can reuse numbers issued after it |
+| Repeated or reused numbers | Low | High | Counters, unique indexes, recovery | Restoring an old backup can reuse numbers issued after it, unless the counters are checked first ([backups.md](backups.md)) |
 | Wrong discount, refund or late fee | Medium | High | Reason required, limits, void | One admin can do each alone |
 | Another family's records exposed | Low | High | Role and parent-child checks on every route, tested | None known |
 | Reports that don't match records | Low | High | Balance and history saved together, tested | A void changes past totals |
@@ -74,7 +74,7 @@ It keeps old receipt numbers, and skips and lists any invoice whose balance does
 - Who qualifies for discounts, scholarships and waivers.
 - Refund rules, and whether a second person must approve refunds and discounts.
 - When to charge late fees, and how much.
-- What receipts must show: institution name and address, registration or tax numbers, signature, wording. Receipts have no institution name today because the app has no setting for one.
+- What receipts must show: institution name and address, registration or tax numbers, signature, wording. The name, address and logo come from the site's settings; there is no field for registration or tax numbers yet.
 - Whether any fee is taxable.
 - Whether gaps in numbering are acceptable, and whether numbers must restart each financial year.
 - How long to keep the financial records of students who are deleted.

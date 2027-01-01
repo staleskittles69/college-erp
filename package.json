@@ -21,6 +21,7 @@
     "seed:hostel-transport": "tsx scripts/seed-hostel-transport.ts",
     "scripts:check-student-sync": "tsx scripts/check-student-sync.ts",
     "scripts:force-password-change": "tsx scripts/force-password-change.ts",
+    "scripts:check-restore": "tsx scripts/check-restore.ts",
     "scripts:copy-atlas-to-local": "tsx scripts/copy-atlas-to-local.ts",
     "scripts:migrate-attendance-period": "tsx scripts/migrate-attendance-period.ts",
     "scripts:migrate-permissions-to-gatepass": "tsx scripts/migrate-permissions-to-gatepass.ts",
