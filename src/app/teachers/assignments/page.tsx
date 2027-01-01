@@ -7,7 +7,7 @@ import { ClipboardList, Plus, Upload, Paperclip, Pencil, Trash2 } from "lucide-r
 import Modal from "@/components/ui/Modal";
 import { useFetch } from "@/hooks/useFetch";
 import { localDateISO } from "@/lib/utils";
-import { discardUpload } from "@/lib/uploads";
+import { discardUpload, uploadFile } from "@/lib/uploads";
 
 interface Test {
   _id: string;
@@ -117,16 +117,13 @@ export default function AssignmentsPage() {
       let attachmentName: string | null = null;
 
       if (file && !editing) {
-        const formData = new FormData();
-        formData.append("file", file);
-        const uploadResponse = await fetch("/api/upload", { method: "POST", credentials: "include", body: formData });
-        if (!uploadResponse.ok) {
-          setFormError("File upload failed. Try again.");
+        const uploaded = await uploadFile(file).catch((error: Error) => error);
+        if (uploaded instanceof Error) {
+          setFormError(uploaded.message);
           return;
         }
-        const uploadResult = await uploadResponse.json();
-        attachmentUrl = uploadResult.url;
-        attachmentName = uploadResult.fileName;
+        attachmentUrl = uploaded.url;
+        attachmentName = uploaded.fileName;
       }
 
       const response = await fetch(editing ? `/api/tests/${editing._id}` : "/api/tests", {

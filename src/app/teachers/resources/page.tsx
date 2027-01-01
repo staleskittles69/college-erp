@@ -6,7 +6,7 @@ import { useEffect, useState, useRef } from "react";
 import { Library, Plus, Upload, FileText, Trash2 } from "lucide-react";
 import Modal from "@/components/ui/Modal";
 import { useFetch } from "@/hooks/useFetch";
-import { discardUpload } from "@/lib/uploads";
+import { discardUpload, uploadFile } from "@/lib/uploads";
 import { formatDate } from "@/lib/format/date";
 
 interface Resource {
@@ -67,15 +67,12 @@ export default function TeacherResourcesPage() {
     let saved = false;
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const uploadResponse = await fetch("/api/upload", { method: "POST", credentials: "include", body: formData });
-      if (!uploadResponse.ok) {
-        setFormError("File upload failed. Try again.");
+      const uploaded = await uploadFile(file).catch((error: Error) => error);
+      if (uploaded instanceof Error) {
+        setFormError(uploaded.message);
         return;
       }
-      const uploadResult = await uploadResponse.json();
-      uploadedUrl = uploadResult.url;
+      uploadedUrl = uploaded.url;
 
       const response = await fetch("/api/resources", {
         method: "POST",
@@ -86,8 +83,8 @@ export default function TeacherResourcesPage() {
           subject: form.subject.trim(),
           branch: form.branch,
           year: Number(form.year),
-          fileUrl: uploadResult.url,
-          fileName: uploadResult.fileName,
+          fileUrl: uploaded.url,
+          fileName: uploaded.fileName,
         }),
       });
 

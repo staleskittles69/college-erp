@@ -13,6 +13,8 @@ export function uploadPathname(userId: string, filename: string): string {
   return `uploads/${userId}/${filename}`;
 }
 
+const UPLOAD_FAILED = "File upload failed. Try again.";
+
 const isPrivateHost = (hostname: string) => hostname.endsWith(PRIVATE_HOST_SUFFIX);
 
 /** The file's path inside our own private store, or null if it isn't a private upload. */
@@ -44,6 +46,23 @@ export function isOwnUploadUrl(url: unknown, userId: string): url is string {
   if (!isUploadUrl(url)) return false;
   if (process.env.DEMO_OFFLINE === "1" && url.startsWith("/uploads/")) return true;
   return blobPathname(url)!.startsWith(`/${uploadPathname(userId, "")}`);
+}
+
+/** Client-side: uploads a file and returns its address to save. Throws an Error whose message can be shown. */
+export async function uploadFile(file: File): Promise<{ url: string; fileName: string }> {
+  const started = await fetch("/api/upload", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, size: file.size }),
+  });
+  const { uploadUrl, error } = await started.json().catch(() => ({}));
+  if (!started.ok || !uploadUrl) throw new Error(error ?? UPLOAD_FAILED);
+
+  const sent = await fetch(uploadUrl, { method: "PUT", body: file }).catch(() => null);
+  const { url } = sent?.ok ? await sent.json().catch(() => ({})) : {};
+  if (!url) throw new Error(UPLOAD_FAILED);
+  return { url, fileName: file.name };
 }
 
 /** Client-side: throws away a just-uploaded file whose save failed, so it doesn't sit in storage unused. */
