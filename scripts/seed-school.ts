@@ -14,6 +14,8 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
 config({ path: resolve(process.cwd(), ".env.local") });
+// This is the demo data, so it needs the demo logins.
+process.env.NEXT_PUBLIC_DEMO = "1";
 
 const URI = process.env.MONGODB_URI ?? "";
 const dbName = /^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]*)/.exec(URI)?.[1] ?? "";

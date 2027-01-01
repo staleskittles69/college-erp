@@ -2,9 +2,8 @@
  * Makes every account pick its own password the next time it logs in
  * (sets User.mustChangePassword = true) and signs those accounts out everywhere.
  *
- * The three "Quick login (dev)" accounts on /login are skipped by default so those
- * buttons keep working. When the site goes live with real data, remove the buttons and
- * re-run with --include-demo.
+ * The three college demo accounts are skipped by default so the demo buttons on /login keep
+ * working. On a site with real data, leave NEXT_PUBLIC_DEMO unset and run with --include-demo.
  *
  * Dry run:  npx tsx scripts/force-password-change.ts
  * Apply:    npx tsx scripts/force-password-change.ts --apply
@@ -21,7 +20,7 @@ const MONGODB_URI = process.env.MONGODB_URI;
 const APPLY = process.argv.includes("--apply");
 const INCLUDE_DEMO = process.argv.includes("--include-demo");
 
-// Keep in sync with QUICK_LOGINS in src/app/(auth)/login/page.tsx.
+// Keep in sync with COLLEGE_LOGINS in src/lib/demoAccounts.ts.
 const QUICK_LOGIN_EMAILS = [
   "admin@college.edu",
   "drrameshiyer.cse@college.edu",

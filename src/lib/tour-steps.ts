@@ -3,6 +3,7 @@
 // edit or delete entries freely; steps whose target isn't on the page are skipped automatically, so
 // nothing breaks if a menu item or page element is renamed or removed.
 
+import { BRAND } from "@/shared/branding";
 import { IS_SCHOOL, say } from "@/shared/institution";
 import { PARENT_PAGES } from "./tour-pages/parent";
 import { STUDENT_PAGES } from "./tour-pages/student";
@@ -80,7 +81,7 @@ const REPLAY_HINT = "Each page also explains itself the first time you open it, 
 const STUDENT_PLAN: TourPlan = {
   home: "/student",
   welcome: {
-    title: "Welcome to University ERP!",
+    title: `Welcome to ${BRAND.name}!`,
     description: `Here's a quick tour of your student portal. ${REPLAY_HINT}`,
   },
   sidebar: [
@@ -106,7 +107,7 @@ const STUDENT_PLAN: TourPlan = {
 const TEACHER_PLAN: TourPlan = {
   home: "/teachers",
   welcome: {
-    title: "Welcome to University ERP!",
+    title: `Welcome to ${BRAND.name}!`,
     description: `Here's a quick tour of your teacher portal. ${REPLAY_HINT}`,
   },
   sidebar: [
@@ -169,7 +170,7 @@ const ADMIN_PLAN: TourPlan = {
 
 const PARENT_PLAN: TourPlan = {
   home: "/parents",
-  welcome: { title: "Welcome to University ERP!", description: `Here's a quick tour of your parent portal. ${REPLAY_HINT}` },
+  welcome: { title: `Welcome to ${BRAND.name}!`, description: `Here's a quick tour of your parent portal. ${REPLAY_HINT}` },
   sidebar: [
     { element: navLink("/parents"), title: "Dashboard", description: "Your child's attendance, marks and notices at a glance." },
     { element: navLink("/parents/attendance"), title: "Attendance", description: "When your child was present or absent. You also get an alert when they're marked absent." },

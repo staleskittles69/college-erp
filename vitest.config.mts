@@ -14,6 +14,8 @@ export default defineConfig({
     testTimeout: 20000,
     hookTimeout: 60000,
     env: {
+      // The demo rules are tested with the switch on; demoOff.test.ts turns it off.
+      NEXT_PUBLIC_DEMO: "1",
       JWT_SECRET: "test-secret-not-used-in-production",
       MONGODB_URI: "mongodb://localhost:27017/college-erp-test",
     },

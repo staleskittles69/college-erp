@@ -1,5 +1,7 @@
 /**
  * Seed script: creates a default admin user and an optional student.
+ * Only for demos and trying things out: these passwords are public. For a real school or college use
+ * `npm run create-admin` instead.
  * Run: npm run seed
  * Requires MONGODB_URI and JWT_SECRET in .env.local (or env).
  */

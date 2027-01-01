@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronLeft, Menu, X } from "lucide-react";
+import { BRAND } from "@/shared/branding";
 import { PortalConfig, isActive } from "./nav";
 
 interface PortalSidebarProps {
@@ -43,8 +44,8 @@ export function PortalSidebar({ portal, collapsed, onToggleCollapsed, mobileOpen
           )}
           <div className={`items-center w-full flex ${collapsed ? "md:hidden" : ""}`}>
             <div className="flex items-center gap-2.5 flex-1 min-w-0">
-              <Image src="/logo.svg" alt="University ERP" width={28} height={28} className="h-7 w-7 rounded-md shrink-0" priority />
-              <span className="text-slate-900 font-bold text-base tracking-tight truncate">University ERP</span>
+              <Image src={BRAND.logoUrl} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-contain shrink-0" priority />
+              <span className="text-slate-900 font-bold text-base tracking-tight truncate">{BRAND.name}</span>
             </div>
             <button
               onClick={onToggleCollapsed}

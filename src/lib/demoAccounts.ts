@@ -1,5 +1,9 @@
 import { IS_SCHOOL, LOGIN_EMAIL_DOMAIN } from "../shared/institution";
 
+// Only the public demo sites set this. Without it a copy has no demo buttons, and no account is
+// treated as a demo one, so a real school's logins can always be changed.
+export const IS_DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
+
 // The one-click demo logins shown on the login page. Every visitor shares them, so the server
 // refuses anything that would break them for the next visitor (password changes, deletes,
 // signing out other devices).
@@ -17,7 +21,7 @@ const SCHOOL_LOGINS = [
   { label: "Parent", email: "leela.menon@school.edu", password: "parent123" },
 ];
 
-export const DEMO_LOGINS = IS_SCHOOL ? SCHOOL_LOGINS : COLLEGE_LOGINS;
+export const DEMO_LOGINS = !IS_DEMO ? [] : IS_SCHOOL ? SCHOOL_LOGINS : COLLEGE_LOGINS;
 
 // Same rule as loginEmail() in server/auth/service.ts: a bare roll number is stored as <roll>@<login domain>.
 const storedEmail = (login: string) => {

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { flagTourOnLogin } from "@/lib/tour-login";
 import InstallAppButton from "@/components/shared/InstallAppButton";
+import { BRAND } from "@/shared/branding";
 import { DEMO_LOGINS } from "@/lib/demoAccounts";
 
 export default function LoginPage() {
@@ -71,8 +72,8 @@ export default function LoginPage() {
         {/* Left panel — branding */}
         <div className="hidden md:flex flex-col justify-between w-1/2 bg-gradient-to-br from-orange-600 to-orange-700 p-10 text-white">
           <div className="flex items-center gap-3">
-            <Image src="/logo.svg" alt="University ERP" width={40} height={40} className="w-10 h-10 rounded-xl object-cover" priority />
-            <span className="text-xl font-bold tracking-tight">University ERP</span>
+            <Image src={BRAND.logoUrl} alt="" width={40} height={40} className="w-10 h-10 rounded-xl object-contain" priority />
+            <span className="text-xl font-bold tracking-tight">{BRAND.name}</span>
           </div>
 
           <div>
@@ -84,7 +85,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="space-y-2">
+          {DEMO_LOGINS.length > 0 && <div className="space-y-2">
             <p className="text-xs text-white/50 mb-2">Try the demo</p>
             <div className="flex flex-wrap gap-2">
               {DEMO_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
@@ -98,7 +99,7 @@ export default function LoginPage() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
         </div>
 
         {/* Right panel — form */}
@@ -106,8 +107,8 @@ export default function LoginPage() {
 
           {/* Mobile logo */}
           <div className="flex md:hidden items-center gap-2 mb-8">
-            <Image src="/logo.svg" alt="University ERP" width={36} height={36} className="h-9 w-9 rounded-lg" priority />
-            <span className="text-lg font-bold text-gray-900">University ERP</span>
+            <Image src={BRAND.logoUrl} alt="" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" priority />
+            <span className="text-lg font-bold text-gray-900">{BRAND.name}</span>
           </div>
 
           <h2 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h2>
@@ -191,7 +192,7 @@ export default function LoginPage() {
           <InstallAppButton />
 
           {/* Demo logins — the branding panel with these buttons is hidden on phones */}
-          <div className="mt-6 md:hidden">
+          {DEMO_LOGINS.length > 0 && <div className="mt-6 md:hidden">
             <p className="mb-2 text-center text-xs text-gray-400">Try the demo</p>
             <div className="flex flex-wrap justify-center gap-2">
               {DEMO_LOGINS.map(({ label, email: quickEmail, password: quickPassword }) => (
@@ -206,10 +207,10 @@ export default function LoginPage() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
           <p className="mt-8 text-center text-xs text-gray-400">
-            University ERP &copy; {new Date().getFullYear()}
+            {BRAND.name} &copy; {new Date().getFullYear()}
           </p>
         </div>
 

@@ -6,14 +6,15 @@ import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/600.css";
 import "@fontsource/poppins/700.css";
 import "./globals.css";
+import { BRAND } from "@/shared/branding";
 
 const isOffline = process.env.DEMO_OFFLINE === "1";
 
 export const metadata: Metadata = {
-  title: "University ERP",
-  description: "University ERP - Admin, Teacher & Student portals",
+  title: BRAND.name,
+  description: `${BRAND.name} - Admin, Teacher & Student portals`,
   // iPhones ignore the web manifest's icon and full-screen settings, so they need these.
-  appleWebApp: { capable: true, title: "Uni ERP", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: BRAND.shortName, statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 

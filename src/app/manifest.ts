@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
+import { BRAND } from "@/shared/branding";
 
 // Lets phones install the site like an app ("Add to Home Screen"): app logo as the
 // icon, opens full-screen without the browser bar.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "University ERP",
-    short_name: "Uni ERP",
-    description: "Admin, Teacher & Student portals for a university",
+    name: BRAND.name,
+    short_name: BRAND.shortName,
+    description: `${BRAND.name} - Admin, Teacher & Student portals`,
     start_url: "/",
     scope: "/",
     display: "standalone",

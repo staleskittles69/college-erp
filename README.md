@@ -225,6 +225,11 @@ Set these in `.env.local` for local development, and in your hosting provider's 
 | `JWT_SECRET` | Yes | A long random string used to sign and verify JWTs (generate one with the command in `.env.example`). How long a login lasts is set per role in `src/lib/authConfig.ts` |
 | `NODE_ENV` | No | `development` / `production` |
 | `NEXT_PUBLIC_INSTITUTION_TYPE` | No | `college` (default) or `school` |
+| `NEXT_PUBLIC_INSTITUTION_NAME` | No | The name shown on the login page, menus, browser tab and receipts (default: University ERP) |
+| `NEXT_PUBLIC_INSTITUTION_SHORT_NAME` | No | A shorter name for under the app's icon on phones |
+| `NEXT_PUBLIC_INSTITUTION_ADDRESS` | No | Printed on fee receipts |
+| `NEXT_PUBLIC_INSTITUTION_LOGO_URL` | No | A file in `/public` (`/logo.png`) or a full `https://` address |
+| `NEXT_PUBLIC_DEMO` | No | `1` shows the one-click demo logins and locks their passwords. Only for public demo sites, never a real school or college |
 | `NEXT_PUBLIC_PLAN` | No | Which modules are switched on: `basic`, `standard` or `premium` (default, everything). Plans are defined in `src/shared/modules.ts` |
 | `NEXT_PUBLIC_EXTRA_MODULES` | No | Modules to add to a smaller plan, separated by commas, e.g. `transport,hostel` |
 | `PLATFORM_INSTITUTION_ID`, `PLATFORM_PUBLIC_KEY` | No | Only for copies managed from the control panel. When both are set, the plan and modules come from the panel instead of the two settings above. Neither is secret |
@@ -253,7 +258,9 @@ For a fuller dataset (multiple departments, sections, and a real timetable), als
 
 `seed:subjects` creates teachers such as `drrameshiyer.cse@college.edu`, all with the password `teacher123`; `seed:students` uses `student123`.
 
-The login page's **Try the demo** buttons use the accounts listed in `src/lib/demoAccounts.ts` (the admin above, `drrameshiyer.cse@college.edu` and student `25CSE00001`).
+These passwords are public, so never seed a real school or college this way. Create its first admin with `npm run create-admin -- office@school.in "Full Name"`, which prints a random password that must be changed at the first login.
+
+With `NEXT_PUBLIC_DEMO=1`, the login page's **Try the demo** buttons use the accounts listed in `src/lib/demoAccounts.ts` (the admin above, `drrameshiyer.cse@college.edu` and student `25CSE00001`).
 
 ## Project structure
 
@@ -296,6 +303,7 @@ docs/                     # Architecture notes
 | `npm run typecheck` | TypeScript, no output files |
 | `npm test` / `npm run test:watch` | Vitest, once or on every change |
 | `npm run check` | Lint + typecheck + tests — run before pushing |
+| `npm run create-admin -- <email>` | Create a real admin login with a one-time password |
 | `npm run seed` | Seed a default admin, teacher, and student |
 | `npm run seed:subjects` | Seed departments, subjects, and teachers |
 | `npm run seed:students` | Bulk-seed students across departments/sections |
